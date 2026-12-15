@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>狐の氷渡り</title>
+<meta name="description" content="氷の上をすべる狐を、鈴を集めて鳥居まで導く一筆書き風の思考パズル。全30面。">
+<meta property="og:title" content="狐の氷渡り">
+<meta property="og:description" content="すべる氷の上で、狐を鳥居へ導く思考パズル。最短手数で解けるか？全30面。">
+<meta property="og:type" content="website">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="氷渡り">
+<meta name="theme-color" content="#0d1620">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0d1620;--panel:#162433;--ink:#eef5f8;--mute:#9fb3c2;--ice:#bfe6f5;--red:#e8402a;--gold:#f2c14e;--line:#26394b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+h1,h2,.dg{font-family:"Dela Gothic One","Zen Kaku Gothic New",sans-serif;font-weight:400;margin:0;line-height:1.1}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;min-height:44px}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;max-width:560px;margin:0 auto;padding:8px 12px 4px}
+header h1{font-size:22px}header h1 b{color:var(--ice);font-weight:400}
+header p{margin:0;font-size:13px;color:var(--mute)}
+.hb{min-width:44px;border:1px solid var(--line);border-radius:10px;background:var(--panel);font-size:14px;padding:0 10px}
+#app{max-width:560px;margin:0 auto;padding:4px 12px 28px}
+.bar{display:flex;align-items:center;gap:10px;margin:6px 0 8px}
+.bar .lv{font-family:"Dela Gothic One",sans-serif;font-size:22px}
+.bar .mv{margin-left:auto;text-align:right;font-size:14px;color:var(--mute);line-height:1.3}
+.bar .mv b{font-family:"Dela Gothic One",sans-serif;font-weight:400;font-size:22px;color:var(--ink)}
+.need{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--mute);min-height:22px;margin-bottom:6px}
+#wrap{position:relative;width:min(100%,calc(100svh - 300px),536px);margin:0 auto;aspect-ratio:1}
+#cv{width:100%;height:100%;display:block;touch-action:none;border-radius:14px;box-shadow:0 0 0 2px #5a1c16,0 0 0 6px #2a1418,0 14px 40px #000a}
+#msg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#0d1620e6;border:1px solid var(--line);border-radius:12px;padding:10px 16px;font-weight:700;pointer-events:none;opacity:0;transition:opacity .2s;text-align:center;white-space:nowrap}
+#msg.on{opacity:1}
+.tools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:14px}
+.tools button{border-radius:12px;background:var(--panel);border:1px solid var(--line);font-size:14px;line-height:1.2;padding:6px 4px}
+.tools button small{display:block;color:var(--mute);font-size:11.5px}
+.pad{display:grid;grid-template-columns:repeat(3,52px);grid-template-rows:repeat(2,46px);gap:6px;justify-content:center;margin-top:10px}
+.pad button{border-radius:10px;background:var(--panel);border:1px solid var(--line);font-size:18px;min-height:46px}
+.pad .u{grid-column:2}.pad .l{grid-column:1;grid-row:2}.pad .d{grid-column:2;grid-row:2}.pad .r{grid-column:3;grid-row:2}
+.sel h2{font-size:clamp(36px,11vw,52px);text-align:center;margin:10px 0 4px}.sel h2 b{color:var(--ice);font-weight:400}
+.sel .sub{text-align:center;color:var(--mute);margin:0 0 6px}
+.tot{text-align:center;color:var(--gold);font-family:"Dela Gothic One",sans-serif;font-size:20px;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.grid button{height:62px;border-radius:12px;background:var(--panel);border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-family:"Dela Gothic One",sans-serif;font-size:20px;padding:0}
+.grid button small{font-family:"Zen Kaku Gothic New",sans-serif;font-size:11px;color:var(--gold);letter-spacing:1px}
+.grid button.cur{border-color:var(--ice);box-shadow:0 0 0 2px var(--ice) inset}
+.grid button:disabled{opacity:.35;cursor:default}
+.grid .ch{grid-column:1/-1;font-size:13px;color:var(--mute);margin:8px 0 -2px}
+.rules{margin-top:22px;display:grid;gap:8px}
+.rules div{display:grid;grid-template-columns:44px 1fr;gap:10px;align-items:center;background:var(--panel);border-radius:12px;padding:8px 10px;font-size:14.5px;color:var(--mute)}
+.rules canvas{width:44px;height:44px;border-radius:8px}
+.rules b{color:var(--ink)}
+#ov{position:fixed;inset:0;display:none;place-items:center;background:#05090ecc;z-index:10;padding:20px}
+#ov.on{display:grid}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px;text-align:center;width:min(360px,100%)}
+.card h2{font-size:34px;color:var(--ice)}
+.stars{font-size:44px;letter-spacing:6px;color:var(--gold);margin:6px 0}
+.stars i{font-style:normal;color:#3a4b5c}
+.card p{color:var(--mute);margin:6px 0}
+.row{display:flex;gap:8px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+.btn{padding:0 18px;border-radius:12px;background:var(--red);color:#fff;font-weight:700}
+.btn.g{background:#22364a;color:var(--ink);border:1px solid var(--line)}
+</style>
+<header>
+  <div><h1>狐の<b>氷渡り</b></h1><p>すべる氷で、鈴を集めて鳥居へ</p></div>
+  <button class="hb" id="home" aria-label="面をえらぶ">面</button>
+</header>
+<div id="app"></div>
+<div id="ov"></div>
+
+<script>
+{
+const LV=[{"w":5,"h":5,"map":["....#","..#..","G....",".S.#.","....#"],"opt":3},{"w":5,"h":5,"map":["....#","...#G",".....","..S.#","#...."],"opt":4},{"w":5,"h":5,"map":["..#..","#...#",".....",".G..S",".#..."],"opt":5},{"w":6,"h":6,"map":[".#....",".....#",".G#S..","#...#.","......","...#.."],"opt":6},{"w":6,"h":6,"map":["..#...","#.....","S#....",".....#","...#..","#...G."],"opt":7},{"w":6,"h":6,"map":["...#..","#.....","G#.S..","...#..","#.....","....#."],"opt":8},{"w":6,"h":6,"map":["...#..","#b....","....#.","..#..S","..G..#",".#...."],"opt":8},{"w":6,"h":6,"map":["......","..#.b.","#S.#..",".....#","#.#...","...G.."],"opt":9},{"w":6,"h":6,"map":["....#G","...#..","#.....","..#.S#",".b#...","......"],"opt":10},{"w":6,"h":6,"map":[".#...S","...o.o","....##","..#G..","......",".#..o."],"opt":9},{"w":6,"h":6,"map":[".G...#","....##","#.....","...#.o","...So.","..o..."],"opt":10},{"w":6,"h":6,"map":[".o#.#.","oo..#.","....#.","......","G.....","...#.S"],"opt":9},{"w":7,"h":7,"map":["..#....","......#","...S.##",".#....#","b......","o..o...","..G.#.."],"opt":11},{"w":7,"h":7,"map":["#...#..","......#","....o..","....b#.","...#...","o#.....","...G#S."],"opt":12},{"w":7,"h":7,"map":[".......","..o...#","..o.#..",".#.S.#.","...#..b","...G...","#...#.."],"opt":13},{"w":7,"h":7,"map":["...#...",".m.m...","#......",".oo.#.b",".......","#..S.#.",".G.#..."],"opt":12},{"w":7,"h":7,"map":["G.#...#","o....#.",".....#b",".S.....","....m..","#.m....","...o#.."],"opt":13},{"w":7,"h":7,"map":["..o.S.#","..#.#.b","#......",".....G#","...#...",".m...m.","o......"],"opt":14},{"w":7,"h":7,"map":["..#..oo","...G..#","b#.#...",".S.#.#m","......b","......#","..#o..."],"opt":15},{"w":7,"h":7,"map":["..o..#.","b.##b#.","#...m..",".......","G....#o","....#S.","o#....."],"opt":16},{"w":7,"h":7,"map":["#o...#.","..#.S.#","o...#..","b.m..o.",".#.....","G..#...","..#b..."],"opt":17},{"w":8,"h":8,"map":["....b.#.",".#.#o...","o....#..",".#.o...G","..S##.m.","#...bo.#",".....#..","m......."],"opt":17},{"w":8,"h":8,"map":["...o##..","......b.","....#...","..m..o#.","#..#....",".m.o...#","b...#oS.","#G.....#"],"opt":18},{"w":8,"h":8,"map":[".G#..b#.","#.....##","o.......","...#.#..",".S.o..m#","......b.",".o.#o...","..m.#..."],"opt":20},{"w":8,"h":8,"map":["#o....m.","...o...#","......b#",".#..bo##",".S.#m...",".....#o.",".b.....#","..#G...."],"opt":20},{"w":8,"h":8,"map":["..#..b.#","#...#...","S..#G...","..##m.mo",".......b","..#....b","o...#..#","..o...o."],"opt":22},{"w":8,"h":8,"map":["#.o##..b","..#.m..o","........",".....#.o","....o..#","#......S","#m#b...b",".....G#."],"opt":23},{"w":9,"h":9,"map":["b..mo.o..","....#..#.","..#.#.m..","#.o..b.b.","..#.#....","#....#...","..#.o....",".#.m.....",".oS..G#.."],"opt":22},{"w":9,"h":9,"map":["#o#...o#.","...m..#..","...o..mb#","..#b.....","...G.....",".#.#.b..m","..oS.#...",".....o..#","#.#......"],"opt":24},{"w":9,"h":9,"map":["....o....",".o..S#b..","......m.#",".#.b#..G.","#.....o#.",".o#...#..",".....#..#","......mm.","##b...o.."],"opt":25}];
+const D=[[0,-1],[1,0],[0,1],[-1,0]],AR=['↑','→','↓','←'];
+const $=id=>document.getElementById(id),app=$('app'),ov=$('ov');
+const KEY='koori-v1';let sv={stars:{},best:{},cur:0};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s)sv=Object.assign(sv,s)}catch(e){}
+const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(sv))}catch(e){}};
+const KAN=n=>String(n);
+
+/* ---------- パズルの中身 ---------- */
+const load=i=>{const L=LV[i],g=L.map.map(r=>r.split(''));let s,goal,bells=[];
+ g.forEach((r,y)=>r.forEach((c,x)=>{if(c==='S'){s=[x,y];g[y][x]='.'}else if(c==='G')goal=[x,y];else if(c==='b')bells.push([x,y])}));
+ return{i,w:L.w,h:L.h,g,goal,bells,opt:L.opt,x:s[0],y:s[1],m:0,moves:0,hist:[],hint:false}};
+const bidx=(P,x,y)=>P.bells.findIndex(b=>b[0]===x&&b[1]===y);
+const full=P=>(1<<P.bells.length)-1;
+const slide=(P,x,y,m,d)=>{const[dx,dy]=D[d];const path=[[x,y]];
+ for(;;){const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=P.w||ny>=P.h||P.g[ny][nx]==='#')break;
+  x=nx;y=ny;path.push([x,y]);const c=P.g[y][x];if(c==='o')return{x,y,m,path,fall:true};
+  if(c==='b')m|=1<<bidx(P,x,y);if(c==='m')break}
+ return{x,y,m,path,fall:false}};
+const solve=P=>{const k=(x,y,m)=>x+','+y+','+m,F=full(P),st=[P.x,P.y,P.m],seen=new Map([[k(...st),null]]),q=[st];
+ while(q.length){const s=q.shift();if(s[0]===P.goal[0]&&s[1]===P.goal[1]&&s[2]===F){let c=k(...s),first=null,n=0;for(;;){const p=seen.get(c);if(!p)break;first=p.d;c=p.from;n++}return{d:first,n}}
+  for(let d=0;d<4;d++){const r=slide(P,s[0],s[1],s[2],d);if(r.fall)continue;const kk=k(r.x,r.y,r.m);if(!seen.has(kk)){seen.set(kk,{from:k(...s),d});q.push([r.x,r.y,r.m])}}}
+ return null};
+
+/* ---------- 絵 ---------- */
+const drawFox=(c,t)=>{const f=Math.sin(t*20)*2;
+ c.fillStyle='#58e6c055';c.beginPath();c.moveTo(-6,6);c.quadraticCurveTo(0,26+f,f,30+f);c.quadraticCurveTo(8,20,6,6);c.fill();
+ c.fillStyle='#58e6c0';c.beginPath();c.moveTo(-4,6);c.quadraticCurveTo(-1,18,f*.6,23+f);c.quadraticCurveTo(5,14,4,6);c.fill();
+ c.fillStyle='#fff7ea';c.beginPath();c.moveTo(-8,-6);c.lineTo(-6,-17);c.lineTo(-1,-10);c.lineTo(1,-10);c.lineTo(6,-17);c.lineTo(8,-6);c.quadraticCurveTo(9,4,0,10);c.quadraticCurveTo(-9,4,-8,-6);c.fill();
+ c.fillStyle='#e8402a';c.beginPath();c.moveTo(-6,-14);c.lineTo(-3,-10);c.lineTo(-6,-9);c.fill();c.beginPath();c.moveTo(6,-14);c.lineTo(3,-10);c.lineTo(6,-9);c.fill();
+ c.fillRect(-6,-1,3,1.5);c.fillRect(3,-1,3,1.5);c.strokeStyle='#2a1418';c.lineWidth=1.4;c.beginPath();c.moveTo(-5,-5);c.lineTo(-2,-4);c.moveTo(5,-5);c.lineTo(2,-4);c.stroke()};
+const TILE={
+ ice(c,s,x,y){c.fillStyle=(x+y)%2?'#bfe6f5':'#b2dff0';c.fillRect(0,0,s,s);c.strokeStyle='rgba(255,255,255,.55)';c.lineWidth=s*.04;c.beginPath();c.moveTo(s*.18,s*.3);c.lineTo(s*.38,s*.18);c.moveTo(s*.6,s*.78);c.lineTo(s*.8,s*.66);c.stroke()},
+ rock(c,s){c.fillStyle='#55606c';c.beginPath();c.ellipse(s/2,s*.58,s*.42,s*.34,0,0,7);c.fill();c.fillStyle='#6d7a87';c.beginPath();c.ellipse(s*.44,s*.52,s*.3,s*.24,0,0,7);c.fill();
+  c.fillStyle='#f4fbff';c.beginPath();c.ellipse(s*.48,s*.36,s*.3,s*.12,0,0,7);c.fill()},
+ hole(c,s,x,y,t){c.fillStyle='#0a2638';c.beginPath();c.ellipse(s/2,s/2,s*.42,s*.38,0,0,7);c.fill();c.strokeStyle='rgba(120,200,240,.45)';c.lineWidth=s*.03;
+  const r=(t*.6)%1;c.beginPath();c.ellipse(s/2,s/2,s*.3*r+.1,s*.26*r+.1,0,0,7);c.stroke();c.strokeStyle='#e9f7ff';c.lineWidth=s*.05;c.beginPath();c.ellipse(s/2,s/2,s*.43,s*.39,0,0,7);c.stroke()},
+ moss(c,s){c.fillStyle='#3f8a4e';c.beginPath();for(let i=0;i<7;i++){const a=i/7*6.28;c.ellipse(s/2+Math.cos(a)*s*.2,s/2+Math.sin(a)*s*.2,s*.18,s*.16,0,0,7)}c.fill();c.fillStyle='#62b06e';c.beginPath();c.arc(s/2,s/2,s*.2,0,7);c.fill()},
+ bell(c,s,x,y,t){const b=Math.sin(t*4+x)*s*.03;c.fillStyle='rgba(242,193,78,.25)';c.beginPath();c.arc(s/2,s/2+b,s*.36,0,7);c.fill();c.fillStyle='#f2c14e';c.beginPath();c.arc(s/2,s/2+b,s*.24,0,7);c.fill();
+  c.fillStyle='#b9861a';c.fillRect(s*.3,s*.52+b,s*.4,s*.05);c.beginPath();c.arc(s/2,s*.63+b,s*.05,0,7);c.fill();c.fillStyle='#e8402a';c.fillRect(s*.45,s*.2+b,s*.1,s*.08)},
+ goal(c,s,x,y,t,open){c.globalAlpha=open?1:.45;c.fillStyle='#e8402a';c.fillRect(s*.12,s*.18,s*.76,s*.1);c.fillStyle='#1c1418';c.fillRect(s*.08,s*.12,s*.84,s*.07);
+  c.fillStyle='#e8402a';c.fillRect(s*.2,s*.36,s*.6,s*.07);c.fillRect(s*.24,s*.2,s*.1,s*.68);c.fillRect(s*.66,s*.2,s*.1,s*.68);c.globalAlpha=1;
+  if(!open){c.strokeStyle='#f1e3c4';c.lineWidth=s*.05;c.beginPath();c.moveTo(s*.3,s*.55);c.quadraticCurveTo(s/2,s*.68,s*.7,s*.55);c.stroke();c.fillStyle='#fff';c.fillRect(s*.46,s*.6,s*.08,s*.14)}
+  else{c.fillStyle=`rgba(255,240,200,${.15+.1*Math.sin(t*3)})`;c.fillRect(s*.34,s*.43,s*.32,s*.45)}}};
+
+/* ---------- ゲーム画面 ---------- */
+let P=null,cv,cx,anim=null,hintD=-1,T=0,msgT=0;
+const game=i=>{P=load(i);sv.cur=i;store();hintD=-1;anim=null;
+ app.innerHTML=`<div class="bar"><span class="lv">第${KAN(i+1)}面</span><span class="mv">手数 <b id="mv">0</b><br>最短 ${P.opt}手</span></div>
+ <div class="need" id="need"></div>
+ <div id="wrap"><canvas id="cv"></canvas><div id="msg"></div></div>
+ <div class="tools"><button data-a="undo">もどす<small>1手</small></button><button data-a="reset">やりなおし<small>最初から</small></button><button data-a="hint">ヒント<small>★は2つまで</small></button><button data-a="sel">面をえらぶ<small>${Object.keys(sv.stars).length}/30</small></button></div>
+ <div class="pad"><button class="u" data-m="0" aria-label="上">↑</button><button class="l" data-m="3" aria-label="左">←</button><button class="d" data-m="2" aria-label="下">↓</button><button class="r" data-m="1" aria-label="右">→</button></div>`;
+ cv=$('cv');cx=cv.getContext('2d');fit();hud();
+ let sx=0,sy=0,on=false;
+ cv.addEventListener('pointerdown',e=>{on=true;sx=e.clientX;sy=e.clientY;e.preventDefault()});
+ cv.addEventListener('pointerup',e=>{if(!on)return;on=false;const dx=e.clientX-sx,dy=e.clientY-sy;if(Math.max(Math.abs(dx),Math.abs(dy))<18)return;move(Math.abs(dx)>Math.abs(dy)?(dx>0?1:3):(dy>0?2:0))});
+ cv.addEventListener('pointercancel',()=>on=false)};
+const fit=()=>{if(!cv)return;const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d)};
+addEventListener('resize',fit);
+const hud=()=>{if(!P)return;$('mv').textContent=P.moves;const n=P.bells.length;
+ $('need').innerHTML=n?`鈴 ${[...P.bells].map((b,i)=>P.m>>i&1?'<span style="color:var(--gold)">●</span>':'○').join('')} ${P.m===full(P)?'<span style="color:var(--ice)">鳥居が開いた</span>':'全部集めると鳥居が開く'}`:'鳥居の上でぴったり止まればクリア'};
+const say=t=>{const m=$('msg');if(!m)return;m.textContent=t;m.classList.add('on');clearTimeout(say.t);say.t=setTimeout(()=>m.classList.remove('on'),1400)};
+const move=d=>{if(!P||anim||ov.classList.contains('on'))return;const r=slide(P,P.x,P.y,P.m,d);if(r.path.length<2){say('その方向には進めない');return}
+ hintD=-1;anim={path:r.path,t:0,r,d}};
+const finish=()=>{const r=anim.r;anim=null;
+ if(r.fall){say('落ちた！ 1手前にもどったよ');return}
+ P.hist.push([P.x,P.y,P.m]);P.x=r.x;P.y=r.y;P.m=r.m;P.moves++;hud();
+ if(P.x===P.goal[0]&&P.y===P.goal[1]&&P.m===full(P))setTimeout(clear,250);
+ else if(P.x===P.goal[0]&&P.y===P.goal[1])say('鈴がまだ残っている')};
+const starsOf=(mv,opt,hint)=>{let s=mv<=opt?3:mv<=opt+Math.ceil(opt*.25)+1?2:1;return hint?Math.min(2,s):s};
+const clear=()=>{const i=P.i,s=starsOf(P.moves,P.opt,P.hint),prev=sv.stars[i]||0;sv.stars[i]=Math.max(prev,s);sv.best[i]=Math.min(sv.best[i]||999,P.moves);store();
+ const last=i>=LV.length-1;
+ ov.innerHTML=`<div class="card"><h2>${last?'全面クリア！':'クリア'}</h2><div class="stars">${'★'.repeat(s)}<i>${'★'.repeat(3-s)}</i></div>
+ <p>${P.moves}手（最短 ${P.opt}手）${P.hint?'・ヒント使用':''}</p><p>${s===3?'最短で解けた！':P.moves>P.opt?'もっと少ない手数で解ける。★3を目指そう':'ヒントなしで解くと★3'}</p>
+ <div class="row">${last?'':`<button class="btn" data-a="next">次の面へ</button>`}<button class="btn g" data-a="retry">もう一度</button><button class="btn g" data-a="sel">面をえらぶ</button></div></div>`;
+ ov.classList.add('on')};
+const draw=()=>{if(!P||!cv||!document.body.contains(cv))return;const W=cv.width,s=W/P.w;cx.setTransform(1,0,0,1,0,0);cx.fillStyle='#0d1620';cx.fillRect(0,0,W,W);
+ for(let y=0;y<P.h;y++)for(let x=0;x<P.w;x++){cx.save();cx.translate(x*s,y*s);TILE.ice(cx,s,x,y);const c=P.g[y][x];
+  if(c==='#')TILE.rock(cx,s);else if(c==='o')TILE.hole(cx,s,x,y,T);else if(c==='m')TILE.moss(cx,s);else if(c==='b'&&!(P.m>>bidx(P,x,y)&1))TILE.bell(cx,s,x,y,T);else if(c==='G')TILE.goal(cx,s,x,y,T,P.m===full(P));cx.restore()}
+ cx.strokeStyle='rgba(13,22,32,.12)';cx.lineWidth=1;for(let i=1;i<P.w;i++){cx.beginPath();cx.moveTo(i*s,0);cx.lineTo(i*s,W);cx.moveTo(0,i*s);cx.lineTo(W,i*s);cx.stroke()}
+ let fx=P.x,fy=P.y,sc=1;
+ if(anim){const n=anim.path.length-1,p=Math.min(n,anim.t),k=Math.floor(p),f=p-k,a=anim.path[k],b=anim.path[Math.min(n,k+1)];fx=a[0]+(b[0]-a[0])*f;fy=a[1]+(b[1]-a[1])*f;
+  if(anim.r.fall&&p>=n)sc=Math.max(0,1-(anim.t-n)*2.5)}
+ if(hintD>=0){const[dx,dy]=D[hintD];cx.fillStyle='rgba(242,193,78,.9)';cx.font=`${s*.6}px sans-serif`;cx.textAlign='center';cx.textBaseline='middle';cx.fillText(AR[hintD],(P.x+.5+dx*.9)*s,(P.y+.5+dy*.9)*s)}
+ cx.save();cx.translate((fx+.5)*s,(fy+.55)*s);cx.scale(s/40*sc,s/40*sc);drawFox(cx,T);cx.restore()};
+const loop=ts=>{requestAnimationFrame(loop);const dt=Math.min(.05,(ts-(loop.l||ts))/1000);loop.l=ts;T+=dt;
+ if(anim){anim.t+=dt*16;const n=anim.path.length-1;if(anim.t>=n+(anim.r.fall?.45:0))finish()}draw()};
+requestAnimationFrame(loop);
+
+/* ---------- 面えらび ---------- */
+const CH=[[0,'はじめの氷'],[3,'岩の迷路'],[6,'鈴の音'],[9,'落とし穴'],[12,'深まる冬'],[15,'苔の足場'],[18,'ふたつの鈴'],[21,'吹雪'],[24,'みっつの鈴'],[27,'最果ての氷']];
+const unlocked=i=>i===0||sv.stars[i-1]>0||sv.stars[i]>0;
+const sel=()=>{P=null;cv=null;ov.classList.remove('on');const tot=Object.values(sv.stars).reduce((a,b)=>a+b,0);
+ app.innerHTML=`<div class="sel"><h2>狐の<b>氷渡り</b></h2><p class="sub">氷の上では止まれない。岩にぶつかるまで、すべり続ける。</p><div class="tot">★ ${tot} / ${LV.length*3}</div>
+ <div class="grid">${LV.map((L,i)=>{const ch=CH.find(c=>c[0]===i);return(ch?`<div class="ch">${ch[1]}</div>`:'')+`<button data-l="${i}" class="${i===sv.cur?'cur':''}" ${unlocked(i)?'':'disabled'}>${i+1}<small>${sv.stars[i]?'★'.repeat(sv.stars[i]):unlocked(i)?'—':'🔒'}</small></button>`}).join('')}</div>
+ <div class="rules">${[['ice','<b>氷</b> 一度動くと、岩か壁にぶつかるまで止まれない'],['goal','<b>鳥居</b> ここでぴったり止まればクリア。通りすぎると止まれない'],['rock','<b>岩</b> ぶつかると、その手前で止まる'],['bell','<b>鈴</b> 通るだけで拾える。全部集めないと鳥居は開かない'],['hole','<b>落とし穴</b> 落ちると1手前にもどる'],['moss','<b>苔</b> 上に乗ると、すべらずに止まる']].map(([k,t])=>`<div><canvas data-t="${k}" width="88" height="88"></canvas><span>${t}</span></div>`).join('')}</div></div>`;
+ for(const c of app.querySelectorAll('canvas[data-t]')){const g=c.getContext('2d');TILE.ice(g,88,0,0);const k=c.dataset.t;if(k!=='ice')TILE[k](g,88,0,0,1,true);else{g.translate(44,48);g.scale(2.2,2.2);drawFox(g,.2)}}};
+
+/* ---------- 操作 ---------- */
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.m)return move(+b.dataset.m);
+ if(b.dataset.l)return game(+b.dataset.l);
+ const a=b.dataset.a;
+ if(a==='undo'&&P&&!anim){const h=P.hist.pop();if(h){[P.x,P.y,P.m]=h;P.moves--;hintD=-1;hud()}else say('これ以上もどれない')}
+ if(a==='reset'&&P&&!anim){const i=P.i;game(i)}
+ if(a==='hint'&&P&&!anim){const r=solve(P);if(!r)say('ここからは解けない。もどそう');else{P.hint=true;hintD=r.d;say(`あと最短 ${r.n}手`)}}
+ if(a==='sel')sel();
+ if(a==='next'){ov.classList.remove('on');game(P.i+1)}
+ if(a==='retry'){ov.classList.remove('on');game(P.i)}});
+$('home').onclick=sel;
+addEventListener('keydown',e=>{if(!P)return;const k={ArrowUp:0,KeyW:0,ArrowRight:1,KeyD:1,ArrowDown:2,KeyS:2,ArrowLeft:3,KeyA:3}[e.code];
+ if(k!==undefined){e.preventDefault();move(k)}if(e.code==='KeyZ'||e.code==='Backspace'){e.preventDefault();document.querySelector('[data-a=undo]').click()}if(e.code==='KeyR')game(P.i)});
+sel();
+window.KZ={get P(){return P},move,solve,game,get anim(){return anim}};
+}
+</script>
+</body>
+</html>
