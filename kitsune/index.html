@@ -58,6 +58,7 @@ header p{margin:0;font-size:13px;color:var(--mute)}
 .dif button:hover,.card:hover{border-color:var(--jade)}
 .dif .n{font-family:"Dela Gothic One",sans-serif;font-size:24px;white-space:nowrap;color:var(--red);text-align:center}
 .dif small,.card small{display:block;color:var(--mute);font-size:13px;line-height:1.35}
+.dif button:last-child{border-color:#5a1c16;background:#2a1418}.dif button:last-child .n{color:#ff5a3c;text-shadow:0 0 12px #e8402a}
 .dif .b{font-size:13px;color:var(--jade);text-align:right}
 .ctl{font-size:13px;color:var(--mute);line-height:1.5;margin:0}
 .big{font-size:34px;margin:0 0 6px}
@@ -164,7 +165,8 @@ sndB.onclick=()=>{au();save.mute=!save.mute;store();sndLabel()};
 const DIFFS=[
  {id:'nami',name:'並',sub:'弾がゆっくり。まずはここから',spd:.82,dens:.72,lives:4,mul:1},
  {id:'oni',name:'鬼',sub:'本来の百鬼夜行',spd:1,dens:1,lives:3,mul:1.6},
- {id:'shura',name:'修羅',sub:'正気の沙汰ではない',spd:1.14,dens:1.3,lives:2,mul:2.6}];
+ {id:'shura',name:'修羅',sub:'正気の沙汰ではない',spd:1.14,dens:1.3,lives:2,mul:2.6},
+ {id:'mugen',name:'無間',sub:'修羅の先。結界の霊力も半分',spd:1.36,dens:1.95,lives:1,mul:5,mg:.5}];
 const UP=[
  {id:'shot',k:'分',n:'分け火',d:'ショットが1本増える',max:4,f:P=>P.shot++},
  {id:'rate',k:'速',n:'早火',d:'連射速度 +22%',max:4,f:P=>P.rate*=.82},
@@ -246,7 +248,7 @@ for(let i=0;i<60;i++)stars.push({x:R()*W,y:R()*H,v:10+R()*30,s:R()<.15?1.6:.9});
 
 const newGame=d=>{au();document.body.classList.add('full');fsEnter();const D=DIFFS[d];
  G={D,di:d,wave:0,t:0,score:0,chain:0,meter:0,eb:[],pb:[],en:[],fx:[],tx:[],q:[],qt:0,wend:null,banner:0,noMiss:true,shake:0,flash:0,over:0,gs:0,bossSeen:0,
-  P:{x:W/2,y:H-90,r:2.6,lives:D.lives,inv:2,shot:1,rate:.11,dmg:1,home:0,mg:1,gr:1,cd:0,hcd:0,lv:{}}};
+  P:{x:W/2,y:H-90,r:2.6,lives:D.lives,inv:2,shot:1,rate:.11,dmg:1,home:0,mg:D.mg||1,gr:1,cd:0,hcd:0,lv:{}}};
  nextWave()};
 const nextWave=()=>{G.wave++;G.q=buildWave(G.wave);G.qt=0;G.wend=null;G.banner=2.4;G.noMiss=true;mode='play';hideOv();bombB.classList.add('on')};
 
@@ -414,7 +416,7 @@ const hideOv=()=>{ov.classList.remove('on');ov.innerHTML=''};
 const fmt=n=>(n||0).toLocaleString();
 const title=()=>{document.body.classList.remove('full');fsExit();mode='title';G=null;bombB.classList.remove('on');
  showOv(`<div class="scr"><div class="logo dg">狐火<b>夜行</b></div><p class="sub">百鬼の夜を、十五夜くぐり抜けろ</p>
- <div class="dif">${DIFFS.map((d,i)=>`<button data-d="${i}"><span class="n">${d.name}</span><span><b>${['ナミ','オニ','シュラ'][i]}</b><small>${d.sub}・命${d.lives}</small></span><span class="b">${save.best[d.id]?'最高 '+fmt(save.best[d.id])+'<br>第'+KAN[save.wave[d.id]||1]+'夜まで':'未挑戦'}</span></button>`).join('')}</div>
+ <div class="dif">${DIFFS.map((d,i)=>`<button data-d="${i}"><span class="n">${d.name}</span><span><b>${['ナミ','オニ','シュラ','ムゲン'][i]}</b><small>${d.sub}・命${d.lives}</small></span><span class="b">${save.best[d.id]?'最高 '+fmt(save.best[d.id])+'<br>第'+KAN[save.wave[d.id]||1]+'夜まで':'未挑戦'}</span></button>`).join('')}</div>
  <div class="row" style="margin:0 0 12px"><button class="btn g" data-rank="1">ランキングを見る</button></div>
  <p class="ctl">なぞって移動・攻撃は自動・弾にかすって霊力をためる<br>PC：矢印/WASD・Shiftで低速・Xで結界・Pで一時停止</p></div>`)};
 const openUp=()=>{mode='up';bombB.classList.remove('on');const P=G.P;
