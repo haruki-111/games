@@ -116,6 +116,7 @@ main h2:first-child{margin-top:0}
 .zk canvas{width:84px;height:84px;display:block;margin:0 auto}
 .zk b{display:block;font-size:16px}.zk small{color:var(--mute);font-size:13px;line-height:1.4;display:block}
 .tips{color:var(--mute);font-size:15px;padding-left:1.2em;margin:0}
+.dt{background:var(--panel);border-radius:12px;margin:8px 0;padding:0 14px}.dt summary{cursor:pointer;min-height:52px;display:flex;align-items:center;font-family:"Dela Gothic One",sans-serif;font-size:18px;list-style:none}.dt summary::-webkit-details-marker{display:none}.dt summary::after{content:'＋';margin-left:auto;color:var(--jade)}.dt[open] summary::after{content:'－'}.dt[open]{padding-bottom:12px}.dt .box{background:#120d14}
 .nav{display:flex;gap:6px;overflow-x:auto;margin:0 -16px 6px;padding:0 16px 6px}.nav a{flex:none;color:var(--ink);text-decoration:none;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:14px}
 .tb{width:100%;border-collapse:collapse;font-size:14.5px;margin:6px 0}
 .tb th,.tb td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
@@ -145,9 +146,8 @@ html{scroll-padding-top:12px}
   </ul>
 
   <h2 id="info">くわしい情報</h2>
-  <nav class="nav"><a href="#reiryoku">霊力と結界</a><a href="#score">スコア</a><a href="#diff">難易度</a><a href="#kago">加護</a><a href="#boss">ボス</a><a href="#etc">そのほか</a></nav>
-
-  <h2 id="reiryoku">霊力と結界</h2>
+  <p class="note" style="margin:0 0 8px">見出しをタップすると開きます。</p>
+  <details class="dt" id="reiryoku"><summary>霊力と結界</summary>
   <table class="tb"><tr><th>ためる方法</th><th>並・修羅</th><th>無間</th></tr>
   <tr><td>弾に1発かする</td><td><b>＋1.5</b></td><td><b>＋0.75</b></td></tr>
   <tr><td>敵を1体倒す</td><td><b>＋2</b></td><td><b>＋1</b></td></tr>
@@ -155,20 +155,19 @@ html{scroll-padding-top:12px}
   <div class="box"><b>かするとは</b>：狐の中心の白い点から弾のふちまで約16ドット以内を通ること。同じ弾には1回だけ。当たり判定よりずっと広いので、思ったより離れていてもかすれます。</div>
   <div class="box"><b>結界</b>：霊力満タンで使える。画面の弾が全部消え（1発10点）、1.6秒無敵、敵に30ダメージ、ボスには最大体力の6%のダメージ。</div>
   <p class="note">霊力は夜をまたいでも、被弾しても減りません。減るのは結界を使ったときだけ。ボスの前に満タンにしておくのがコツです。</p>
-
-  <h2 id="score">スコアの計算</h2>
+  </details>
+  <details class="dt" id="score"><summary>スコアの計算</summary>
   <table class="tb"><tr><th>行動</th><th>点数</th></tr>
   <tr><td>敵を倒す</td><td>敵の点数 × 連鎖倍率 × 難易度倍率</td></tr>
   <tr><td>弾にかする</td><td>1発 <b>20</b> × 難易度倍率</td></tr>
   <tr><td>弾を消す</td><td>1発 <b>10</b>（結界・夜のクリア・ボスの段階変化）</td></tr>
   <tr><td>被弾なしで夜を越える</td><td><b>1,000</b> × 何夜目か × 難易度倍率</td></tr>
   <tr><td>全15夜クリア</td><td><b>5,000</b> × 残りの命 × 難易度倍率</td></tr></table>
-  <table class="tb"><tr><th>敵</th><th>点数</th></tr>
-  <tr><td>鬼火</td><td><b>100</b></td></tr><tr><td>かまいたち</td><td><b>200</b></td></tr><tr><td>から傘</td><td><b>300</b></td></tr><tr><td>提灯お化け</td><td><b>500</b></td></tr>
-  <tr><td>大提灯（第五夜）</td><td><b>20,000</b></td></tr><tr><td>雪女（第十夜）</td><td><b>40,000</b></td></tr><tr><td>大天狗（第十五夜）</td><td><b>60,000</b></td></tr></table>
+  <table class="tb"><tbody><tr><th>敵</th><th>点数</th></tr>
+  <tr><td>鬼火</td><td><b>100</b></td></tr><tr><td>かまいたち</td><td><b>200</b></td></tr><tr><td>から傘</td><td><b>300</b></td></tr><tr><td>提灯お化け</td><td><b>500</b></td></tr></tbody><tbody id="bossP"></tbody></table>
   <div class="box"><b>連鎖倍率</b>：被弾せずに8体倒すごとに＋0.1倍、最大3.0倍。被弾すると1.0倍にもどる。画面左上に「連鎖 ×1.5」のように出ます。</div>
-
-  <h2 id="diff">難易度</h2>
+  </details>
+  <details class="dt" id="diff"><summary>難易度</summary>
   <table class="tb"><tr><th></th><th>並</th><th>修羅</th><th>無間</th></tr>
   <tr><td>弾の速さ</td><td>0.82倍</td><td>1.14倍</td><td>1.36倍</td></tr>
   <tr><td>弾の数</td><td>0.72倍</td><td>1.3倍</td><td>1.95倍</td></tr>
@@ -177,8 +176,8 @@ html{scroll-padding-top:12px}
   <tr><td>スコア倍率</td><td><b>1倍</b></td><td><b>2.6倍</b></td><td><b>5倍</b></td></tr>
   <tr><td>難しさの目安</td><td>1</td><td>約7</td><td>約35</td></tr></table>
   <p class="note">難しさの目安は「弾の数 × 弾の速さ² × 命の少なさ」から計算した理論上の値です。夜が進むごとに、弾は少しずつ速くなります。</p>
-
-  <h2 id="kago">加護（夜を越えるたびに1つ）</h2>
+  </details>
+  <details class="dt" id="kago"><summary>加護（夜を越えるたびに1つ）</summary>
   <table class="tb"><tr><th>加護</th><th>効果</th><th>最大</th></tr>
   <tr><td>分け火</td><td>ショットが1本増える</td><td>5本</td></tr>
   <tr><td>早火</td><td>連射速度 +22%</td><td>4回</td></tr>
@@ -189,21 +188,20 @@ html{scroll-padding-top:12px}
   <tr><td>紙一重</td><td>かすり判定 ×1.3</td><td>2回</td></tr>
   <tr><td>子狐の姿</td><td>当たり判定が約2割小さくなる</td><td>2回</td></tr></table>
   <p class="note">3枚の中から選びます。最大まで取った加護は出てこなくなります。</p>
-
-  <h2 id="boss">ボス</h2>
-  <table class="tb"><tr><th>ボス</th><th>段階</th><th>おもな攻撃</th></tr>
-  <tr><td>大提灯<br><small>第五夜</small></td><td>3</td><td>逆回りの2つの渦 → 二重の輪と速い狙い撃ち → 3本ずつの渦が交差する網</td></tr>
-  <tr><td>雪女<br><small>第十夜</small></td><td>3</td><td>止まってから急加速する輪 → すき間が動く氷の壁 → 曲がる弾の渦</td></tr>
-  <tr><td>大天狗<br><small>第十五夜</small></td><td>4</td><td>3連続の扇と曲がる羽 → 羽の嵐 → 二重らせんと一直線の狙い撃ち → 全部入り</td></tr></table>
+  </details>
+  <details class="dt" id="boss"><summary>ボス</summary>
+  <table class="tb"><thead><tr><th>ボス</th><th>段階</th><th>おもな攻撃</th></tr></thead><tbody id="bossT"></tbody></table>
+  <p class="note">まだ出会っていないボスは「？？？」になっています。</p>
   <div class="box"><b>段階が変わる瞬間がチャンス</b>：体力ゲージの区切りを越えると弾が全部消え、ボスは1.3秒ほど攻撃が効かなくなります。この間に安全な位置へ移動しましょう。</div>
-
-  <h2 id="etc">そのほか</h2>
+  </details>
+  <details class="dt" id="etc"><summary>そのほか</summary>
   <ul class="tips">
     <li>被弾すると、命が1つ減り、連鎖が切れ、2.4秒無敵になり、まわりの弾が消えます。</li>
     <li>ゲームは自動で保存されます。アプリを閉じても、次はタイトルの「つづきから」で再開できます。</li>
     <li>ランキングには、難易度ごとに自分の最高記録だけが載ります。名前は最初の1回だけ登録します。</li>
     <li>ホーム画面に追加すると、アドレスバーなしの全画面で遊べます（Safariの共有ボタン →「ホーム画面に追加」）。</li>
   </ul>
+  </details>
 
 </main>
 
@@ -617,7 +615,11 @@ requestAnimationFrame(loop);
 /* ---------- 図鑑 ---------- */
 const ZK=[['wisp','鬼火','ふらふら降りてきて、こちらを狙って撃つ。'],['kasa','から傘','跳ねながら横切り、扇状に撃つ。'],['lantern','提灯お化け','居座って輪の弾を広げる。'],['kama','かまいたち','斜めに駆け抜け、加速する弾の雨を落とす。'],
  ['b1','大提灯','第五夜のボス。渦を巻く炎の弾。',1],['b2','雪女','第十夜のボス。凍って止まり、急に加速する弾。',2],['b3','大天狗','第十五夜のボス。風で曲がる弾と羽の嵐。',3]];
-const drawZukan=()=>{const z=$('zk');z.innerHTML=ZK.map((x,i)=>{const lock=x[3]&&!save.seen[x[3]];return`<div><canvas data-i="${i}" width="168" height="168"></canvas><b>${lock?'？？？':x[1]}</b><small>${lock?'まだ出会っていない大妖怪。':x[2]}</small></div>`}).join('');
+const BINFO=[['大提灯','第五夜',3,'逆回りの2つの渦 → 二重の輪と速い狙い撃ち → 3本ずつの渦が交差する網','20,000'],['雪女','第十夜',3,'止まってから急加速する輪 → すき間が動く氷の壁 → 曲がる弾の渦','40,000'],['大天狗','第十五夜',4,'3連続の扇と曲がる羽 → 羽の嵐 → 二重らせんと一直線の狙い撃ち → 全部入り','60,000']];
+const bossInfo=()=>{const t=$('bossT'),q=$('bossP');if(!t||!q)return;
+ t.innerHTML=BINFO.map((b,i)=>save.seen[i+1]?`<tr><td>${b[0]}<br><small>${b[1]}</small></td><td>${b[2]}</td><td>${b[3]}</td></tr>`:`<tr><td>？？？<br><small>${b[1]}</small></td><td>？</td><td>${b[1]}にたどり着くとわかる</td></tr>`).join('');
+ q.innerHTML=BINFO.map((b,i)=>`<tr><td>${save.seen[i+1]?b[0]:'？？？'}（${b[1]}）</td><td><b>${b[4]}</b></td></tr>`).join('')};
+const drawZukan=()=>{bossInfo();const z=$('zk');z.innerHTML=ZK.map((x,i)=>{const lock=x[3]&&!save.seen[x[3]];return`<div><canvas data-i="${i}" width="168" height="168"></canvas><b>${lock?'？？？':x[1]}</b><small>${lock?'まだ出会っていない大妖怪。':x[2]}</small></div>`}).join('');
  for(const c of z.querySelectorAll('canvas')){const x=ZK[+c.dataset.i],g=c.getContext('2d');g.scale(2,2);g.translate(42,44);const sc=x[3]?.75:1.6;g.scale(sc,sc);SPR[x[0]](g,.3);
   if(x[3]&&!save.seen[x[3]]){g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-in';g.fillStyle='#3a2a33';g.fillRect(0,0,168,168)}}};
 drawZukan();
