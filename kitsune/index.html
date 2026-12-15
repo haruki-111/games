@@ -157,6 +157,39 @@ const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}};
 let AC=null;
 const au=()=>{try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}};
 const snd=(f,d,type,v,f2)=>{if(save.mute||!AC)return;try{const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=type||'square';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v||.04,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d+.02)}catch(e){}};
+/* ---------- BGM（和風の自動演奏） ---------- */
+let BUS=null,NB=null;const BGM={cur:null,next:0,step:0};
+const bus=()=>{if(!BUS&&AC){BUS=AC.createGain();BUS.gain.value=.55;BUS.connect(AC.destination);NB=AC.createBuffer(1,AC.sampleRate*.2,AC.sampleRate);const d=NB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}return BUS};
+const env=(g,t,a,v,dec)=>{g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(v,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+dec)};
+const pluck=(t,f,v)=>{const o=AC.createOscillator(),o2=AC.createOscillator(),g=AC.createGain(),g2=AC.createGain(),fl=AC.createBiquadFilter();
+ o.type='triangle';o2.type='sawtooth';o.frequency.value=f;o2.frequency.value=f*2.002;g2.gain.value=.18;fl.type='lowpass';fl.frequency.setValueAtTime(f*7,t);fl.frequency.exponentialRampToValueAtTime(f*1.6,t+.35);
+ env(g,t,.004,v,.85);o.connect(g);o2.connect(g2).connect(g);g.connect(fl).connect(BUS);o.start(t);o2.start(t);o.stop(t+.95);o2.stop(t+.95)};
+const taiko=(t,v)=>{const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.setValueAtTime(140,t);o.frequency.exponentialRampToValueAtTime(46,t+.22);env(g,t,.003,v,.42);o.connect(g).connect(BUS);o.start(t);o.stop(t+.5);
+ const n=AC.createBufferSource(),ng=AC.createGain(),nf=AC.createBiquadFilter();n.buffer=NB;nf.type='lowpass';nf.frequency.value=700;env(ng,t,.002,v*.45,.07);n.connect(nf).connect(ng).connect(BUS);n.start(t);n.stop(t+.12)};
+const kane=(t,v)=>{for(const f of[1720,2610]){const o=AC.createOscillator(),g=AC.createGain();o.type='square';o.frequency.value=f;env(g,t,.002,v,.12);o.connect(g).connect(BUS);o.start(t);o.stop(t+.16)}};
+const bass=(t,f,d,v)=>{const o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+.03);g.gain.setValueAtTime(v,t+d*.7);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(BUS);o.start(t);o.stop(t+d+.02)};
+const rnd32=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const MIYAKO=[0,1,5,7,8],nfq=d=>{const o=Math.floor(d/5),i=((d%5)+5)%5;return 220*2**((MIYAKO[i]+12*o)/12)};
+const mkSong=(seed,bpm,dens,drum,roots)=>{const r=rnd32(seed),mel=[];let d=5;
+ for(let i=0;i<64;i++){const ph=i%32;if(ph>=28){mel.push(ph===28?5:null);continue}
+  if(i%4===0||r()<dens){d+=Math.round((r()-.5)*4.2);d=Math.max(2,Math.min(11,d));mel.push(d)}else mel.push(null)}
+ return{bpm,mel,drum,roots}};
+const SONGS=[
+ mkSong(11,124,.35,[2,0,0,1,0,0,1,0],[0,-4,-7,-5,0,-4,-2,-5]),
+ mkSong(29,136,.45,[2,0,1,1,0,0,1,0],[0,-2,-4,-5,0,-7,-4,-5]),
+ mkSong(47,146,.55,[2,0,1,1,0,1,1,0],[0,-4,-2,-5,-7,-4,-2,-5]),
+ mkSong(83,156,.6,[2,0,1,2,0,1,2,1],[0,0,-4,-4,-2,-2,-5,-5])];
+const songFor=w=>w%5===0?3:w<5?0:w<10?1:2;
+const playStep=(S,st,t,dt)=>{const i=st%64,bar=i>>3,b=i&7;
+ if(S.mel[i]!=null)pluck(t,nfq(S.mel[i]),i%2?.07:.1);
+ if(b===0||b===4)bass(t,110*2**(S.roots[bar]/12),dt*3.6,.11);
+ if(S.drum[b])taiko(t,S.drum[b]===2?.42:.24);
+ if(S===SONGS[3]&&i>=60)taiko(t+dt/2,.2);
+ if(b===2||b===6)kane(t,.012)};
+setInterval(()=>{if(!AC||!BGM.cur&&BGM.cur!==0)return;if(save.mute)return;const S=SONGS[BGM.cur],dt=60/S.bpm/2;
+ if(BGM.next<AC.currentTime)BGM.next=AC.currentTime+.05;
+ while(BGM.next<AC.currentTime+.15){try{playStep(S,BGM.step,BGM.next,dt)}catch(e){}BGM.next+=dt;BGM.step++}},30);
+const bgmSet=w=>{if(w===BGM.cur)return;BGM.cur=w;if(w!==null&&AC){bus();BGM.step=0;BGM.next=AC.currentTime+.08}};
 const sndB=$('snd');
 const sndLabel=()=>{sndB.textContent=save.mute?'音 OFF':'音 ON'};sndLabel();
 sndB.onclick=()=>{au();save.mute=!save.mute;store();sndLabel()};
@@ -246,11 +279,17 @@ const KD={wisp:{hp:3,sc:100,r:11},kasa:{hp:9,sc:300,r:15},lantern:{hp:16,sc:500,
 let G=null,mode='title',bgT=0,stars=[];
 for(let i=0;i<60;i++)stars.push({x:R()*W,y:R()*H,v:10+R()*30,s:R()<.15?1.6:.9});
 
-const newGame=d=>{au();document.body.classList.add('full');fsEnter();const D=DIFFS[d];
+const RUN='kitsunebi-run-v1';
+const saveRun=()=>{if(!G||G.over>0)return;try{const o=Object.assign({},G);delete o.D;localStorage.setItem(RUN,JSON.stringify(o))}catch(e){}};
+const clearRun=()=>{try{localStorage.removeItem(RUN)}catch(e){}};
+const loadRun=()=>{try{const o=JSON.parse(localStorage.getItem(RUN));if(o&&o.P&&DIFFS[o.di]&&o.wave>=1)return o}catch(e){}return null};
+const resumeRun=()=>{const o=loadRun();if(!o)return title();au();G=o;G.D=DIFFS[G.di];G.over=0;document.body.classList.add('full');fsEnter();
+ if(G.stage==='up')openUp(true);else{bombB.classList.add('on');mode='play';pause(true)}};
+const newGame=d=>{au();clearRun();document.body.classList.add('full');fsEnter();const D=DIFFS[d];
  G={D,di:d,wave:0,t:0,score:0,chain:0,meter:0,eb:[],pb:[],en:[],fx:[],tx:[],q:[],qt:0,wend:null,banner:0,noMiss:true,shake:0,flash:0,over:0,gs:0,bossSeen:0,
   P:{x:W/2,y:H-90,r:2.6,lives:D.lives,inv:2,shot:1,rate:.11,dmg:1,home:0,mg:D.mg||1,gr:1,cd:0,hcd:0,lv:{}}};
  nextWave()};
-const nextWave=()=>{G.wave++;G.q=buildWave(G.wave);G.qt=0;G.wend=null;G.banner=2.4;G.noMiss=true;mode='play';hideOv();bombB.classList.add('on')};
+const nextWave=()=>{G.wave++;G.q=buildWave(G.wave);G.qt=0;G.wend=null;G.banner=2.4;G.noMiss=true;G.stage='play';G.picks=null;mode='play';hideOv();bombB.classList.add('on');saveRun()};
 
 const buildWave=n=>{const q=[];let t=1.4;
  if(n%5===0){q.push({t:2.2,k:'boss',id:n/5});return q}
@@ -335,7 +374,7 @@ const bomb=()=>{if(mode!=='play'||!G||G.meter<100||G.over)return;G.meter=0;G.P.i
  for(const e of G.en){if(e.boss&&(e.t<2.2||e.pt<1.3))continue;e.hp-=e.boss?e.max*.06:30;e.hf=.1;if(e.hp<=0&&!e.dead)kill(e)}snd(520,.8,'sine',.08,90)};
 const hit=()=>{const P=G.P;P.lives--;G.chain=0;G.noMiss=false;P.inv=2.4;G.shake=.5;G.flash=.4;fx(P.x,P.y,'#58e6c0',30,160);snd(160,.5,'square',.07,40);
  G.eb=G.eb.filter(b=>Math.hypot(b.x-P.x,b.y-P.y)>130);
- if(P.lives<=0){G.over=1.4;bombB.classList.remove('on')}};
+ if(P.lives<=0){G.over=1.4;bombB.classList.remove('on');clearRun()}else saveRun()};
 
 const step=dt=>{G.t+=dt;G.banner-=dt;G.shake=Math.max(0,G.shake-dt);G.flash=Math.max(0,G.flash-dt*1.5);G.gs-=dt;if(G.ring!=null){G.ring+=dt;if(G.ring>.8)G.ring=null}
  if(G.over>0){G.over-=dt;if(G.over<=0){end(false);return}}
@@ -415,17 +454,18 @@ const showOv=h=>{ov.innerHTML=h;ov.classList.add('on')};
 const hideOv=()=>{ov.classList.remove('on');ov.innerHTML=''};
 const fmt=n=>(n||0).toLocaleString();
 const title=()=>{document.body.classList.remove('full');fsExit();mode='title';G=null;bombB.classList.remove('on');
- showOv(`<div class="scr"><div class="logo dg">狐火<b>夜行</b></div><p class="sub">百鬼の夜を、十五夜くぐり抜けろ</p>
+ showOv(`<div class="scr"><div class="logo dg">狐火<b>夜行</b></div><p class="sub">百鬼の夜を、十五夜くぐり抜けろ</p>${(()=>{const o=loadRun();return o?`<button class="btn" data-cont="1" style="width:100%;min-height:56px;margin:0 0 12px;font-size:17px">つづきから　<small style="font-weight:400">${DIFFS[o.di].name}・第${KAN[o.wave]}夜・${fmt(o.score)}点</small></button><p class="ctl" style="margin:-6px 0 12px">下の難易度から新しく始めると、つづきは消えます</p>`:''})()}
  <div class="dif">${DIFFS.map((d,i)=>`<button data-d="${i}"><span class="n">${d.name}</span><span><b>${['ナミ','オニ','シュラ','ムゲン'][i]}</b><small>${d.sub}・命${d.lives}</small></span><span class="b">${save.best[d.id]?'最高 '+fmt(save.best[d.id])+'<br>第'+KAN[save.wave[d.id]||1]+'夜まで':'未挑戦'}</span></button>`).join('')}</div>
  <div class="row" style="margin:0 0 12px"><button class="btn g" data-rank="1">ランキングを見る</button></div>
  <p class="ctl">なぞって移動・攻撃は自動・弾にかすって霊力をためる<br>PC：矢印/WASD・Shiftで低速・Xで結界・Pで一時停止</p></div>`)};
-const openUp=()=>{mode='up';bombB.classList.remove('on');const P=G.P;
- const pool=UP.filter(u=>(P.lv[u.id]||0)<u.max&&(!u.ok||u.ok(P)));const pick=[];while(pick.length<3&&pool.length)pick.push(pool.splice(Math.floor(R()*pool.length),1)[0]);
+const openUp=re=>{mode='up';bombB.classList.remove('on');const P=G.P;
+ let pick;if(re&&Array.isArray(G.picks)&&G.picks.length)pick=G.picks.map(id=>UP.find(u=>u.id===id)).filter(Boolean);else{const pool=UP.filter(u=>(P.lv[u.id]||0)<u.max&&(!u.ok||u.ok(P)));pick=[];while(pick.length<3&&pool.length)pick.push(pool.splice(Math.floor(R()*pool.length),1)[0])}
+ G.picks=pick.map(u=>u.id);G.stage='up';saveRun();
  showOv(`<div class="scr"><h2 class="big">第${KAN[G.wave]}夜 突破</h2><div class="sc">${fmt(G.score)}</div>
  <p class="ctl">${G.lastBonus?'被弾なしボーナス +'+fmt(G.lastBonus)+'<br>':''}加護をひとつ選ぶ</p>
  <div class="cards">${pick.map(u=>`<button class="card" data-u="${u.id}"><span class="ic">${u.k}</span><span><b>${u.n}</b><small>${u.d}</small></span><span class="lv">${(P.lv[u.id]||0)?'Lv'+P.lv[u.id]:'新'}</span></button>`).join('')}</div></div>`);
  snd(660,.15,'triangle',.05,990)};
-const end=win=>{mode=win?'clear':'over';bombB.classList.remove('on');const D=G.D;let lb=0;
+const end=win=>{clearRun();mode=win?'clear':'over';bombB.classList.remove('on');const D=G.D;let lb=0;
  if(win){lb=Math.round(5000*G.P.lives*D.mul);G.score+=lb}
  const nb=G.score>(save.best[D.id]||0);if(nb)save.best[D.id]=G.score;save.wave[D.id]=Math.max(save.wave[D.id]||0,G.wave);store();
  showOv(`<div class="scr"><h2 class="big" style="color:${win?'#58e6c0':'#e8402a'}">${win?'夜明け':'力尽きた…'}</h2>
@@ -435,12 +475,13 @@ const end=win=>{mode=win?'clear':'over';bombB.classList.remove('on');const D=G.D
  <div class="rke" id="rke"></div>
  <div class="row"><button class="btn" data-again="${G.di}">もう一度</button><button class="btn g" data-rank="${G.di}">ランキング</button><button class="btn g" data-title="1">タイトルへ</button></div></div>`);
  snd(win?520:200,1,'triangle',.06,win?1040:80);endHtml=ov.innerHTML;renderEnd()};
-const pause=()=>{if(mode!=='play'||G.over)return;mode='pause';showOv(`<div class="scr"><h2 class="big">一時停止</h2><p class="ctl">第${KAN[G.wave]}夜・${fmt(G.score)}</p><div class="row"><button class="btn" data-resume="1">再開</button><button class="btn g" data-title="1">あきらめる</button></div></div>`)};
+const pause=re=>{if(mode!=='play'||G.over)return;mode='pause';saveRun();showOv(`<div class="scr"><h2 class="big">${re===true?'つづきから':'一時停止'}</h2><p class="ctl">第${KAN[G.wave]}夜・${fmt(G.score)}</p><div class="row"><button class="btn" data-resume="1">再開</button><button class="btn g" data-title="1">あきらめる</button></div></div>`)};
 ov.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;au();
  if(b.dataset.d)newGame(+b.dataset.d);
  else if(b.dataset.u){const u=UP.find(x=>x.id===b.dataset.u);u.f(G.P);G.P.lv[u.id]=(G.P.lv[u.id]||0)+1;G.P.inv=1.5;nextWave()}
  else if(b.dataset.again)newGame(+b.dataset.again);
- else if(b.dataset.title)title();
+ else if(b.dataset.title){if(mode==='pause')clearRun();title()}
+ else if(b.dataset.cont)resumeRun();
  else if(b.dataset.resume){mode='play';hideOv()}
  else if(b.dataset.rank)showRank(mode==='title'?1:+b.dataset.rank);
  else if(b.dataset.rt)showRank(+b.dataset.rt);
@@ -475,7 +516,8 @@ const submit=async()=>{const g=G;if(!g||g.sub||g.busy||!save.name)return;g.busy=
 $('pz2').onclick=()=>{if(mode==='play')pause();else if(mode==='pause'){mode='play';hideOv()}};
 $('pz').onclick=()=>{if(mode==='play')pause();else if(mode==='pause'){mode='play';hideOv()}};
 bombB.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();bomb()});
-document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();if(G&&(mode==='up'||mode==='pause'))saveRun()}});
+addEventListener('pagehide',()=>{if(G&&!G.over&&(mode==='play'||mode==='pause'||mode==='up'))saveRun()});
 
 /* ---------- 入力 ---------- */
 const K={};const KM={ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',ArrowUp:'u',KeyW:'u',ArrowDown:'d',KeyS:'d',ShiftLeft:'s',ShiftRight:'s'};
@@ -494,6 +536,8 @@ box.addEventListener('touchmove',e=>{if(mode==='play')e.preventDefault()},{passi
 /* ---------- ループ ---------- */
 let last=0,acc=0;const DT=1/60;
 const loop=ts=>{requestAnimationFrame(loop);const dt=Math.min(.05,last?(ts-last)/1000:0);last=ts;bgT+=dt;
+ bgmSet(mode==='play'&&G&&!G.over&&G.banner<2.2?songFor(G.wave):null);
+ if(mode==='play'&&G&&!G.over&&G.t-(G.ls||0)>3){G.ls=G.t;saveRun()}
  if(mode==='play'&&G){acc+=dt;let n=0;while(acc>=DT&&n<4){step(DT);acc-=DT;n++;if(mode!=='play')break}}else acc=0;
  try{draw()}catch(err){console.error(err)}};
 requestAnimationFrame(loop);
@@ -506,7 +550,7 @@ const drawZukan=()=>{const z=$('zk');z.innerHTML=ZK.map((x,i)=>{const lock=x[3]&
   if(x[3]&&!save.seen[x[3]]){g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-in';g.fillStyle='#3a2a33';g.fillRect(0,0,168,168)}}};
 drawZukan();
 title();
-window.KB={SPR,get G(){return G},get mode(){return mode},newGame,step,bomb,openUp};
+window.KB={SPR,loadRun,get BGM(){return BGM},get G(){return G},get mode(){return mode},newGame,step,bomb,openUp};
 }
 </script>
 </body>
