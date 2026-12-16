@@ -139,7 +139,7 @@ html{scroll-padding-top:12px}
     <li><span>作</span><div><b>ひとりが部屋を作り、もうひとりが合言葉で入る</b><p>部屋を作った人が幕と難易度を選ぶと、ふたり同時に始まります。出てくる敵の並びは、ふたりとも同じです。</p></div></li>
     <li><span>送</span><div><b>おじゃま弾を送る</b><p>敵を倒す（ボスは大量）、連鎖25ごと、かすり25回ごと、結界を使うと、相手の画面に紫の「おじゃま弾」が降ります。</p></div></li>
     <li><span>殺</span><div><b>相殺できる</b><p>相手から届いたおじゃまは、画面の上に紫の点でたまり、少したってから降ってきます。その前に自分が送ると、打ち消し合います。</p></div></li>
-    <li><span>勝</span><div><b>先に命が尽きたほうの負け</b><p>相手より先に第十五夜を越えても勝ちです。加護はそれぞれ自分で選びます。選べる時間は10秒で、過ぎると3枚からランダムに選ばれます。選んでいる間も相手のゲームは進みます。</p></div></li>
+    <li><span>勝</span><div><b>先に命が尽きたほうの負け</b><p>勝つと、勝利数ランキングに載ります（勝った数と勝率）。相手より先に第十五夜を越えても勝ちです。加護はそれぞれ自分で選びます。選べる時間は10秒で、過ぎると3枚からランダムに選ばれます。選んでいる間も相手のゲームは進みます。</p></div></li>
   </ul>
   <p class="tips" style="margin-top:16px;padding:0">右上の一時停止ボタンで、ふたり同時に止まります。<br><a href="./" style="color:var(--jade)">ひとりで遊ぶ</a>　<a href="coop.html" style="color:var(--jade)">ふたりで協力</a></p>
   <div id="zk" hidden></div>
@@ -590,6 +590,7 @@ const title=()=>{document.body.classList.remove('full');fsExit();mode='title';G=
  <div class="dif"><button data-host="1"><span class="n">作</span><span><b>部屋を作る</b><small>合言葉を相手に教える</small></span><span></span></button></div>
  <p class="ctl" style="margin:12px 0 6px">相手の部屋に入る</p>
  <div class="f2"><input id="code" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="合言葉" autocomplete="off"><button class="btn" data-join="1">入る</button></div>
+ <div class="row"><button class="btn g" data-vrank="1">勝利数ランキング</button></div>
  <p class="ctl" style="margin-top:16px"><a href="./" style="color:var(--jade)">ひとりで遊ぶ</a>　<a href="coop.html" style="color:var(--jade)">ふたりで協力</a></p></div>`)};
 const openUp=(re,second)=>{mode='up';if(NET)VS.upT=10;if(!re&&!second)G.picksLeft=(G.st===2&&[4,5,9,10,14].includes(G.wave))?2:1;if(!re)G.second=!!second;setTimeout(()=>{if(G)G.unlock2=0},0);bombB.classList.remove('on');const P=G.P;
  let pick;if(re&&Array.isArray(G.picks)&&G.picks.length)pick=G.picks.map(id=>UPS().find(u=>u.id===id)).filter(Boolean);else{const pool=UPS().filter(u=>(P.lv[u.id]||0)<u.max&&(!u.ok||u.ok(P)));pick=[];while(pick.length<3&&pool.length)pick.push(pool.splice(Math.floor(R()*pool.length),1)[0])}
@@ -617,6 +618,7 @@ ov.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  else if(b.dataset.host){if(needName())netJoin(String(1000+Math.floor(Math.random()*9000)),'host')}
  else if(b.dataset.join){if(!needName())return;const c=($('code').value||'').replace(/\D/g,'');if(c.length!==4){$('code').focus();return}netJoin(c,'guest')}
  else if(b.dataset.leave)title();
+ else if(b.dataset.vrank)vsRank();
  else if(b.dataset.cdsel)chooseDiff();
  else if(b.dataset.st){TS=+b.dataset.st;title()}
  else if(b.dataset.rst){RS=+b.dataset.rst;showRank(rkView<0?0:rkView)}
@@ -674,8 +676,15 @@ const vsPause=(on,me)=>{if(!G||!NET||VS.done)return;
  if(me)send({t:'pz',on:on?1:0})};
 const vsStep=dt=>{if(VS.in>0){VS.inT-=dt;if(VS.inT<=0){VS.dropT-=dt;if(VS.dropT<=0){VS.dropT=.28;const n=Math.min(VS.in,2);VS.in-=n;
   for(let i=0;i<n*3;i++){const x=20+Math.random()*(W-40),a=Math.atan2(G.P.y+10,G.P.x-x)+(Math.random()-.5)*.5;shot(x,-8,a,95+Math.random()*40,'v',5)}snd(300,.08,'square',.02)}}}};
+const vsReport=win=>{if(!save.name||!save.pid)return;rpc('kitsune_vs_result',{p_player:save.pid,p_name:save.name,p_win:!!win}).catch(()=>{})};
+const vsRank=async()=>{const head=b=>`<div class="scr rk-scr"><h2 class="big">勝利数ランキング</h2>${b}<div class="row"><button class="btn g" data-leave="1">もどる</button></div></div>`;
+ showOv(head('<p class="rkm">読み込み中…</p>'));let body;
+ try{const r=await rpc('kitsune_vs_top',{p_player:save.pid})||[];
+  body=r.length?`<ol class="rk">${r.map(x=>`<li class="${x.me?'me':''}"><span class="p">${esc(x.rank)}</span><span class="nm">${esc(x.name)}<small>${esc(x.games)}戦・勝率${x.games?Math.round(x.wins/x.games*100):0}%</small></span><span class="s">${esc(x.wins)}勝</span></li>`).join('')}</ol>`:'<p class="rkm">まだ記録がありません。最初の勝者になろう。</p>'}
+ catch(e){body='<p class="rkm">ランキングを読み込めませんでした。電波のよいところでもう一度開いてください。</p>'}
+ if(mode==='title'&&ov.querySelector('.rk-scr'))showOv(head(body))};
 const vsEnd=(win,reason,mine)=>{if(!G||VS.done)return;VS.done=true;if(mine)send({t:win?'cleared':'dead',s:G.score,w:G.wave});
- mode=win?'clear':'over';bombB.classList.remove('on');if(win){save.vsw=(save.vsw||0)+1;achGet('vswin')}store();
+ mode=win?'clear':'over';bombB.classList.remove('on');if(win){save.vsw=(save.vsw||0)+1;achGet('vswin')}store();vsReport(win);
  showOv(`<div class="scr"><h2 class="big" style="color:${win?'#58e6c0':'#e8402a'}">${win?'勝ち！':'負け…'}</h2><p class="ctl">${esc(reason)}</p>
  <div class="stats"><span>あなた<b>${fmt(G.score)}</b></span><span>${esc(NET&&NET.pname||'相手')}<b>${VS.op?fmt(VS.op.s):'-'}</b></span><span>到達<b>第${KAN[G.wave]}夜</b></span><span>通算<b>${save.vsw||0}勝</b></span></div>
  ${NET&&NET.role==='host'?`<div class="row"><button class="btn" data-again="${G.di}">もう一度</button><button class="btn g" data-cdsel="1">難易度を変える</button></div>`:'<p class="ctl" style="margin-top:12px">部屋を作った人が「もう一度」を押すと始まります</p>'}
@@ -691,7 +700,7 @@ const recv=m=>{switch(m.t){
  case'cleared':if(G&&!VS.done){if(VS.op)VS.op.s=m.s;vsEnd(false,esc(NET.pname||'相手')+'が先に十五夜を越えた',false)}return;
  case'pz':vsPause(!!m.on,false);return;
  case'bye':{const was=NET;NET=null;try{was.close&&was.close()}catch(e){}const live=G&&!VS.done;if(G){VS.done=true;mode='over';bombB.classList.remove('on')}
-  if(live){save.vsw=(save.vsw||0)+1;store()}waitOv(live?'相手が部屋を出ました':'相手が部屋を出ました',live?'不戦勝です。':'またあとで遊びましょう。',false);ov.querySelector('.scr').insertAdjacentHTML('beforeend','<div class="row"><button class="btn" data-leave="1">タイトルへ</button></div>');return}}};
+  if(live){save.vsw=(save.vsw||0)+1;store();vsReport(true)}waitOv(live?'相手が部屋を出ました':'相手が部屋を出ました',live?'不戦勝です。':'またあとで遊びましょう。',false);ov.querySelector('.scr').insertAdjacentHTML('beforeend','<div class="row"><button class="btn" data-leave="1">タイトルへ</button></div>');return}}};
 const netTick=dt=>{if(!NET||!NET.ready||!NET.peer||!G||VS.done)return;
  if(mode==='up'&&VS.upT!=null){VS.upT-=dt;let el=document.getElementById('upt');if(!el){const sc=ov.querySelector('.scr');if(sc){sc.insertAdjacentHTML('afterbegin','<p class="ctl" id="upt" style="color:#ff8a70;font-weight:700;font-size:15px"></p>');el=document.getElementById('upt')}}
   if(el)el.textContent='あと'+Math.max(0,Math.ceil(VS.upT))+'秒で自動で選ばれます';
