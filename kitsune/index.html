@@ -71,6 +71,10 @@ header p{margin:0;font-size:13px;color:var(--mute)}
 .card .ic{width:52px;height:52px;border-radius:10px;background:#120d14;display:grid;place-items:center;font-family:"Dela Gothic One",sans-serif;font-size:24px;color:var(--jade)}
 .card b{font-size:16px}.card .lv{font-size:12px;color:var(--mute)}
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:12px 0 0;font-size:14px;color:var(--mute)}
+.skins{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.skc{display:grid;justify-items:center;gap:2px;padding:10px 6px;border-radius:12px;background:#24192a;border:1px solid var(--line)}
+.skc.on{border-color:var(--jade);box-shadow:0 0 0 2px var(--jade) inset}.skc:disabled{opacity:.7;cursor:default}
+.skc canvas{width:72px;height:72px}.skc small{color:var(--mute);font-size:12px}
 .stats span{background:#24192a;border-radius:8px;padding:6px}
 .stats b{display:block;color:var(--ink);font-size:17px}
 .tabs{display:flex;gap:6px;margin:10px 0}
@@ -196,6 +200,7 @@ html{scroll-padding-top:12px}
   </details>
   <details class="dt" id="etc"><summary>そのほか</summary>
   <ul class="tips">
+    <li>並・修羅・無間をそれぞれ初めてクリアすると、狐のスキン（金狐・黒狐・九尾）が手に入ります。タイトル画面の「スキン」で着せ替えられます。見た目だけで、強さは変わりません。</li>
     <li>被弾すると、命が1つ減り、連鎖が切れ、2.4秒無敵になり、まわりの弾が消えます。</li>
     <li>ゲームは自動で保存されます。アプリを閉じても、次はタイトルの「つづきから」で再開できます。</li>
     <li>ランキングには、難易度ごとに自分の最高記録だけが載ります。名前は最初の1回だけ登録します。</li>
@@ -289,14 +294,24 @@ const bspr=(c,r)=>{const k=c+r;if(SPC[k])return SPC[k];const s=(r+4)*2,o=documen
  g.fillStyle=COL[c][1];g.beginPath();g.arc(m,m,r*.58,0,TAU);g.fill();return SPC[k]=o};
 
 /* ---------- 妖怪の絵 ---------- */
+/* ---------- スキン（見た目だけ。強さは変わらない） ---------- */
+const SKINS=[
+ {id:'shiro',name:'白狐',how:'はじめから',body:'#fff7ea',mark:'#e8402a',f1:'#58e6c0',f2:'#58e6c055',shot:'#58e6c0aa',core:'#effff9',home:'#ffb070'},
+ {id:'kin',name:'金狐',how:'並をクリア',need:'nami',body:'#ffd76a',mark:'#a3341c',f1:'#ff8a3d',f2:'#ff8a3d55',shot:'#ffb347aa',core:'#fff3d6',home:'#ffe08a',eye:'#5a2a0a'},
+ {id:'kuro',name:'黒狐',how:'修羅をクリア',need:'shura',body:'#2b2330',mark:'#ff3b3b',f1:'#ff3b5c',f2:'#ff3b5c55',shot:'#ff4d6daa',core:'#ffe3ea',home:'#ff8fa3',eye:'#ffd23f',crest:1},
+ {id:'kyubi',name:'九尾',how:'無間をクリア',need:'mugen',body:'#fffdf5',mark:'#8b5cf6',f1:'#ff7ab8',f2:'#b48cff55',shot:'#ff9ad0aa',core:'#ffffff',home:'#c9a8ff',tails:9,glow:'rgba(255,122,184,.18)',crest:1}];
+const skinOk=k=>!k.need||!!(save.clear||{})[k.need];
+const curSkin=()=>{const k=SKINS.find(x=>x.id===save.skin);return k&&skinOk(k)?k:SKINS[0]};
 const SPR={
- fox(c,t){const f=Math.sin(t*20)*2;
-  c.fillStyle='#58e6c055';c.beginPath();c.moveTo(-6,6);c.quadraticCurveTo(0,30+f,f,34+f);c.quadraticCurveTo(8,22,6,6);c.fill();
-  c.fillStyle='#58e6c0';c.beginPath();c.moveTo(-4,6);c.quadraticCurveTo(-1,20,f*.6,26+f);c.quadraticCurveTo(5,16,4,6);c.fill();
-  c.fillStyle='#fff7ea';c.beginPath();c.moveTo(-8,-6);c.lineTo(-6,-17);c.lineTo(-1,-10);c.lineTo(1,-10);c.lineTo(6,-17);c.lineTo(8,-6);c.quadraticCurveTo(9,4,0,10);c.quadraticCurveTo(-9,4,-8,-6);c.fill();
-  c.fillStyle='#e8402a';c.beginPath();c.moveTo(-6,-14);c.lineTo(-3,-10);c.lineTo(-6,-9);c.fill();c.beginPath();c.moveTo(6,-14);c.lineTo(3,-10);c.lineTo(6,-9);c.fill();
-  c.fillRect(-6,-1,3,1.5);c.fillRect(3,-1,3,1.5);
-  c.strokeStyle='#2a1418';c.lineWidth=1.4;c.beginPath();c.moveTo(-5,-5);c.lineTo(-2,-4);c.moveTo(5,-5);c.lineTo(2,-4);c.stroke()},
+ fox(c,t,k){k=k||curSkin();const f=Math.sin(t*20)*2,n=k.tails||1;
+  for(let j=0;j<n;j++){c.save();c.translate(0,6);c.rotate(n>1?(j-(n-1)/2)*.2:0);c.translate(0,-6);
+   c.fillStyle=k.f2;c.beginPath();c.moveTo(-6,6);c.quadraticCurveTo(0,30+f,f,34+f);c.quadraticCurveTo(8,22,6,6);c.fill();
+   c.fillStyle=k.f1;c.beginPath();c.moveTo(-4,6);c.quadraticCurveTo(-1,20,f*.6,26+f);c.quadraticCurveTo(5,16,4,6);c.fill();c.restore()}
+  if(k.glow){c.fillStyle=k.glow;c.beginPath();c.arc(0,-3,15,0,TAU);c.fill()}
+  c.fillStyle=k.body;c.beginPath();c.moveTo(-8,-6);c.lineTo(-6,-17);c.lineTo(-1,-10);c.lineTo(1,-10);c.lineTo(6,-17);c.lineTo(8,-6);c.quadraticCurveTo(9,4,0,10);c.quadraticCurveTo(-9,4,-8,-6);c.fill();
+  c.fillStyle=k.mark;c.beginPath();c.moveTo(-6,-14);c.lineTo(-3,-10);c.lineTo(-6,-9);c.fill();c.beginPath();c.moveTo(6,-14);c.lineTo(3,-10);c.lineTo(6,-9);c.fill();
+  c.fillRect(-6,-1,3,1.5);c.fillRect(3,-1,3,1.5);if(k.crest){c.fillRect(-1,-9,2,4)}
+  c.strokeStyle=k.eye||'#2a1418';c.lineWidth=1.4;c.beginPath();c.moveTo(-5,-5);c.lineTo(-2,-4);c.moveTo(5,-5);c.lineTo(2,-4);c.stroke()},
  wisp(c,t){const f=Math.sin(t*12)*2;
   c.fillStyle='rgba(90,170,255,.22)';c.beginPath();c.arc(0,2,15,0,TAU);c.fill();
   c.fillStyle='#5cb8ff';c.beginPath();c.moveTo(f*.5,-21-f);c.quadraticCurveTo(11,-6,9,3);c.arc(0,3,9,0,Math.PI);c.quadraticCurveTo(-11,-6,f*.5,-21-f);c.fill();
@@ -442,7 +457,7 @@ const kill=e=>{e.dead=1;const s=Math.round(e.sc*mult()*G.D.mul);G.score+=s;G.cha
  else{fx(e.x,e.y,e.k==='wisp'?'#5cb8ff':e.k==='kasa'?'#2fa58a':e.k==='lantern'?'#e8402a':'#dfe9f0',14,110);snd(220,.2,'triangle',.04,60)}};
 const bomb=()=>{if(mode!=='play'||!G||G.meter<100||G.over)return;G.meter=0;G.P.inv=Math.max(G.P.inv,1.6);cancel(true);G.flash=.8;G.ring=0;
  for(const e of G.en){if(e.boss&&(e.t<2.2||e.pt<1.3))continue;e.hp-=e.boss?e.max*.06:30;e.hf=.1;if(e.hp<=0&&!e.dead)kill(e)}snd(520,.8,'sine',.08,90)};
-const hit=()=>{const P=G.P;P.lives--;G.chain=0;G.noMiss=false;P.inv=2.4;G.shake=.5;G.flash=.4;fx(P.x,P.y,'#58e6c0',30,160);snd(160,.5,'square',.07,40);
+const hit=()=>{const P=G.P;P.lives--;G.chain=0;G.noMiss=false;P.inv=2.4;G.shake=.5;G.flash=.4;fx(P.x,P.y,curSkin().f1,30,160);snd(160,.5,'square',.07,40);
  G.eb=G.eb.filter(b=>Math.hypot(b.x-P.x,b.y-P.y)>130);
  if(P.lives<=0){G.over=1.4;bombB.classList.remove('on');clearRun()}else saveRun()};
 
@@ -498,12 +513,12 @@ const draw=()=>{cx.setTransform(S,0,0,S,0,0);
  const t=G&&mode!=='title'?G.t:bgT;drawBg(t);
  if(!G||mode==='title'){return}
  for(const e of G.en){cx.save();cx.translate(e.x,e.y);if(e.hf>0)cx.scale(1.08,1.08);if(e.boss&&e.pt<1.3)cx.globalAlpha=.5+.5*Math.sin(e.pt*30);SPR[e.k](cx,e.t);cx.restore()}
- for(const s of G.pb){if(s.h){cx.fillStyle='#ffb070';cx.beginPath();cx.arc(s.x,s.y,4,0,TAU);cx.fill()}else{cx.fillStyle='#58e6c0aa';cx.fillRect(s.x-2,s.y-8,4,16);cx.fillStyle='#effff9';cx.fillRect(s.x-1,s.y-6,2,12)}}
+ {const k=curSkin();for(const s of G.pb){if(s.h){cx.fillStyle=k.home;cx.beginPath();cx.arc(s.x,s.y,4,0,TAU);cx.fill()}else{cx.fillStyle=k.shot;cx.fillRect(s.x-2,s.y-8,4,16);cx.fillStyle=k.core;cx.fillRect(s.x-1,s.y-6,2,12)}}}
  drawP();
  for(const b of G.eb){const r=b.r,i=bspr(b.c,r),s=(r+4)*2;if(b.dl>0)cx.globalAlpha=.35;cx.drawImage(i,b.x-s/2,b.y-s/2,s,s);cx.globalAlpha=1}
  for(const f of G.fx){cx.globalAlpha=Math.max(0,f.l/f.m);cx.fillStyle=f.c;cx.fillRect(f.x-1.5,f.y-1.5,3,3)}cx.globalAlpha=1;
  for(const t of G.tx){cx.globalAlpha=Math.min(1,t.l);txt(t.s,t.x,t.y,15,t.c,'center')}cx.globalAlpha=1;
- if(G.ring!=null){cx.strokeStyle='#58e6c0';cx.lineWidth=6*(1-G.ring);cx.beginPath();cx.arc(G.P.x,G.P.y,G.ring*520,0,TAU);cx.stroke()}
+ if(G.ring!=null){cx.strokeStyle=curSkin().f1;cx.lineWidth=6*(1-G.ring);cx.beginPath();cx.arc(G.P.x,G.P.y,G.ring*520,0,TAU);cx.stroke()}
  if(G.flash>0){cx.fillStyle=`rgba(255,240,220,${G.flash*.35})`;cx.fillRect(-10,-10,W+20,H+20)}
  cx.setTransform(S,0,0,S,0,0);
  txt(G.score.toLocaleString(),10,22,18);
@@ -526,7 +541,7 @@ const fmt=n=>(n||0).toLocaleString();
 const title=()=>{document.body.classList.remove('full');fsExit();mode='title';G=null;bombB.classList.remove('on');
  showOv(`<div class="scr"><div class="logo dg">狐火<b>夜行</b></div><p class="sub">百鬼の夜を、十五夜くぐり抜けろ</p>${(()=>{const o=loadRun();return o?`<button class="btn" data-cont="1" style="width:100%;min-height:56px;margin:0 0 12px;font-size:17px">つづきから　<small style="font-weight:400">${DIFFS[o.di].name}・第${KAN[o.wave]}夜・${fmt(o.score)}点</small></button><p class="ctl" style="margin:-6px 0 12px">下の難易度から新しく始めると、つづきは消えます</p>`:''})()}
  <div class="dif">${DIFFS.map((d,i)=>d.hide?'':`<button data-d="${i}"><span class="n">${d.name}</span><span><b>${['ナミ','オニ','シュラ','ムゲン'][i]}</b><small>${d.sub}・命${d.lives}</small></span><span class="b">${save.best[d.id]?'最高 '+fmt(save.best[d.id])+'<br>第'+KAN[save.wave[d.id]||1]+'夜まで':'未挑戦'}</span></button>`).join('')}</div>
- <div class="row" style="margin:0 0 12px"><button class="btn g" data-rank="1">ランキングを見る</button></div>
+ <div class="row" style="margin:0 0 12px"><button class="btn g" data-rank="1">ランキングを見る</button><button class="btn g" data-skins="1">スキン ${SKINS.filter(skinOk).length}/${SKINS.length}</button></div>
  <p class="ctl">なぞって移動・攻撃は自動・弾にかすって霊力をためる<br>PC：矢印/WASD・Shiftで低速・Xで結界・Pで一時停止</p></div>`)};
 const openUp=re=>{mode='up';bombB.classList.remove('on');const P=G.P;
  let pick;if(re&&Array.isArray(G.picks)&&G.picks.length)pick=G.picks.map(id=>UP.find(u=>u.id===id)).filter(Boolean);else{const pool=UP.filter(u=>(P.lv[u.id]||0)<u.max&&(!u.ok||u.ok(P)));pick=[];while(pick.length<3&&pool.length)pick.push(pool.splice(Math.floor(R()*pool.length),1)[0])}
@@ -536,11 +551,12 @@ const openUp=re=>{mode='up';bombB.classList.remove('on');const P=G.P;
  <div class="cards">${pick.map(u=>`<button class="card" data-u="${u.id}"><span class="ic">${u.k}</span><span><b>${u.n}</b><small>${u.d}</small></span><span class="lv">${(P.lv[u.id]||0)?'Lv'+P.lv[u.id]+'→'+(P.lv[u.id]+1):'新'}</span></button>`).join('')}</div></div>`);
  snd(660,.15,'triangle',.05,990)};
 const end=win=>{clearRun();mode=win?'clear':'over';bombB.classList.remove('on');const D=G.D;let lb=0;
+ let newSkin=null;if(win){save.clear=save.clear||{};if(!save.clear[D.id]){save.clear[D.id]=1;newSkin=SKINS.find(k=>k.need===D.id)||null}}
  if(win){lb=Math.round(5000*G.P.lives*D.mul);G.score+=lb}
  const nb=G.score>(save.best[D.id]||0);if(nb)save.best[D.id]=G.score;save.wave[D.id]=Math.max(save.wave[D.id]||0,G.wave);store();
  showOv(`<div class="scr"><h2 class="big" style="color:${win?'#58e6c0':'#e8402a'}">${win?'夜明け':'力尽きた…'}</h2>
  <p class="ctl">${win?'百鬼夜行を越えた。お見事。':'第'+KAN[G.wave]+'夜で倒れた'}</p>
- <div class="sc">${fmt(G.score)}</div>${nb?'<span class="rec">自己ベスト更新</span>':'<p class="ctl">最高 '+fmt(save.best[D.id])+'</p>'}
+ ${newSkin?`<p class="ctl" style="color:#58e6c0;font-weight:700;font-size:15px">新しいスキン「${newSkin.name}」を手に入れた！</p>`:''}<div class="sc">${fmt(G.score)}</div>${nb?'<span class="rec">自己ベスト更新</span>':'<p class="ctl">最高 '+fmt(save.best[D.id])+'</p>'}
  <div class="stats"><span>難易度<b>${D.name}</b></span><span>到達<b>第${KAN[G.wave]}夜</b></span>${win?`<span>残り命ボーナス<b>+${fmt(lb)}</b></span>`:''}<span>加護<b>${Object.values(G.P.lv).reduce((a,b)=>a+b,0)}個</b></span></div>
  <div class="rke" id="rke"></div>
  <div class="row"><button class="btn" data-again="${G.di}">もう一度</button><button class="btn g" data-rank="${G.di}">ランキング</button><button class="btn g" data-title="1">タイトルへ</button></div></div>`);
@@ -552,6 +568,8 @@ ov.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  else if(b.dataset.again)newGame(+b.dataset.again);
  else if(b.dataset.title){if(mode==='pause')clearRun();title()}
  else if(b.dataset.cont)resumeRun();
+ else if(b.dataset.skins)showSkins();
+ else if(b.dataset.sk){const k=SKINS.find(x=>x.id===b.dataset.sk);if(k&&skinOk(k)){save.skin=k.id;store();showSkins()}}
  else if(b.dataset.resume){mode='play';hideOv()}
  else if(b.dataset.rank)showRank(mode==='title'?0:+b.dataset.rank);
  else if(b.dataset.rt)showRank(+b.dataset.rt);
@@ -623,6 +641,12 @@ const drawZukan=()=>{bossInfo();const z=$('zk');z.innerHTML=ZK.map((x,i)=>{const
  for(const c of z.querySelectorAll('canvas')){const x=ZK[+c.dataset.i],g=c.getContext('2d');g.scale(2,2);g.translate(42,44);const sc=x[3]?.75:1.6;g.scale(sc,sc);SPR[x[0]](g,.3);
   if(x[3]&&!save.seen[x[3]]){g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-in';g.fillStyle='#3a2a33';g.fillRect(0,0,168,168)}}};
 drawZukan();
+const showSkins=()=>{const cur=curSkin().id;
+ showOv(`<div class="scr"><h2 class="big">スキン</h2><p class="ctl">見た目だけが変わります。強さは同じです。</p>
+ <div class="skins">${SKINS.map(k=>{const ok=skinOk(k);return`<button class="skc${k.id===cur?' on':''}" data-sk="${k.id}" ${ok?'':'disabled'}><canvas data-skc="${k.id}" width="120" height="120"></canvas><b>${ok?k.name:'？？？'}</b><small>${k.id===cur?'使用中':ok?'タップで使う':k.how+'で解放'}</small></button>`}).join('')}</div>
+ <div class="row"><button class="btn g" data-title="1">もどる</button></div></div>`);
+ for(const c of ov.querySelectorAll('canvas[data-skc]')){const k=SKINS.find(x=>x.id===c.dataset.skc),g=c.getContext('2d');g.translate(60,50);g.scale(2.4,2.4);SPR.fox(g,.15,k);
+  if(!skinOk(k)){g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-in';g.fillStyle='#3a2a33';g.fillRect(0,0,120,120)}}};
 title();
 window.KB={SPR,loadRun,get BGM(){return BGM},get G(){return G},get mode(){return mode},newGame,step,bomb,openUp};
 }
