@@ -11,7 +11,7 @@ def R(a,b,c=1):
     s=s.replace(a,b)
 
 # ---------- page ----------
-R('<title>狐火夜行</title>','<title>狐火夜行 対戦</title>')
+R('<title>狐火夜行（きつねびやこう）｜和風弾幕シューティング</title>','<title>狐火夜行 対戦｜和風弾幕シューティング</title>')
 s=re.sub(r'<meta name="claude:search"[^>]*>\n','',s)
 R('<link rel="manifest" href="manifest.json">\n','')
 R('<p>百鬼の夜を、15夜くぐり抜けろ</p>','<p>ふたりで、おじゃま弾を送り合う</p>')
