@@ -280,7 +280,7 @@ const SKINS=[
  {id:'umi',name:'海狐',how:'第二幕の並をクリア',need:'nami2',body:'#bfe6f5',mark:'#1f6fb2',f1:'#4aa8ff',f2:'#4aa8ff55',shot:'#6cc4ffaa',core:'#e6f5ff',home:'#9fe3ff',eye:'#0b2a44'},
  {id:'sango',name:'珊瑚狐',how:'第二幕の修羅をクリア',need:'shura2',body:'#ff9c8a',mark:'#7a1f3d',f1:'#ff6f91',f2:'#ffb3c655',shot:'#ff8fa8aa',core:'#fff0f3',home:'#ffd1dc',eye:'#4a0f1f',crest:1},
  {id:'ryu',name:'竜狐',how:'第二幕の無間をクリア',need:'mugen2',body:'#2fa58a',mark:'#f2c14e',f1:'#f2c14e',f2:'#58e6c055',shot:'#ffe08aaa',core:'#ffffff',home:'#58e6c0',eye:'#fff7c2',tails:9,glow:'rgba(242,193,78,.2)',crest:1}];
-const skinOk=k=>!k.need||!!(save.clear||{})[k.need];
+const skinOk=k=>k.r?!!(save.own||{})['s:'+k.id]:!k.need||!!(save.clear||{})[k.need];
 const curSkin=()=>{const k=SKINS.find(x=>x.id===save.skin);return k&&skinOk(k)?k:SKINS[0]};
 const SPR={
  fox(c,t,k){k=k||curSkin();const f=Math.sin(t*20)*2,n=k.tails||1;
