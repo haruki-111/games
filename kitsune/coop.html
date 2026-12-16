@@ -40,7 +40,6 @@ header p{margin:0;font-size:13px;color:var(--mute)}
 .full header,.full main{display:none}
 .full #stage{position:fixed;inset:0;z-index:40;background:#07040a;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);display:flex;align-items:center;justify-content:center}
 .full #box{width:min(100vw - env(safe-area-inset-left) - env(safe-area-inset-right),(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom)) * 9 / 16);border-radius:0;box-shadow:none}
-#pz,#pz2{display:none!important}
 .f2{display:flex;gap:6px}.f2 input{flex:1;min-height:48px;border-radius:12px;border:1px solid var(--line);background:#120d14;color:var(--ink);font:inherit;font-size:22px;letter-spacing:.3em;text-align:center}
 .code{font-family:"Dela Gothic One",sans-serif;font-size:56px;letter-spacing:.12em;color:var(--jade);margin:6px 0}
 #pz2{position:absolute;top:30px;right:8px;width:40px;height:40px;min-height:40px;border-radius:50%;background:#1d1520aa;border:1px solid #4a3a40;color:var(--mute);font-size:14px;display:none;z-index:2}
@@ -142,7 +141,7 @@ html{scroll-padding-top:12px}
     <li><span>五</span><div><b>第一夜〜第五夜まで</b><p>ふたりで第五夜のボス「大提灯」を倒せばクリア。弾の速さは1.3倍、数は約1.8倍で、1人用の同じ難易度の約3倍の難しさです。敵も1.5倍かたくなっています。</p></div></li>
     <li><span>順</span><div><b>ふたりランキング</b><p>クリアやゲームオーバーのとき、ふたりの名前の組で記録されます。同じふたりなら、難易度ごとに一番いい記録だけが残ります。</p></div></li>
   </ul>
-  <p class="tips" style="margin-top:16px;padding:0">アプリを切り替えたり画面を消したりすると、通信が止まって相方との接続が切れることがあります。<br><a href="./" style="color:var(--jade)">ひとりで遊ぶ（全15夜・ランキングあり）</a></p>
+  <p class="tips" style="margin-top:16px;padding:0">右上の一時停止ボタンで、ふたり同時に止まります。どちらが押しても再開できます。アプリを切り替えると自動で一時停止しますが、長く離れると接続が切れることがあります。<br><a href="./" style="color:var(--jade)">ひとりで遊ぶ（全15夜・ランキングあり）</a></p>
   <div id="zk" hidden></div>
 </main>
 
@@ -238,7 +237,10 @@ const SKINS=[
  {id:'shiro',name:'白狐',how:'はじめから',body:'#fff7ea',mark:'#e8402a',f1:'#58e6c0',f2:'#58e6c055',shot:'#58e6c0aa',core:'#effff9',home:'#ffb070'},
  {id:'kin',name:'金狐',how:'並をクリア',need:'nami',body:'#ffd76a',mark:'#a3341c',f1:'#ff8a3d',f2:'#ff8a3d55',shot:'#ffb347aa',core:'#fff3d6',home:'#ffe08a',eye:'#5a2a0a'},
  {id:'kuro',name:'黒狐',how:'修羅をクリア',need:'shura',body:'#2b2330',mark:'#ff3b3b',f1:'#ff3b5c',f2:'#ff3b5c55',shot:'#ff4d6daa',core:'#ffe3ea',home:'#ff8fa3',eye:'#ffd23f',crest:1},
- {id:'kyubi',name:'九尾',how:'無間をクリア',need:'mugen',body:'#fffdf5',mark:'#8b5cf6',f1:'#ff7ab8',f2:'#b48cff55',shot:'#ff9ad0aa',core:'#ffffff',home:'#c9a8ff',tails:9,glow:'rgba(255,122,184,.18)',crest:1}];
+ {id:'kyubi',name:'九尾',how:'無間をクリア',need:'mugen',body:'#fffdf5',mark:'#8b5cf6',f1:'#ff7ab8',f2:'#b48cff55',shot:'#ff9ad0aa',core:'#ffffff',home:'#c9a8ff',tails:9,glow:'rgba(255,122,184,.18)',crest:1},
+ {id:'umi',name:'海狐',how:'第二幕の並をクリア',need:'nami2',body:'#bfe6f5',mark:'#1f6fb2',f1:'#4aa8ff',f2:'#4aa8ff55',shot:'#6cc4ffaa',core:'#e6f5ff',home:'#9fe3ff',eye:'#0b2a44'},
+ {id:'sango',name:'珊瑚狐',how:'第二幕の修羅をクリア',need:'shura2',body:'#ff9c8a',mark:'#7a1f3d',f1:'#ff6f91',f2:'#ffb3c655',shot:'#ff8fa8aa',core:'#fff0f3',home:'#ffd1dc',eye:'#4a0f1f',crest:1},
+ {id:'ryu',name:'竜狐',how:'第二幕の無間をクリア',need:'mugen2',body:'#2fa58a',mark:'#f2c14e',f1:'#f2c14e',f2:'#58e6c055',shot:'#ffe08aaa',core:'#ffffff',home:'#58e6c0',eye:'#fff7c2',tails:9,glow:'rgba(242,193,78,.2)',crest:1}];
 const skinOk=k=>!k.need||!!(save.clear||{})[k.need];
 const curSkin=()=>{const k=SKINS.find(x=>x.id===save.skin);return k&&skinOk(k)?k:SKINS[0]};
 const SPR={
@@ -513,7 +515,7 @@ const end=win=>{if(NET){coopEnd(win);return}clearRun();mode=win?'clear':'over';b
  <div class="rke" id="rke"></div>
  <div class="row"><button class="btn" data-again="${G.di}">もう一度</button><button class="btn g" data-rank="${G.di}">ランキング</button><button class="btn g" data-title="1">タイトルへ</button></div></div>`);
  snd(win?520:200,1,'triangle',.06,win?1040:80);endHtml=ov.innerHTML;renderEnd()};
-const pause=re=>{if(NET)return;if(mode!=='play'||G.over)return;mode='pause';saveRun();showOv(`<div class="scr"><h2 class="big">${re===true?'つづきから':'一時停止'}</h2><p class="ctl">第${KAN[G.wave]}夜・${fmt(G.score)}</p><div class="row"><button class="btn" data-resume="1">再開</button><button class="btn g" data-title="1">あきらめる</button></div></div>`)};
+const pause=re=>{if(NET){coopPause(true,true);return}if(mode!=='play'||G.over)return;mode='pause';saveRun();showOv(`<div class="scr"><h2 class="big">${re===true?'つづきから':'一時停止'}</h2><p class="ctl">第${KAN[G.wave]}夜・${fmt(G.score)}</p><div class="row"><button class="btn" data-resume="1">再開</button><button class="btn g" data-title="1">あきらめる</button></div></div>`)};
 ov.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;au();
  if(b.dataset.d)coopStart(+b.dataset.d);
  else if(b.dataset.u)pickUp(b.dataset.u);
@@ -530,7 +532,7 @@ ov.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  else if(b.dataset.cont)resumeRun();
  else if(b.dataset.skins)showSkins();
  else if(b.dataset.sk){const k=SKINS.find(x=>x.id===b.dataset.sk);if(k&&skinOk(k)){save.skin=k.id;store();showSkins()}}
- else if(b.dataset.resume){mode='play';hideOv()}
+ else if(b.dataset.resume){if(NET)coopPause(false,true);else{mode='play';hideOv()}}
  else if(b.dataset.rank)showRank(mode==='title'?0:+b.dataset.rank);
  else if(b.dataset.rt)showRank(+b.dataset.rt);
  else if(b.dataset.back){if(mode==='title')title();else{showOv(endHtml);renderEnd()}}
@@ -541,6 +543,10 @@ ov.addEventListener('keydown',e=>{if(e.target.id==='nm'&&e.key==='Enter'){e.prev
 
 /* ---------- ふたりプレイ（通信） ---------- */
 const pskin=()=>SKINS.find(x=>x.id===(NET&&NET.pskin))||SKINS[0];
+const coopPause=(on,me)=>{if(!G||!NET)return;
+ if(on){if(mode!=='play'||G.over)return;mode='pause';NET.paused=1;showOv(`<div class="scr"><h2 class="big">一時停止</h2><p class="ctl">${me?'ふたりとも止まっています':esc(NET.pname||'相方')+'が一時停止しました'}</p><div class="row"><button class="btn" data-resume="1">再開</button></div><div class="row"><button class="btn g" data-leave="1">部屋を出る</button></div></div>`)}
+ else{if(mode!=='pause')return;mode='play';NET.paused=0;NET.last=performance.now();hideOv()}
+ if(me)send({t:'pz',on:on?1:0})};
 const waitOv=(h,m,leave=true)=>showOv(`<div class="scr"><h2 class="big">${h}</h2><p class="ctl">${m}</p>${leave?'<div class="row"><button class="btn g" data-leave="1">部屋を出る</button></div>':''}</div>`);
 const send=o=>{if(NET&&NET.ready){o.f=NET.cid;try{NET.tx(o)}catch(e){}}};
 const netLeave=()=>{if(!NET)return;const n=NET;try{send({t:'bye'})}catch(e){}clearInterval(n.hello);setTimeout(()=>{try{n.close&&n.close()}catch(e){}},200);NET=null};
@@ -615,6 +621,7 @@ const recv=m=>{
  switch(m.t){
  case'hello':if(NET.role!=='host')return;if(!NET.peer){NET.peer=m.f;NET.pskin=m.k;NET.pname=String(m.n||'相方').slice(0,12);NET.ppid=m.pid;snd(660,.2,'triangle',.05,990)}send({t:'welcome',k:curSkin().id,n:save.name,to:m.f});if(!NET.started)chooseDiff();return;
  case'welcome':if(NET.role!=='guest')return;if(!NET.peer){NET.peer=m.f;NET.pskin=m.k;NET.pname=String(m.n||'相方').slice(0,12);clearInterval(NET.hello);snd(660,.2,'triangle',.05,990);waitOv('つながった！','部屋を作った人が難易度を選ぶのを待っています…')}return;
+ case'pz':coopPause(!!m.on,false);return;
  case'full':if(NET.role==='guest'&&!NET.peer){clearInterval(NET.hello);netFail('その部屋はもういっぱいです。')}return;
  case'start':if(NET.role!=='guest')return;if(m.k)NET.pskin=m.k;newGameGuest(m.d);return;
  case'bye':{const was=NET;NET=null;try{was.close&&was.close()}catch(e){}if(G){mode='over';bombB.classList.remove('on')}waitOv('相方が部屋を出ました','またあとで遊びましょう。',false);setTimeout(()=>{if(!NET)ov.insertAdjacentHTML('beforeend','')},0);
@@ -633,7 +640,7 @@ const recv=m=>{
   if(m.g&&mode==='play'&&!G.over){G.meter=Math.min(100,G.meter+1.5*(Q.mg||1)*m.g);G.score+=Math.round(20*G.D.mul)*m.g}
   for(const v of m.ev||[]){if(v[0]==='hit'){if(mode==='play'&&!G.over)remoteHit(v[1],v[2])}else if(v[0]==='bomb'){if(mode==='play'&&!G.over){G.meter=100;bomb(true)}}else if(v[0]==='pick')hostGotPick(v[1])}}return}};
 const netTick=dt=>{if(!NET||!NET.ready||!NET.peer)return;
- if(NET.started&&performance.now()-NET.last>2500)NET.lag=1;
+ if(NET.paused)NET.last=performance.now();if(NET.started&&performance.now()-NET.last>2500)NET.lag=1;
  if(NET.started&&performance.now()-NET.last>9000&&!NET.lost){NET.lost=1;const was=NET;NET=null;try{was.close&&was.close()}catch(e){}if(G){mode='over';bombB.classList.remove('on')}
   showOv('<div class="scr"><h2 class="big">接続が切れました</h2><p class="ctl">相方との通信が途切れました。</p><div class="row"><button class="btn" data-leave="1">タイトルへ</button></div></div>');return}
  if(!G)return;NET.tick+=dt;if(NET.tick<1/12)return;NET.tick=0;
@@ -665,8 +672,8 @@ const submit=async()=>{const g=G;if(!g||g.sub||g.busy||!save.name)return;g.busy=
  try{await rpc('kitsune_submit',{p_player:save.pid,p_diff:g.D.id,p_name:save.name,p_score:Math.round(g.score),p_wave:cl(g.wave,1,15)});
   const m=await rpc('kitsune_myrank',{p_diff:g.D.id,p_player:save.pid});g.sub=true;g.rank=m&&m[0]}catch(e){if(String(e.message).includes('bad_name')){save.name='';store();g.badName=true}else g.subErr=true}
  g.busy=false;if(G===g)renderEnd()};
-$('pz2').onclick=()=>{if(mode==='play')pause();else if(mode==='pause'){mode='play';hideOv()}};
-$('pz').onclick=()=>{if(mode==='play')pause();else if(mode==='pause'){mode='play';hideOv()}};
+$('pz2').onclick=()=>{if(mode==='play')pause();else if(mode==='pause'){if(NET)coopPause(false,true);else{mode='play';hideOv()}}};
+$('pz').onclick=()=>{if(mode==='play')pause();else if(mode==='pause'){if(NET)coopPause(false,true);else{mode='play';hideOv()}}};
 bombB.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();bomb()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();if(G&&(mode==='up'||mode==='pause'))saveRun()}});
 addEventListener('pagehide',()=>{if(G&&!G.over&&(mode==='play'||mode==='pause'||mode==='up'))saveRun()});
@@ -675,7 +682,7 @@ addEventListener('pagehide',()=>{if(G&&!G.over&&(mode==='play'||mode==='pause'||
 const K={};const KM={ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',ArrowUp:'u',KeyW:'u',ArrowDown:'d',KeyS:'d',ShiftLeft:'s',ShiftRight:'s'};
 addEventListener('keydown',e=>{if(KM[e.code]){K[KM[e.code]]=1;if(mode==='play')e.preventDefault()}
  if((e.code==='KeyX'||e.code==='Space')&&mode==='play'){e.preventDefault();bomb()}
- if(e.code==='KeyP'||e.code==='Escape'){if(mode==='play')pause();else if(mode==='pause'){mode='play';hideOv()}}});
+ if(e.code==='KeyP'||e.code==='Escape'){if(mode==='play')pause();else if(mode==='pause'){if(NET)coopPause(false,true);else{mode='play';hideOv()}}}});
 addEventListener('keyup',e=>{if(KM[e.code])K[KM[e.code]]=0});
 addEventListener('blur',()=>{for(const k in K)K[k]=0});
 let drag=null;
