@@ -1,0 +1,19 @@
+name: Supabase keepalive
+# 無料プランのSupabaseは1週間アクセスがないと一時停止するため、3日ごとに軽く読み込む
+on:
+  schedule:
+    - cron: "17 3 */3 * *"
+  workflow_dispatch:
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Read the ranking once
+        run: |
+          code=$(curl -s -o /tmp/out.json -w "%{http_code}" -X POST \
+            "https://izitjkpbmqvmcxpuetyp.supabase.co/rest/v1/rpc/kitsune_top" \
+            -H "apikey: sb_publishable_9vM0npdzhWsdng9epUaImg_HhWTOqBj" \
+            -H "Content-Type: application/json" \
+            -d '{"p_diff":"nami"}')
+          echo "HTTP $code"; head -c 200 /tmp/out.json; echo
+          test "$code" = "200"
