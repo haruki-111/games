@@ -593,7 +593,7 @@ const draw=()=>{cx.setTransform(S,0,0,S,0,0);
  const rb=G.meter>=100;if(rb!==bombB.classList.contains('rdy'))bombB.classList.toggle('rdy',rb)};
 
 /* ---------- 画面 ---------- */
-const showOv=h=>{ov.innerHTML=h;ov.classList.add('on')};
+const showOv=h=>{ov.innerHTML=h;ov.classList.add('on');ov.scrollTop=0};
 const hideOv=()=>{ov.classList.remove('on');ov.innerHTML=''};
 const fmt=n=>(n||0).toLocaleString();
 const title=()=>{document.body.classList.remove('full');fsExit();mode='title';G=null;bombB.classList.remove('on');netLeave();
