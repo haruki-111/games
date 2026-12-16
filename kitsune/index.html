@@ -667,7 +667,7 @@ const openUp=(re,second)=>{mode='up';if(!re&&!second)G.picksLeft=(G.st===2&&[4,5
  <p class="ctl">${G.unlock2?'<b style="color:#f2c14e">第二幕が解放された！</b><br>':''}${G.lastBonus?'被弾なしボーナス +'+fmt(G.lastBonus)+'<br>':''}${G.picksLeft>1?'<b style="color:#f2c14e">ボスの前後の夜なので、加護を2つ選べる</b><br>1つ目を選ぶ':G.second?'<b style="color:#f2c14e">2つ目</b>を選ぶ':'加護をひとつ選ぶ'}</p>
  <div class="cards">${pick.map(u=>`<button class="card" data-u="${u.id}"><span class="ic">${u.k}</span><span><b>${u.n}</b><small>${u.d}</small></span><span class="lv">${(P.lv[u.id]||0)?'Lv'+P.lv[u.id]+'→'+(P.lv[u.id]+1):'新'}</span></button>`).join('')}</div></div>`);
  snd(660,.15,'triangle',.05,990)};
-const end=win=>{clearRun();mode=win?'clear':'over';bombB.classList.remove('on');const D=G.D;let lb=0;
+const end=win=>{clearRun();G.win=!!win;mode=win?'clear':'over';bombB.classList.remove('on');const D=G.D;let lb=0;
  let newSkin=null,newSt=false;if(win&&D.id==='shura'&&!st2Ok()){save.u2=1;newSt=true}if(win){save.clear=save.clear||{};if(!save.clear[D.id]){save.clear[D.id]=1;newSkin=SKINS.find(k=>k.need===D.id)||null}}
  if(win){lb=Math.round(5000*G.P.lives*D.mul);G.score+=lb}
  const nb=G.score>(save.best[D.id]||0);if(nb)save.best[D.id]=G.score;save.wave[D.id]=Math.max(save.wave[D.id]||0,G.wave);store();
@@ -707,7 +707,7 @@ const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const rkHead=(i,body)=>`<div class="scr rk-scr"><h2 class="big">ランキング</h2><div class="tabs">${[1,2].map(k=>`<button data-rst="${k}" class="${RS===k?'on':''}">${k===1?'第一幕':'第二幕'}</button>`).join('')}</div><div class="tabs">${DL(RS).map((x,j)=>x.hide&&j!==i?'':`<button data-rt="${j}" class="${j===i?'on':''}">${x.name}</button>`).join('')}</div>${body}<div class="row"><button class="btn g" data-back="1">もどる</button></div></div>`;
 const showRank=async i=>{rkView=i;showOv(rkHead(i,'<p class="rkm">読み込み中…</p>'));let body;
  try{const r=await rpc('kitsune_top',{p_diff:DL(RS)[i].id,p_player:save.pid})||[];
-  body=r.length?`<ol class="rk">${r.map(x=>`<li class="${x.me?'me':''}"><span class="p">${esc(x.rank)}</span><span class="nm">${esc(x.name)}<small>第${KAN[cl(+x.wave||1,1,15)]}夜まで</small></span><span class="s">${esc((+x.score).toLocaleString())}</span></li>`).join('')}</ol>`:'<p class="rkm">まだ記録がありません。最初の一人になろう。</p>'}
+  body=r.length?`<ol class="rk">${r.map(x=>`<li class="${x.me?'me':''}"><span class="p">${esc(x.rank)}</span><span class="nm">${esc(x.name)}<small>${x.cleared?'<b style="color:#58e6c0">クリア</b>':'第'+KAN[cl(+x.wave||1,1,15)]+'夜まで'}</small></span><span class="s">${esc((+x.score).toLocaleString())}</span></li>`).join('')}</ol>`:'<p class="rkm">まだ記録がありません。最初の一人になろう。</p>'}
  catch(e){body='<p class="rkm">ランキングを読み込めませんでした。電波のよいところでもう一度開いてください。</p>'}
  if(rkView===i&&ov.querySelector('.rk-scr'))showOv(rkHead(i,body))};
 const renderEnd=()=>{const el=$('rke');if(!el||!G)return;rkView=-1;
@@ -717,7 +717,7 @@ const renderEnd=()=>{const el=$('rke');if(!el||!G)return;rkView=-1;
  if(!save.name){el.innerHTML=`${G.badName?'<b style="color:#ff8a70">その名前は使えません。別の名前にしてください。</b><br>':''}<b>ランキングに名前を登録しよう</b><div class="f"><input id="nm" maxlength="12" placeholder="なまえ（12文字まで）" autocomplete="nickname"><button class="btn" data-reg="1">登録</button></div>`;return}
  submit()};
 const submit=async()=>{const g=G;if(!g||g.sub||g.busy||!save.name)return;g.busy=true;g.subErr=false;renderEnd();
- try{await rpc('kitsune_submit',{p_player:save.pid,p_diff:g.D.id,p_name:save.name,p_score:Math.round(g.score),p_wave:cl(g.wave,1,15)});
+ try{await rpc('kitsune_submit',{p_player:save.pid,p_diff:g.D.id,p_name:save.name,p_score:Math.round(g.score),p_wave:cl(g.wave,1,15),p_clear:!!g.win});
   const m=await rpc('kitsune_myrank',{p_diff:g.D.id,p_player:save.pid});g.sub=true;g.rank=m&&m[0]}catch(e){if(String(e.message).includes('bad_name')){save.name='';store();g.badName=true}else g.subErr=true}
  g.busy=false;if(G===g)renderEnd()};
 $('pz2').onclick=()=>{if(mode==='play')pause();else if(mode==='pause'){mode='play';hideOv()}};

@@ -586,7 +586,7 @@ const tryNext=()=>{if(G.hostPicked&&G.guestPicked){G.hostPicked=G.guestPicked=0;
 const hostGotPick=id=>{if(!G||!G.P2)return;const u=UP.find(x=>x.id===id);if(!u)return;
  if(id==='life')G.P.lives=Math.min(9,G.P.lives+1);else u.f(G.P2);G.P2.lv[id]=(G.P2.lv[id]||0)+1;G.guestPicked=1;if(G.hostPicked)tryNext()};
 const guestWave=n=>{if(!G)return;G.wave=n;G.eb=[];G.en=[];G.banner=2.4;G.noMiss=true;mode='play';hideOv();bombB.classList.add('on');G.P.inv=Math.max(G.P.inv,1.5)};
-const coopEnd=(win,sc,wv)=>{if(!G)return;
+const coopEnd=(win,sc,wv)=>{if(!G)return;G.win=!!win;
  if(NET&&NET.role==='host'){if(win)G.score+=Math.round(5000*G.P.lives*G.D.mul);NET.ev.push(['end',win?1:0,G.score,G.wave])}else if(sc!=null){G.score=sc;G.wave=wv}
  mode=win?'clear':'over';bombB.classList.remove('on');
  showOv(`<div class="scr"><h2 class="big" style="color:${win?'#58e6c0':'#e8402a'}">${win?'夜明け':'力尽きた…'}</h2><p class="ctl">${win?'ふたりで第五夜を越えた！':'第'+KAN[G.wave]+'夜で倒れた'}</p><div class="sc">${fmt(G.score)}</div>
@@ -598,14 +598,14 @@ const coopEnd=(win,sc,wv)=>{if(!G)return;
 const needName=()=>{const i=$('pn'),v=((i&&i.value)||'').trim().slice(0,12);if(!v){if(i)i.focus();return false}save.name=v;store();return true};
 const setRke=h=>{const el=$('rke');if(el)el.innerHTML=h;if(G&&ov.querySelector('#rke'))G.endHtml=ov.innerHTML};
 const coopSubmit=async()=>{const g=G,n=NET;if(!g||!n||!n.ppid||!n.pname||!save.name){setRke('ランキングには記録されませんでした');return}setRke('ランキングに記録しています…');
- try{await rpc('kitsune_coop_submit',{p_a:save.pid,p_b:n.ppid,p_diff:g.D.id,p_na:save.name,p_nb:n.pname,p_score:Math.round(g.score),p_wave:cl(g.wave,1,5)});
+ try{await rpc('kitsune_coop_submit',{p_a:save.pid,p_b:n.ppid,p_diff:g.D.id,p_na:save.name,p_nb:n.pname,p_score:Math.round(g.score),p_wave:cl(g.wave,1,5),p_clear:!!g.win});
   const m=await rpc('kitsune_coop_myrank',{p_diff:g.D.id,p_a:save.pid,p_b:n.ppid}),r=m&&m[0];
   if(G!==g)return;if(r){setRke(`ふたりの${esc(g.D.name)}の最高記録は <b>${esc(r.rank)}位</b> / ${esc(r.total)}組`);if(NET)NET.ev.push(['rk',r.rank,r.total])}else setRke('ランキングに記録しました')}
  catch(e){if(G!==g)return;const bad=String(e.message).includes('bad_name');setRke(bad?'名前が使えないため、ランキングに記録できませんでした':'ランキングに記録できませんでした');if(NET)NET.ev.push(['rk',0,bad?1:0])}};
 const coopRank=async i=>{rkView=i;const head=body=>`<div class="scr rk-scr"><h2 class="big">ふたりランキング</h2><div class="tabs">${DIFFS.map((x,j)=>x.hide?'':`<button data-crt="${j}" class="${j===i?'on':''}">${x.name}</button>`).join('')}</div>${body}<div class="row"><button class="btn g" data-cback="1">もどる</button></div></div>`;
  showOv(head('<p class="rkm">読み込み中…</p>'));let body;
  try{const r=await rpc('kitsune_coop_top',{p_diff:DIFFS[i].id,p_player:save.pid})||[];
-  body=r.length?`<ol class="rk">${r.map(x=>`<li class="${x.me?'me':''}"><span class="p">${esc(x.rank)}</span><span class="nm">${esc(x.name1)} ＆ ${esc(x.name2)}<small>第${KAN[cl(+x.wave||1,1,15)]}夜まで</small></span><span class="s">${esc((+x.score).toLocaleString())}</span></li>`).join('')}</ol>`:'<p class="rkm">まだ記録がありません。最初のふたりになろう。</p>'}
+  body=r.length?`<ol class="rk">${r.map(x=>`<li class="${x.me?'me':''}"><span class="p">${esc(x.rank)}</span><span class="nm">${esc(x.name1)} ＆ ${esc(x.name2)}<small>${x.cleared?'<b style="color:#58e6c0">クリア</b>':'第'+KAN[cl(+x.wave||1,1,15)]+'夜まで'}</small></span><span class="s">${esc((+x.score).toLocaleString())}</span></li>`).join('')}</ol>`:'<p class="rkm">まだ記録がありません。最初のふたりになろう。</p>'}
  catch(e){body='<p class="rkm">ランキングを読み込めませんでした。電波のよいところでもう一度開いてください。</p>'}
  if(rkView===i&&ov.querySelector('.rk-scr'))showOv(head(body))};
 const gEv=v=>{switch(v[0]){
