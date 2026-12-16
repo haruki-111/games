@@ -209,7 +209,7 @@ html{scroll-padding-top:12px}
   </details>
   <details class="dt" id="etc"><summary>そのほか</summary>
   <ul class="tips">
-    <li>タイトル画面の「実績」で、条件を満たすと解除される27個の実績を見られます。初めての人は「操作の練習」で30秒の練習ができます。</li>
+    <li>タイトル画面の「実績」で、条件を満たすと解除される28個の実績を見られます。「スキン」の画面では、結界の見た目（狐火の輪・桜吹雪・大波・雷・金色の光）も選べます。初めての人は「操作の練習」で30秒の練習ができます。</li>
     <li>第一幕の修羅をクリアするか、無間で第五夜を越えると「第二幕」が解放されます。海の妖怪、新しいボス、新しい加護が登場します。ランキングも第一幕とは別です。</li>
     <li>並・修羅・無間をそれぞれ初めてクリアすると、狐のスキン（第一幕は金狐・黒狐・九尾、第二幕は海狐・珊瑚狐・竜狐）が手に入ります。タイトル画面の「スキン」で着せ替えられます。見た目だけで、強さは変わりません。</li>
     <li>被弾すると、命が1つ減り、連鎖が切れ、2.4秒無敵になり、まわりの弾が消えます。</li>
@@ -559,14 +559,14 @@ const kill=e=>{e.dead=1;const s=Math.round(e.sc*mult()*G.D.mul);G.score+=s;G.cha
  if(e.boss){fx(e.x,e.y,'#ffe3d8',80,260);fx(e.x,e.y,'#e8402a',60,180);G.shake=.8;G.flash=1;cancel(true);pop(e.x,e.y,'+'+s,'#58e6c0');snd(90,1.4,'sawtooth',.07,30)}
  else{fx(e.x,e.y,e.k==='wisp'?'#5cb8ff':e.k==='kasa'?'#2fa58a':e.k==='lantern'?'#e8402a':'#dfe9f0',14,110);snd(220,.2,'triangle',.04,60)}};
 const bomb=()=>{if(mode!=='play'||!G||G.meter<100||G.over)return;G.meter=0;G.bombs=(G.bombs||0)+1;G.P.inv=Math.max(G.P.inv,1.6+1.2*(G.P.kek||0));cancel(true);G.flash=.8;G.ring=0;
- for(const e of G.en){if(e.boss&&(e.t<2.2||e.pt<1.3))continue;e.hp-=(e.boss?e.max*.06:30)*(1+(G.P.kek||0)*.5);e.hf=.1;if(e.hp<=0&&!e.dead)kill(e)}snd(520,.8,'sine',.08,90)};
+ for(const e of G.en){if(e.boss&&(e.t<2.2||e.pt<1.3))continue;e.hp-=(e.boss?e.max*.06:30)*(1+(G.P.kek||0)*.5)*(G.combo?3:1);e.hf=.1;if(e.hp<=0&&!e.dead)kill(e)}snd(520,.8,'sine',.08,90)};
 const hit=()=>{const P=G.P;
  if(P.shield>0){P.shield--;P.inv=1.5;G.eb=G.eb.filter(b=>Math.hypot(b.x-P.x,b.y-P.y)>110);fx(P.x,P.y,'#f2c14e',24,140);pop(P.x,P.y-24,'護符','#f2c14e');snd(880,.3,'triangle',.06,440);return}
  P.lives--;G.hits=(G.hits||0)+1;G.chain=0;G.noMiss=false;P.inv=2.4;G.shake=.5;G.flash=.4;fx(P.x,P.y,curSkin().f1,30,160);snd(160,.5,'square',.07,40);
  G.eb=G.eb.filter(b=>Math.hypot(b.x-P.x,b.y-P.y)>130);
  if(P.lives<=0){G.over=1.4;bombB.classList.remove('on');clearRun()}else saveRun()};
 
-const step=dt=>{G.t+=dt;G.banner-=dt;G.shake=Math.max(0,G.shake-dt);G.flash=Math.max(0,G.flash-dt*1.5);G.gs-=dt;if(G.ring!=null){G.ring+=dt;if(G.ring>.8)G.ring=null}
+const step=dt=>{G.t+=dt;G.banner-=dt;G.shake=Math.max(0,G.shake-dt);G.flash=Math.max(0,G.flash-dt*1.5);G.gs-=dt;if(G.ring!=null){G.ring+=dt;if(G.ring>.8){G.ring=null;G.combo=0}}
  if(G.over>0){G.over-=dt;if(G.over<=0){end(false);return}}
  G.qt+=dt;while(G.q.length&&G.q[0].t<=G.qt)spawn(G.q.shift());
  const P=G.P;
@@ -634,7 +634,7 @@ const draw=()=>{cx.setTransform(S,0,0,S,0,0);
  for(const b of G.eb){const r=b.r,i=bspr(b.c,r),s=(r+4)*2;if(b.dl>0)cx.globalAlpha=.35;cx.drawImage(i,b.x-s/2,b.y-s/2,s,s);cx.globalAlpha=1}
  for(const f of G.fx){cx.globalAlpha=Math.max(0,f.l/f.m);cx.fillStyle=f.c;cx.fillRect(f.x-1.5,f.y-1.5,3,3)}cx.globalAlpha=1;
  for(const t of G.tx){cx.globalAlpha=Math.min(1,t.l);txt(t.s,t.x,t.y,15,t.c,'center')}cx.globalAlpha=1;
- if(G.ring!=null){cx.strokeStyle=curSkin().f1;cx.lineWidth=6*(1-G.ring);cx.beginPath();cx.arc(G.P.x,G.P.y,G.ring*520,0,TAU);cx.stroke()}
+ if(G.ring!=null){const RA=G.ringAt||G.P;drawBombFx(cx,RA.x,RA.y,Math.min(1,G.ring/.8),curBfx(),RA===G.P||!G.P2?curSkin():pskin(),520);if(G.combo){drawBombFx(cx,RA.x,RA.y,Math.min(1,G.ring/.8),'kin',curSkin(),680);txt('合体結界！',W/2,H*.4,26,'#f2c14e','center')}}
  if(G.flash>0){cx.fillStyle=`rgba(255,240,220,${G.flash*.35})`;cx.fillRect(-10,-10,W+20,H+20)}
  cx.setTransform(S,0,0,S,0,0);
  txt(G.score.toLocaleString(),10,22,18);
@@ -698,6 +698,7 @@ ov.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  else if(b.dataset.ach)showAch();
  else if(b.dataset.cont)resumeRun();
  else if(b.dataset.skins)showSkins();
+ else if(b.dataset.bf){const f=BFX.find(x=>x.id===b.dataset.bf);if(f&&f.ok()){save.bfx=f.id;store();showSkins()}}
  else if(b.dataset.sk){const k=SKINS.find(x=>x.id===b.dataset.sk);if(k&&skinOk(k)){save.skin=k.id;store();showSkins()}}
  else if(b.dataset.resume){mode='play';hideOv()}
  else if(b.dataset.rank){RS=mode==='title'?TS:(G?G.st:1);showRank(mode==='title'?0:+b.dataset.rank)}
@@ -786,7 +787,8 @@ const ACH=[
  ['st2','竜宮の主','第二幕をクリア','宮'],
  ['allups','加護を知る者','すべての加護を一度は取る','護'],
  ['skins','衣装持ち','スキンをすべて集める','衣'],
- ['coop','ふたりの絆','ふたりプレイでクリア','絆']];
+ ['coop','ふたりの絆','ふたりプレイでクリア','絆'],
+ ['combo','合体結界','ふたりプレイで合体結界を使う','合']];
 const achGet=id=>{save.ach=save.ach||{};if(save.ach[id])return;const a=ACH.find(x=>x[0]===id);if(!a)return;const d=new Date();save.ach[id]=d.getFullYear()+'/'+(d.getMonth()+1)+'/'+d.getDate();store();
  if(G&&mode!=='title'){(G.newAch=G.newAch||[]).push(id);G.tx.push({x:W/2,y:100,s:'実績「'+a[1]+'」',c:'#f2c14e',l:2.6});snd(988,.25,'triangle',.05,1318)}};
 {const c=save.clear||{};const k=Object.keys(c);if(k.length){achGet('clear');if(k.some(x=>!x.endsWith('2'))){achGet('b1');achGet('b2');achGet('b3')}}if(c.shura||c.shura2)achGet('shura');if(c.mugen||c.mugen2)achGet('mugen');if(c.nami2||c.shura2||c.mugen2){achGet('st2');achGet('b4');achGet('b5');achGet('b6')}if(SKINS.every(skinOk))achGet('skins')}
@@ -812,10 +814,28 @@ const drawZukan=()=>{bossInfo();const z=$('zk');z.innerHTML=ZK.map((x,i)=>{const
  for(const c of z.querySelectorAll('canvas')){const x=ZK[+c.dataset.i],g=c.getContext('2d');g.scale(2,2);g.translate(42,44);const sc=typeof x[3]==='number'?.75:1.6;g.scale(sc,sc);SPR[x[0]](g,.3);
   if(x[3]&&!save.seen[x[3]]){g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-in';g.fillStyle='#3a2a33';g.fillRect(0,0,168,168)}}};
 drawZukan();
+/* ---------- 結界の見た目 ---------- */
+const BFX=[{id:'kitsune',n:'狐火の輪',how:'はじめから',ok:()=>true},{id:'sakura',n:'桜吹雪',how:'実績を5個解除',ok:()=>achN()>=5},{id:'nami',n:'大波',how:'第二幕を解放',ok:()=>st2Ok()},{id:'kaminari',n:'雷',how:'実績を12個解除',ok:()=>achN()>=12},{id:'kin',n:'金色の光',how:'実績を20個解除',ok:()=>achN()>=20}];
+const achN=()=>ACH.filter(a=>(save.ach||{})[a[0]]).length;
+const curBfx=()=>{const f=BFX.find(x=>x.id===save.bfx);return f&&f.ok()?f.id:'kitsune'};
+const drawBombFx=(c,x,y,p,type,k,R0)=>{const R=p*R0,a=Math.max(0,1-p),s=R0/520;c.save();c.globalAlpha=a;
+ if(type==='sakura'){for(let i=0;i<54;i++){const an=i*TAU/54+p*1.6+(i%3)*.07,rr=R*(.5+.5*((i*7)%10)/10);c.save();c.translate(x+Math.cos(an)*rr,y+Math.sin(an)*rr);c.rotate(an*3+p*7);c.fillStyle=i%4?'#ffb7d0':'#fff0f5';c.beginPath();c.ellipse(0,0,7*Math.max(s,.35),3.6*Math.max(s,.35),0,0,TAU);c.fill();c.restore()}}
+ else if(type==='nami'){for(let j=0;j<3;j++){const rr=R*(1-j*.2);c.strokeStyle=j?'#86ecff':'#4aa8ff';c.lineWidth=(6-j*1.5)*Math.max(s,.4);c.beginPath();for(let i=0;i<=72;i++){const an=i*TAU/72,w=rr+Math.sin(an*12+p*24+j)*6*Math.max(s,.3);i?c.lineTo(x+Math.cos(an)*w,y+Math.sin(an)*w):c.moveTo(x+Math.cos(an)*w,y+Math.sin(an)*w)}c.stroke()}
+  c.fillStyle='#fff';for(let i=0;i<24;i++){const an=i*TAU/24+p;c.beginPath();c.arc(x+Math.cos(an)*R,y+Math.sin(an)*R,2.4*Math.max(s,.5),0,TAU);c.fill()}}
+ else if(type==='kaminari'){c.strokeStyle='#ffe066';c.shadowColor='#fff3a0';c.shadowBlur=8;c.lineWidth=3.2*Math.max(s,.45);for(let i=0;i<10;i++){const an=i*TAU/10+i*.37;c.beginPath();c.moveTo(x+Math.cos(an)*R*.15,y+Math.sin(an)*R*.15);
+   for(let j=1;j<=6;j++){const rr=R*(.15+j*.14),jt=Math.sin(i*13+j*7+Math.floor(p*12))*.22;c.lineTo(x+Math.cos(an+jt)*rr,y+Math.sin(an+jt)*rr)}c.stroke()}c.shadowBlur=0;c.fillStyle=`rgba(255,240,160,${a*.18})`;c.beginPath();c.arc(x,y,R,0,TAU);c.fill()}
+ else if(type==='kin'){for(let i=0;i<16;i++){const an=i*TAU/16+p*2;c.fillStyle='rgba(242,193,78,.32)';c.beginPath();c.moveTo(x,y);c.lineTo(x+Math.cos(an-.07)*R*1.1,y+Math.sin(an-.07)*R*1.1);c.lineTo(x+Math.cos(an+.07)*R*1.1,y+Math.sin(an+.07)*R*1.1);c.fill()}
+  c.strokeStyle='#f2c14e';c.lineWidth=5*Math.max(s,.45);c.beginPath();c.arc(x,y,R,0,TAU);c.stroke()}
+ else{c.strokeStyle=k.f1;c.lineWidth=6*(1-p)*Math.max(s,.5)+1;c.beginPath();c.arc(x,y,R,0,TAU);c.stroke()}
+ c.restore()};
 const showSkins=()=>{const cur=curSkin().id;
- showOv(`<div class="scr"><h2 class="big">スキン</h2><p class="ctl">見た目だけが変わります。強さは同じです。</p>
+ showOv(`<div class="scr"><h2 class="big">スキン・結界</h2><p class="ctl">見た目だけが変わります。強さは同じです。</p>
  <div class="skins">${SKINS.map(k=>{const ok=skinOk(k);return`<button class="skc${k.id===cur?' on':''}" data-sk="${k.id}" ${ok?'':'disabled'}><canvas data-skc="${k.id}" width="120" height="120"></canvas><b>${ok?k.name:'？？？'}</b><small>${k.id===cur?'使用中':ok?'タップで使う':k.how+'で解放'}</small></button>`}).join('')}</div>
+ <p class="ctl" style="margin:16px 0 0;color:var(--ink);font-weight:700">結界の見た目</p>
+ <div class="skins">${BFX.map(f=>{const ok=f.ok(),on=f.id===curBfx();return`<button class="skc${on?' on':''}" data-bf="${f.id}" ${ok?'':'disabled'}><canvas data-bfc="${f.id}" width="120" height="120"></canvas><b>${ok?f.n:'？？？'}</b><small>${on?'使用中':ok?'タップで使う':f.how+'で解放'}</small></button>`}).join('')}</div>
  <div class="row"><button class="btn g" data-title="1">もどる</button></div></div>`);
+ for(const c of ov.querySelectorAll('canvas[data-bfc]')){const f=BFX.find(x=>x.id===c.dataset.bfc),g=c.getContext('2d');g.fillStyle='#120d14';g.fillRect(0,0,120,120);drawBombFx(g,60,60,.55,f.id,curSkin(),95);g.save();g.translate(60,60);g.scale(1.3,1.3);SPR.fox(g,.15);g.restore();
+  if(!f.ok()){g.globalCompositeOperation='source-in';g.fillStyle='#3a2a33';g.fillRect(0,0,120,120)}}
  for(const c of ov.querySelectorAll('canvas[data-skc]')){const k=SKINS.find(x=>x.id===c.dataset.skc),g=c.getContext('2d');g.translate(60,50);g.scale(2.4,2.4);SPR.fox(g,.15,k);
   if(!skinOk(k)){g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-in';g.fillStyle='#3a2a33';g.fillRect(0,0,120,120)}}};
 title();
