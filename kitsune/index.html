@@ -209,7 +209,7 @@ html{scroll-padding-top:12px}
   </details>
   <details class="dt" id="etc"><summary>そのほか</summary>
   <ul class="tips">
-    <li>タイトル画面の「実績」で、条件を満たすと解除される28個の実績を見られます。「スキン」の画面では、結界の見た目（狐火の輪・桜吹雪・大波・雷・金色の光）も選べます。初めての人は「操作の練習」で30秒の練習ができます。</li>
+    <li>タイトル画面の「実績」で、条件を満たすと解除される29個の実績を見られます。「スキン」の画面では、結界の見た目（狐火の輪・桜吹雪・大波・雷・金色の光）も選べます。初めての人は「操作の練習」で30秒の練習ができます。</li>
     <li>第一幕の修羅をクリアするか、無間で第五夜を越えると「第二幕」が解放されます。海の妖怪、新しいボス、新しい加護が登場します。ランキングも第一幕とは別です。</li>
     <li>並・修羅・無間をそれぞれ初めてクリアすると、狐のスキン（第一幕は金狐・黒狐・九尾、第二幕は海狐・珊瑚狐・竜狐）が手に入ります。タイトル画面の「スキン」で着せ替えられます。見た目だけで、強さは変わりません。</li>
     <li>被弾すると、命が1つ減り、連鎖が切れ、2.4秒無敵になり、まわりの弾が消えます。</li>
@@ -665,7 +665,7 @@ const title=()=>{document.body.classList.remove('full');fsExit();mode='title';G=
  ${TS===2&&lk?`<div class="dif"><div style="background:#24192a;border:1px solid var(--line);border-radius:12px;padding:16px;color:var(--mute);font-size:14.5px;line-height:1.6"><b style="color:var(--ink);font-size:16px">第二幕はまだ閉ざされている</b><br>第一幕の<b style="color:var(--red)">修羅をクリア</b>するか、<b style="color:var(--red)">無間で第五夜を越える</b>と解放されます。敵も加護も、すべてが新しくなります。</div></div>`:
  `<div class="dif">${DD.map((d,i)=>d.hide?'':`<button data-d="${i}"><span class="n">${d.name}</span><span><b>${['ナミ','オニ','シュラ','ムゲン'][i]}</b><small>${d.sub}・命${d.lives}</small></span><span class="b">${save.best[d.id]?'最高 '+fmt(save.best[d.id])+'<br>第'+KAN[save.wave[d.id]||1]+'夜まで':'未挑戦'}</span></button>`).join('')}</div>`}
  <div class="row" style="margin:0 0 12px"><button class="btn g" data-rank="1">ランキングを見る</button><button class="btn g" data-ach="1">実績 ${ACH.filter(a=>(save.ach||{})[a[0]]).length}/${ACH.length}</button><button class="btn g" data-skins="1">スキン ${SKINS.filter(skinOk).length}/${SKINS.length}</button></div>
- <a class="btn" href="coop.html" style="display:flex;align-items:center;justify-content:center;min-height:48px;margin:0 0 12px;text-decoration:none">ふたりで協力プレイ</a>
+ <div class="row" style="margin:0 0 12px;flex-wrap:nowrap"><a class="btn" href="coop.html" style="flex:1;display:flex;align-items:center;justify-content:center;min-height:48px;text-decoration:none">ふたりで協力</a><a class="btn" href="versus.html" style="flex:1;display:flex;align-items:center;justify-content:center;min-height:48px;text-decoration:none;background:#7a3fd1">送り合い対戦</a></div>
  <p class="ctl">なぞって移動・攻撃は自動・弾にかすって霊力をためる${save.tut?'（<button data-tut="1" style="min-height:0;padding:0;color:var(--jade);text-decoration:underline;font-size:13px">練習する</button>）':''}<br>PC：矢印/WASD・Shiftで低速・Xで結界・Pで一時停止</p></div>`)};
 const openUp=(re,second)=>{mode='up';if(!re&&!second)G.picksLeft=(G.st===2&&[4,5,9,10,14].includes(G.wave))?2:1;if(!re)G.second=!!second;setTimeout(()=>{if(G)G.unlock2=0},0);bombB.classList.remove('on');const P=G.P;
  let pick;if(re&&Array.isArray(G.picks)&&G.picks.length)pick=G.picks.map(id=>UPS().find(u=>u.id===id)).filter(Boolean);else{const pool=UPS().filter(u=>(P.lv[u.id]||0)<u.max&&(!u.ok||u.ok(P)));pick=[];while(pick.length<3&&pool.length)pick.push(pool.splice(Math.floor(R()*pool.length),1)[0])}
@@ -788,7 +788,8 @@ const ACH=[
  ['allups','加護を知る者','すべての加護を一度は取る','護'],
  ['skins','衣装持ち','スキンをすべて集める','衣'],
  ['coop','ふたりの絆','ふたりプレイでクリア','絆'],
- ['combo','合体結界','ふたりプレイで合体結界を使う','合']];
+ ['combo','合体結界','ふたりプレイで合体結界を使う','合'],
+ ['vswin','初勝利','送り合い対戦で勝つ','勝']];
 const achGet=id=>{save.ach=save.ach||{};if(save.ach[id])return;const a=ACH.find(x=>x[0]===id);if(!a)return;const d=new Date();save.ach[id]=d.getFullYear()+'/'+(d.getMonth()+1)+'/'+d.getDate();store();
  if(G&&mode!=='title'){(G.newAch=G.newAch||[]).push(id);G.tx.push({x:W/2,y:100,s:'実績「'+a[1]+'」',c:'#f2c14e',l:2.6});snd(988,.25,'triangle',.05,1318)}};
 {const c=save.clear||{};const k=Object.keys(c);if(k.length){achGet('clear');if(k.some(x=>!x.endsWith('2'))){achGet('b1');achGet('b2');achGet('b3')}}if(c.shura||c.shura2)achGet('shura');if(c.mugen||c.mugen2)achGet('mugen');if(c.nami2||c.shura2||c.mugen2){achGet('st2');achGet('b4');achGet('b5');achGet('b6')}if(SKINS.every(skinOk))achGet('skins')}

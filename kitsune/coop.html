@@ -850,7 +850,8 @@ const ACH=[
  ['allups','加護を知る者','すべての加護を一度は取る','護'],
  ['skins','衣装持ち','スキンをすべて集める','衣'],
  ['coop','ふたりの絆','ふたりプレイでクリア','絆'],
- ['combo','合体結界','ふたりプレイで合体結界を使う','合']];
+ ['combo','合体結界','ふたりプレイで合体結界を使う','合'],
+ ['vswin','初勝利','送り合い対戦で勝つ','勝']];
 const achGet=id=>{save.ach=save.ach||{};if(save.ach[id])return;const a=ACH.find(x=>x[0]===id);if(!a)return;const d=new Date();save.ach[id]=d.getFullYear()+'/'+(d.getMonth()+1)+'/'+d.getDate();store();
  if(G&&mode!=='title'){(G.newAch=G.newAch||[]).push(id);G.tx.push({x:W/2,y:100,s:'実績「'+a[1]+'」',c:'#f2c14e',l:2.6});snd(988,.25,'triangle',.05,1318)}};
 {const c=save.clear||{};const k=Object.keys(c);if(k.length){achGet('clear');if(k.some(x=>!x.endsWith('2'))){achGet('b1');achGet('b2');achGet('b3')}}if(c.shura||c.shura2)achGet('shura');if(c.mugen||c.mugen2)achGet('mugen');if(c.nami2||c.shura2||c.mugen2){achGet('st2');achGet('b4');achGet('b5');achGet('b6')}if(SKINS.every(skinOk))achGet('skins')}
