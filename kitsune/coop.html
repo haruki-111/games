@@ -75,6 +75,7 @@ header p{margin:0;font-size:13px;color:var(--mute)}
 .skc{display:grid;justify-items:center;gap:2px;padding:10px 6px;border-radius:12px;background:#24192a;border:1px solid var(--line)}
 .skc.on{border-color:var(--jade);box-shadow:0 0 0 2px var(--jade) inset}.skc:disabled{opacity:.7;cursor:default}
 .skc canvas{width:72px;height:72px}.skc small{color:var(--mute);font-size:12px}
+.achl{display:grid;gap:6px;text-align:left;max-height:56svh;overflow-y:auto;margin-top:10px}.ach{display:grid;grid-template-columns:40px 1fr;gap:10px;align-items:center;background:#24192a;border:1px solid var(--line);border-radius:10px;padding:8px}.ach:not(.on){opacity:.7}.am{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:#3a2a33;color:var(--mute);font-family:"Dela Gothic One",sans-serif}.ach.on .am{background:radial-gradient(circle at 35% 30%,#ffe9a8,#f2c14e 55%,#b9861a);color:#5a3d00}.ach small{display:block;color:var(--mute);font-size:12px}
 .stats span{background:#24192a;border-radius:8px;padding:6px}
 .stats b{display:block;color:var(--ink);font-size:17px}
 .tabs{display:flex;gap:6px;margin:10px 0}
@@ -138,8 +139,8 @@ html{scroll-padding-top:12px}
     <li><span>作</span><div><b>ひとりが部屋を作る</b><p>4ケタの合言葉が出るので、友だちに伝えます。</p></div></li>
     <li><span>入</span><div><b>もうひとりが合言葉を入れる</b><p>つながったら、部屋を作った人が難易度を選んで始めます。</p></div></li>
     <li><span>共</span><div><b>命と霊力はふたりで共有</b><p>どちらかが被弾すると共有の命が減ります。結界はどちらが使っても画面の弾が全部消えます。加護はそれぞれ自分で選びます。</p></div></li>
-    <li><span>五</span><div><b>第一夜〜第五夜まで</b><p>ふたりで第五夜のボス「大提灯」を倒せばクリア。弾の速さは1.2倍、数は約1.5倍で、1人用の同じ難易度の約2.2倍の難しさです。敵も1.5倍かたくなっています。</p></div></li>
-    <li><span>順</span><div><b>ふたりランキング</b><p>クリアやゲームオーバーのとき、ふたりの名前の組で記録されます。同じふたりなら、難易度ごとに一番いい記録だけが残ります。</p></div></li>
+    <li><span>五</span><div><b>第一夜〜第五夜まで</b><p>部屋を作った人が第一幕か第二幕を選べます（第二幕は、その人が1人用で解放していると選べます）。どちらも第五夜のボスを倒せばクリア。弾の速さは1.2倍、数は約1.5倍で、1人用の同じ難易度の約2.2倍の難しさです。敵も1.5倍かたくなっています。</p></div></li>
+    <li><span>順</span><div><b>ふたりランキング</b><p>ゲームが終わると、ふたりの名前の組で記録されます。幕と難易度ごとに、一番いい記録だけが残ります。</p></div></li>
   </ul>
   <p class="tips" style="margin-top:16px;padding:0">右上の一時停止ボタンで、ふたり同時に止まります。どちらが押しても再開できます。アプリを切り替えると自動で一時停止しますが、長く離れると接続が切れることがあります。<br><a href="./" style="color:var(--jade)">ひとりで遊ぶ（全15夜・ランキングあり）</a></p>
   <div id="zk" hidden></div>
@@ -190,12 +191,13 @@ const SONGS=[
  mkSong(29,136,.45,[2,0,1,1,0,0,1,0],[0,-2,-4,-5,0,-7,-4,-5]),
  mkSong(47,146,.55,[2,0,1,1,0,1,1,0],[0,-4,-2,-5,-7,-4,-2,-5]),
  mkSong(83,156,.6,[2,0,1,2,0,1,2,1],[0,0,-4,-4,-2,-2,-5,-5])];
-const songFor=w=>w%5===0?3:w<5?0:w<10?1:2;
+SONGS.push(mkSong(101,128,.4,[2,0,1,0,0,1,1,0],[0,-5,-2,-7,0,-5,-4,-7]),mkSong(131,138,.5,[2,0,1,1,0,1,1,0],[0,-2,-5,-4,0,-7,-5,-4]),mkSong(151,148,.55,[2,1,1,0,2,0,1,1],[0,-4,-7,-2,0,-4,-5,-7]),mkSong(181,160,.62,[2,0,1,2,1,1,2,1],[0,0,-2,-2,-5,-5,-7,-4]));
+const songFor=w=>(w%5===0?3:w<5?0:w<10?1:2)+(G&&G.st===2?4:0);
 const playStep=(S,st,t,dt)=>{const i=st%64,bar=i>>3,b=i&7;
  if(S.mel[i]!=null)pluck(t,nfq(S.mel[i]),i%2?.07:.1);
  if(b===0||b===4)bass(t,110*2**(S.roots[bar]/12),dt*3.6,.11);
  if(S.drum[b])taiko(t,S.drum[b]===2?.42:.24);
- if(S===SONGS[3]&&i>=60)taiko(t+dt/2,.2);
+ if((S===SONGS[3]||S===SONGS[7])&&i>=60)taiko(t+dt/2,.2);
  if(b===2||b===6)kane(t,.012)};
 setInterval(()=>{if(!AC||!BGM.cur&&BGM.cur!==0)return;if(save.mute)return;const S=SONGS[BGM.cur],dt=60/S.bpm/2;
  if(BGM.next<AC.currentTime)BGM.next=AC.currentTime+.05;
@@ -211,6 +213,9 @@ const DIFFS=[
  {id:'oni',hide:1,name:'鬼',sub:'本来の百鬼夜行',spd:1,dens:1,lives:3,mul:1.6},
  {id:'shura',name:'修羅',sub:'正気の沙汰ではない',spd:1.14,dens:1.3,lives:2,mul:2.6},
  {id:'mugen',name:'無間',sub:'修羅の先。結界の霊力も半分',spd:1.36,dens:1.95,lives:1,mul:5,mg:.5}];
+const SUB2={nami:'新しい加護で、海の妖怪に挑む',oni:'海の百鬼夜行',shura:'荒れ狂う夜の海',mugen:'竜神の怒りを越えろ。霊力は半分'};
+const DIFFS2=DIFFS.map(d=>Object.assign({},d,{id:d.id+'2',sub:SUB2[d.id],spd:d.spd*1.06,dens:d.dens*1.07,mul:d.mul*1.5}));
+const DL=st=>st===2?DIFFS2:DIFFS;
 const UP=[
  {id:'shot',k:'分',n:'分け火',d:'ショットが1本増える',max:4,f:P=>P.shot++},
  {id:'rate',k:'速',n:'早火',d:'連射速度 +22%',max:4,f:P=>P.rate*=.82},
@@ -220,8 +225,19 @@ const UP=[
  {id:'meter',k:'器',n:'霊力の器',d:'霊力のたまる速さ +35%',max:3,f:P=>P.mg*=1.35},
  {id:'graze',k:'掠',n:'紙一重',d:'かすり判定が広がる',max:2,f:P=>P.gr*=1.3},
  {id:'small',k:'子',n:'子狐の姿',d:'当たり判定が小さくなる',max:2,f:P=>P.r*=.78}];
+const UP2=[
+ {id:'gofu',k:'符',n:'護符',d:'夜ごとに1回、被弾を無効にする（重ねると2回）',max:2,f:P=>{P.gofu=(P.gofu||0)+1;P.shield=P.gofu}},
+ {id:'orb',k:'衛',n:'守り火',d:'まわりを回る火の玉が弾を消す（重ねると数が増える）',max:3,f:P=>P.orb=(P.orb||0)+1},
+ {id:'suna',k:'砂',n:'時の砂',d:'すぐ近くの弾がゆっくりになる',max:2,f:P=>P.slow=(P.slow||0)+1},
+ {id:'pierce',k:'貫',n:'貫き火',d:'ショットが敵を1体つらぬく',max:2,f:P=>P.pierce=(P.pierce||0)+1},
+ {id:'crit',k:'会',n:'会心',d:'15%の確率で3倍ダメージ（重ねると確率アップ）',max:3,f:P=>P.crit=(P.crit||0)+1},
+ {id:'kekkai',k:'陣',n:'結界術',d:'結界の威力が上がり、無敵が長くなる',max:2,f:P=>P.kek=(P.kek||0)+1},
+ {id:'kyurei',k:'吸',n:'吸霊',d:'敵を倒したときの霊力が大きく増える',max:2,f:P=>P.kyu=(P.kyu||0)+1}];
+const UPS=()=>G&&G.st===2?UP.concat(UP2):UP;
+let TS=1,RS=1;
+const st2Ok=()=>!!(save.u2||(save.clear||{}).shura);
 /* ふたりプレイは1人用の約2.2倍の難しさ（弾の速さ×1.2、弾の数×1.53） */
-for(const d of DIFFS){d.spd*=1.2;d.dens*=1.53}
+for(const d of DIFFS.concat(DIFFS2)){d.spd*=1.2;d.dens*=1.53}
 const KAN=['','一','二','三','四','五','六','七','八','九','十','十一','十二','十三','十四','十五'];
 
 /* ---------- 弾の見た目 ---------- */
@@ -298,28 +314,74 @@ const SPR={
   c.fillStyle='#120d14';c.beginPath();c.arc(-7,-6,2.4,0,TAU);c.arc(7,-6,2.4,0,TAU);c.fill();
   c.fillRect(-5,-29,10,8)}
 };
-const BOSS=[null,{name:'大提灯',hp:330,ph:[1,.64,.3],r:34},{name:'雪女',hp:540,ph:[1,.66,.33],r:30},{name:'大天狗',hp:800,ph:[1,.74,.48,.22],r:30}];
-const KD={wisp:{hp:3,sc:100,r:11},kasa:{hp:9,sc:300,r:15},lantern:{hp:16,sc:500,r:16},kama:{hp:4,sc:200,r:11}};
+Object.assign(SPR,{
+ kappa(c,t){const w=Math.sin(t*8)*2;c.fillStyle='#2f8f5b';c.beginPath();c.ellipse(0,4,11,12,0,0,TAU);c.fill();
+  c.fillStyle='#5cc489';c.beginPath();c.arc(0,-3,10,0,TAU);c.fill();
+  c.fillStyle='#e9f6ff';c.beginPath();c.ellipse(0,-12,7,3,0,0,TAU);c.fill();c.strokeStyle='#9fd3ef';c.lineWidth=1;c.stroke();
+  c.fillStyle='#f2c14e';c.beginPath();c.moveTo(-4,1);c.lineTo(4,1);c.lineTo(0,6);c.fill();
+  c.fillStyle='#fff';c.beginPath();c.arc(-4,-4,2.6,0,TAU);c.arc(4,-4,2.6,0,TAU);c.fill();c.fillStyle='#0b1a12';c.beginPath();c.arc(-4,-4,1.3,0,TAU);c.arc(4,-4,1.3,0,TAU);c.fill();
+  c.fillStyle='#2f8f5b';c.fillRect(-14,2+w,5,3);c.fillRect(9,2-w,5,3)},
+ funa(c,t){const f=Math.sin(t*4)*2;c.fillStyle='rgba(180,230,255,.18)';c.beginPath();c.arc(0,0,18,0,TAU);c.fill();
+  c.fillStyle='#e6f3fa';c.beginPath();c.moveTo(-10,-4);c.quadraticCurveTo(-12,14,-6,18+f);c.lineTo(-2,13);c.lineTo(2,18-f);c.lineTo(6,13);c.lineTo(10,16+f);c.quadraticCurveTo(12,0,10,-4);c.closePath();c.fill();
+  c.beginPath();c.arc(0,-6,9,0,TAU);c.fill();
+  c.fillStyle='#fff';c.beginPath();c.moveTo(-5,-13);c.lineTo(5,-13);c.lineTo(0,-19);c.fill();
+  c.fillStyle='#1b2a3a';c.fillRect(-4,-7,2.5,1.4);c.fillRect(1.5,-7,2.5,1.4);
+  c.strokeStyle='#8a6a3a';c.lineWidth=2;c.beginPath();c.moveTo(8,2);c.lineTo(18,-8);c.stroke();c.fillStyle='#8a6a3a';c.beginPath();c.ellipse(19,-10,4,3,0,0,TAU);c.fill()},
+ kurage(c,t){c.strokeStyle='rgba(255,150,200,.7)';c.lineWidth=1.5;for(let i=-2;i<=2;i++){c.beginPath();c.moveTo(i*4,2);for(let k=1;k<=4;k++)c.lineTo(i*4+Math.sin(t*5+k+i)*3,2+k*5);c.stroke()}
+  c.fillStyle='rgba(255,120,190,.25)';c.beginPath();c.arc(0,-2,20,0,TAU);c.fill();
+  c.fillStyle='#ff9ccf';c.beginPath();c.ellipse(0,0,14,12,0,Math.PI,TAU);c.lineTo(14,2);c.quadraticCurveTo(0,6,-14,2);c.fill();
+  c.fillStyle='#ffd9ec';c.beginPath();c.ellipse(-4,-6,4,3,0,0,TAU);c.fill();
+  c.fillStyle='#3a0d24';c.beginPath();c.arc(-4,-2,1.6,0,TAU);c.arc(4,-2,1.6,0,TAU);c.fill()},
+ ei(c,t){const fl=Math.sin(t*6)*3;c.strokeStyle='#2a4a6a';c.lineWidth=2;c.beginPath();c.moveTo(0,8);c.quadraticCurveTo(fl,18,0,26);c.stroke();
+  c.fillStyle='#355d86';c.beginPath();c.moveTo(0,-10);c.quadraticCurveTo(14,-6,20,2+fl);c.quadraticCurveTo(8,4,0,10);c.quadraticCurveTo(-8,4,-20,2-fl);c.quadraticCurveTo(-14,-6,0,-10);c.fill();
+  c.fillStyle='#6fa6d6';c.beginPath();c.ellipse(0,-1,6,7,0,0,TAU);c.fill();
+  c.fillStyle='#ffe066';c.beginPath();c.arc(-3,-4,1.5,0,TAU);c.arc(3,-4,1.5,0,TAU);c.fill()},
+ b4(c,t){const w=Math.sin(t*2)*3;c.fillStyle='rgba(20,40,70,.5)';c.beginPath();c.arc(0,0,48,0,TAU);c.fill();
+  c.fillStyle='#0e1a2a';c.beginPath();c.ellipse(0,-6,32,38+w*.3,0,0,TAU);c.fill();
+  c.fillStyle='#fff7c2';c.beginPath();c.ellipse(-11,-12,6,8,0,0,TAU);c.ellipse(11,-12,6,8,0,0,TAU);c.fill();
+  c.fillStyle='#e8402a';c.beginPath();c.arc(-11,-11,2.6,0,TAU);c.arc(11,-11,2.6,0,TAU);c.fill();
+  c.fillStyle='#4aa8ff';for(let i=-3;i<=3;i++){c.beginPath();c.arc(i*12,28+Math.sin(t*3+i)*3,9,Math.PI,TAU);c.fill()}
+  c.fillStyle='#e6f5ff';for(let i=-3;i<=3;i++){c.beginPath();c.arc(i*12+3,26+Math.sin(t*3+i)*3,3,0,TAU);c.fill()}},
+ b5(c,t){const pth=()=>{c.beginPath();c.moveTo(0,10);for(let i=1;i<=6;i++)c.lineTo(Math.sin(t*2+i)*16,10+i*7)};
+  c.lineCap='round';c.strokeStyle='#2f7a55';c.lineWidth=12;pth();c.stroke();c.strokeStyle='#5cc489';c.lineWidth=4;pth();c.stroke();c.lineCap='butt';
+  c.fillStyle='#0c0a10';c.beginPath();c.ellipse(0,-6,18,24,0,0,TAU);c.fill();
+  for(const k of[-1,1]){c.beginPath();c.moveTo(k*14,-10);c.quadraticCurveTo(k*24,10+Math.sin(t*3)*3,k*18,30);c.lineTo(k*12,20);c.fill()}
+  c.fillStyle='#e9f0ea';c.beginPath();c.arc(0,-10,10,0,TAU);c.fill();
+  c.fillStyle='#0c0a10';c.beginPath();c.ellipse(0,-18,11,5,0,Math.PI,TAU);c.fill();
+  c.fillStyle='#ffd23f';c.beginPath();c.ellipse(-4,-10,2,1.2,0,0,TAU);c.ellipse(4,-10,2,1.2,0,0,TAU);c.fill();
+  c.fillStyle='#b5351f';c.fillRect(-2,-5,4,1.6)},
+ b6(c,t){const w=Math.sin(t*3);
+  c.lineCap='round';c.strokeStyle='#2fa58a';c.lineWidth=10;c.beginPath();c.moveTo(-40,-10);for(let i=0;i<=8;i++)c.lineTo(-40+i*10,-10+Math.sin(t*3+i)*8);c.stroke();c.lineCap='butt';
+  c.fillStyle='#f2c14e';for(const k of[-1,1]){c.beginPath();c.moveTo(k*8,-18);c.lineTo(k*20,-34);c.lineTo(k*14,-16);c.fill()}
+  c.fillStyle='#c8302a';c.beginPath();c.ellipse(0,-2,17,16,0,0,TAU);c.fill();
+  c.fillStyle='#e8573a';c.beginPath();c.ellipse(0,10,11,8,0,0,TAU);c.fill();
+  c.fillStyle='#fff';c.beginPath();c.arc(-7,-6,4,0,TAU);c.arc(7,-6,4,0,TAU);c.fill();c.fillStyle='#120d14';c.beginPath();c.arc(-7,-6,2,0,TAU);c.arc(7,-6,2,0,TAU);c.fill();
+  c.strokeStyle='#f2c14e';c.lineWidth=1.6;c.beginPath();c.moveTo(-8,8);c.quadraticCurveTo(-24,10+w*4,-30,20);c.moveTo(8,8);c.quadraticCurveTo(24,10-w*4,30,20);c.stroke();
+  c.fillStyle='#fff7ea';c.fillRect(-6,14,3,4);c.fillRect(3,14,3,4)}});
+const BOSS=[null,{name:'大提灯',hp:330,ph:[1,.64,.3],r:34},{name:'雪女',hp:540,ph:[1,.66,.33],r:30},{name:'大天狗',hp:800,ph:[1,.74,.48,.22],r:30},
+ {name:'海坊主',hp:400,ph:[1,.66,.33],r:36},{name:'濡れ女',hp:640,ph:[1,.66,.33],r:30},{name:'竜神',hp:940,ph:[1,.75,.5,.25],r:32}];
+const KD={wisp:{hp:3,sc:100,r:11},kasa:{hp:9,sc:300,r:15},lantern:{hp:16,sc:500,r:16},kama:{hp:4,sc:200,r:11},kappa:{hp:4,sc:150,r:12},funa:{hp:10,sc:350,r:14},kurage:{hp:18,sc:550,r:16},ei:{hp:6,sc:250,r:14}};
+const K2={wisp:'kappa',kasa:'funa',lantern:'kurage',kama:'ei'};
 
 /* ---------- 状態 ---------- */
 let G=null,mode='title',bgT=0,stars=[];let NET=null,SBC=null;const COOP_WAVES=5;
 for(let i=0;i<60;i++)stars.push({x:R()*W,y:R()*H,v:10+R()*30,s:R()<.15?1.6:.9});
 
 const RUN='kitsunebi-run-v1';
-const saveRun=()=>{return;if(!G||G.over>0)return;try{const o=Object.assign({},G);delete o.D;localStorage.setItem(RUN,JSON.stringify(o))}catch(e){}};
+const saveRun=()=>{return;if(G&&G.tut)return;if(!G||G.over>0)return;try{const o=Object.assign({},G);delete o.D;localStorage.setItem(RUN,JSON.stringify(o))}catch(e){}};
 const clearRun=()=>{try{localStorage.removeItem(RUN)}catch(e){}};
-const loadRun=()=>{try{const o=JSON.parse(localStorage.getItem(RUN));if(o&&o.P&&DIFFS[o.di]&&o.wave>=1)return o}catch(e){}return null};
-const resumeRun=()=>{const o=loadRun();if(!o)return title();au();G=o;G.D=DIFFS[G.di];G.over=0;document.body.classList.add('full');fsEnter();
+const loadRun=()=>{try{const o=JSON.parse(localStorage.getItem(RUN));if(o&&o.P&&DL(o.st||1)[o.di]&&o.wave>=1)return o}catch(e){}return null};
+const resumeRun=()=>{const o=loadRun();if(!o)return title();au();G=o;G.st=G.st||1;G.D=DL(G.st)[G.di];G.over=0;document.body.classList.add('full');fsEnter();
  if(G.stage==='up')openUp(true);else{bombB.classList.add('on');mode='play';pause(true)}};
-const newGame=d=>{au();clearRun();document.body.classList.add('full');fsEnter();const D=DIFFS[d];G=null;
- G={D,di:d,wave:0,t:0,score:0,chain:0,meter:0,eb:[],pb:[],en:[],fx:[],tx:[],q:[],qt:0,wend:null,banner:0,noMiss:true,shake:0,flash:0,over:0,gs:0,bossSeen:0,
+const newGame=(d,st,tut)=>{au();if(!tut)clearRun();document.body.classList.add('full');fsEnter();st=st===2?2:1;const D=DL(st)[d];G=null;
+ G={D,di:d,st,wave:0,t:0,score:0,chain:0,meter:0,eb:[],pb:[],en:[],fx:[],tx:[],q:[],qt:0,wend:null,banner:0,noMiss:true,shake:0,flash:0,over:0,gs:0,bossSeen:0,
   P:{x:W/2,y:H-90,r:2.6,lives:D.lives,inv:2,shot:1,rate:.11,dmg:1,home:0,mg:D.mg||1,gr:1,cd:0,hcd:0,lv:{}}};
  if(NET){G.P.x=W/2-40;G.P.lives=D.lives+1;G.P2={on:1,x:W/2+40,y:H-90,tx:W/2+40,ty:H-90,r:2.6,shot:1,rate:.11,dmg:1,home:0,mg:D.mg||1,gr:1,cd:0,hcd:0,lv:{}};NET.started=true;NET.last=performance.now()}
  nextWave()};
-const nextWave=()=>{G.wave++;G.q=buildWave(G.wave);G.qt=0;G.wend=null;G.banner=2.4;G.noMiss=true;G.stage='play';G.picks=null;mode='play';hideOv();bombB.classList.add('on');if(NET&&NET.role==='host')NET.ev.push(['wave',G.wave])};
+const nextWave=()=>{G.picksLeft=null;G.second=false;G.wave++;G.P.shield=G.P.gofu||0;G.q=buildWave(G.wave);G.qt=0;G.wend=null;G.banner=2.4;G.noMiss=true;G.stage='play';G.picks=null;mode='play';hideOv();bombB.classList.add('on');if(NET&&NET.role==='host')NET.ev.push(['wave',G.wave])};
 
 const buildWave=n=>{const q=[];let t=1.4;
- if(n%5===0){q.push({t:2.2,k:'boss',id:n/5});return q}
+ if(n%5===0){q.push({t:2.2,k:'boss',id:n/5+(G.st===2?3:0)});return q}
  const kinds=['wisp'];if(n>=2)kinds.push('kasa');if(n>=3)kinds.push('lantern');if(n>=4)kinds.push('kama');
  const groups=4+Math.floor(n*.85);
  for(let g=0;g<groups;g++){const k=g===0?kinds[kinds.length-1]:kinds[Math.floor(R()*kinds.length)];
@@ -327,17 +389,19 @@ const buildWave=n=>{const q=[];let t=1.4;
   else if(k==='kasa'){const s=R()<.5?-1:1,y=70+R()*150,c=n>6?3:2;for(let i=0;i<c;i++)q.push({t:t+i*.75,k,s,y});t+=2.1}
   else if(k==='lantern'){if(n>=7&&R()<.55){q.push({t,k,x:-1,ty:120,tx:95});q.push({t,k,x:-1,ty:150,tx:265})}else q.push({t,k,x:-1,ty:110+R()*80,tx:60+R()*240});t+=3.4}
   else{const s=R()<.5?-1:1;for(let i=0;i<3;i++)q.push({t:t+i*.3,k,s});t+=1.7}}
+ if(G.st===2)for(const e of q)if(K2[e.k])e.k=K2[e.k];
  return q};
 
 const spawn=e=>{G.eid=(G.eid||0)+1;
- if(e.k==='boss'){const B=BOSS[e.id],hp=B.hp*(1+(G.D.dens-1)*.5)*1.5;G.en.push({id:G.eid,k:'b'+e.id,boss:e.id,name:B.name,ph:0,phs:B.ph,pt:9,x:W/2,y:-70,hp,max:hp,r:B.r,t:0,cd:0,cd2:0,cd3:0,burst:0,sc:20000*e.id});
+ if(e.k==='boss'){const B=BOSS[e.id],hp=B.hp*(1+(G.D.dens-1)*.5)*1.5;G.en.push({id:G.eid,k:'b'+e.id,boss:e.id,name:B.name,ph:0,phs:B.ph,pt:9,x:W/2,y:-70,hp,max:hp,r:B.r,t:0,cd:0,cd2:0,cd3:0,burst:0,sc:e.id>3?80000*(e.id-3):20000*e.id});
   if(!save.seen[e.id]){save.seen[e.id]=1;store();drawZukan()}snd(110,1.2,'sawtooth',.05,55);return}
  const d=KD[e.k],hm=(1+G.wave*.09)*1.5,o={id:G.eid,k:e.k,hp:d.hp*hm,max:d.hp*hm,sc:d.sc,r:d.r,t:0,cd:.5+R()*.6,s:e.s||1,hf:0};
- if(e.k==='wisp'){o.x=o.x0=e.x;o.y=-20}
- if(e.k==='kasa'){o.x=e.s>0?-20:W+20;o.y=o.y0=e.y}
- if(e.k==='lantern'){o.x=e.tx;o.y=-30;o.ty=e.ty}
- if(e.k==='kama'){o.x=e.s>0?-20:W+20;o.y=30+R()*50}
- G.en.push(o)};
+ const bk={kappa:'wisp',funa:'kasa',kurage:'lantern',ei:'kama'}[e.k]||e.k;
+ if(bk==='wisp'){o.x=o.x0=e.x;o.y=-20}
+ if(bk==='kasa'){o.x=e.s>0?-20:W+20;o.y=o.y0=e.y}
+ if(bk==='lantern'){o.x=e.tx;o.y=-30;o.ty=e.ty}
+ if(bk==='kama'){o.x=e.s>0?-20:W+20;o.y=o.y0=30+R()*(e.k==='ei'?90:50)}
+ G.en.push(o);if(G.st===2&&!save.seen[e.k]){save.seen[e.k]=1;store();drawZukan()}};
 
 /* ---------- 弾を撃つ ---------- */
 const sp=()=>G.D.spd*(1+G.wave*.016);
@@ -362,6 +426,19 @@ const upEnemy=(e,dt)=>{e.t+=dt;e.cd-=dt;e.hf-=dt;const dens=G.D.dens,n=G.wave;
  case'kama':e.x+=e.s*150*dt;e.y+=45*dt;
   if(e.cd<=0&&e.x>0&&e.x<W){e.cd=.24/dens;shot(e.x,e.y,Math.PI/2,15,'w',3.5,{acc:170,max:210})}
   if(e.t>.5&&(e.x<-40||e.x>W+40))e.dead=2;break;
+ case'kappa':e.y+=78*dt;e.x=e.x0+Math.sin(e.t*3)*42;e.cd2=(e.cd2||0)-dt;
+  if(e.cd<=0&&e.y>10&&e.y<H*.62){e.cd=1.8/dens;e.bc=3}
+  if(e.bc>0&&e.cd2<=0){e.bc--;e.cd2=.12;const a=aim(e.x,e.y);if(n>=6)fan(e.x,e.y,a,2,.18,150,'g',4);else shot(e.x,e.y,a,150,'g',4)}
+  if(e.y>H+30)e.dead=2;break;
+ case'funa':e.x+=e.s*62*dt;e.y=e.y0+Math.sin(e.t*2)*16;
+  if(e.cd<=0&&e.x>10&&e.x<W-10){e.cd=1.9/dens;fan(e.x,e.y,Math.PI/2,n>=8?7:5,1.3,92,'c',4.5,{turn:e.s*.55,tt:1.3})}
+  if(e.t>1&&(e.x<-40||e.x>W+40))e.dead=2;break;
+ case'kurage':if(e.t<1.3)e.y+=(e.ty-e.y)*Math.min(1,dt*3);else if(e.t>7.5)e.y-=70*dt;e.x+=Math.sin(e.t*1.5)*12*dt;
+  if(e.t>1&&e.t<7.5&&e.cd<=0){e.cd=2.1/dens;const o=R()*TAU;ring(e.x,e.y,dn(16),15,o,'p',5,{acc:85,max:150});if(n>=6)ring(e.x,e.y,dn(16),10,o+Math.PI/16,'w',4,{acc:60,max:120})}
+  if(e.t>7.5&&e.y<-40)e.dead=2;break;
+ case'ei':e.x+=e.s*175*dt;e.y=e.y0+Math.sin(e.t*4)*10;
+  if(e.cd<=0&&e.x>0&&e.x<W){e.cd=.2/dens;shot(e.x,e.y,Math.PI/2+(R()-.5)*.5,30,'b',3.5,{acc:130,max:200})}
+  if(e.t>.5&&(e.x<-40||e.x>W+40))e.dead=2;break;
  default:upBoss(e,dt)}};
 
 const upBoss=(b,dt)=>{const dens=G.D.dens;b.pt+=dt;b.cd2-=dt;b.cd3-=dt;
@@ -379,7 +456,7 @@ const upBoss=(b,dt)=>{const dens=G.D.dens;b.pt+=dt;b.cd2-=dt;b.cd3-=dt;
   if(b.ph===0){if(b.cd<=0){b.cd=1/dens;ring(x,y,dn(20),18,R()*TAU,'c',5,{acc:110,max:170})}if(b.cd2<=0){b.cd2=.9;fan(x,y,aim(x,y),3,.25,170,'b',4)}}
   else if(b.ph===1){if(b.cd<=0){b.cd=.52/dens;const gx=W/2+Math.sin(T*.8)*120;for(let i=10;i<W;i+=24)if(Math.abs(i-gx)>38)shot(i,-8,Math.PI/2,92,'c',4.5)}if(b.cd2<=0){b.cd2=1.5;ring(x,y,10,75,R()*TAU,'b',4)}}
   else{if(b.cd<=0){b.cd=.14/dens;ring(x,y,4,92,T*1.4,'c',4,{turn:.6,tt:1.4});ring(x,y,4,92,-T*1.4,'b',4,{turn:-.6,tt:1.4})}if(b.cd2<=0){b.cd2=2;fan(x,y,aim(x,y),5,.5,160,'w',5)}}}
- else{
+ else if(b.boss===3){
   if(b.ph===0){if(b.cd<=0){b.cd=1.7/dens;b.burst=3}if(b.burst>0&&b.cd3<=0){b.burst--;b.cd3=.16;fan(x,y,aim(x,y),9,1.4,150,'g',4)}
    if(b.cd2<=0){b.cd2=.45/dens;shot(x-40,y,Math.PI/2+.7,125,'w',4,{turn:-.7,tt:1.6});shot(x+40,y,Math.PI/2-.7,125,'w',4,{turn:.7,tt:1.6})}}
   else if(b.ph===1){if(b.cd<=0){b.cd=.035/dens;shot(x+(R()-.5)*60,y,Math.PI*(.12+R()*.76),55+R()*85,'g',3.5)}if(b.cd2<=0){b.cd2=1.3;ring(x,y,dn(16),110,R()*TAU,'r',5)}}
@@ -387,6 +464,19 @@ const upBoss=(b,dt)=>{const dens=G.D.dens;b.pt+=dt;b.cd2-=dt;b.cd3-=dt;
    if(b.cd2<=0){b.cd2=1.05;const a=aim(x,y);for(let i=0;i<8;i++)shot(x,y,a,260,'w',3.5,{dl:i*.04})}}
   else{if(b.cd<=0){b.cd=1.25/dens;const o=R()*TAU;ring(x,y,dn(28),90,o,'r',5);ring(x,y,dn(28),60,o+.11,'g',4)}
    if(b.cd2<=0){b.cd2=.55;fan(x,y,aim(x,y),5,.6,170,'w',4)}if(b.cd3<=0){b.cd3=.1/dens;shot(x,y,Math.PI*(.15+R()*.7),60+R()*60,'p',3.5)}}}
+ else if(b.boss===4){
+  if(b.ph===0){if(b.cd<=0){b.cd=.42/dens;fan(x,y,Math.PI/2+Math.sin(T*1.3)*.9,5,.55,120,'b',4.5)}if(b.cd2<=0){b.cd2=1.6;ring(x,y,dn(16),70,R()*TAU,'c',5)}}
+  else if(b.ph===1){if(b.cd<=0){b.cd=.06/dens;shot(R()*W,-8,Math.PI/2+(R()-.5)*.25,85+R()*60,'c',3.5)}if(b.cd2<=0){b.cd2=1.2;fan(x,y,aim(x,y),5,.5,170,'w',4)}}
+  else{if(b.cd<=0){b.cd=.09/dens;ring(x,y,4,95,T*1.2,'b',4,{turn:.5,tt:2})}if(b.cd2<=0){b.cd2=2;ring(x,y,dn(20),60,R()*TAU,'p',5)}}}
+ else if(b.boss===5){
+  if(b.ph===0){if(b.cd<=0){b.cd=.07/dens;const s2=Math.sin(T*2)*.8;shot(x-14,y,Math.PI/2+s2,150,'g',4);shot(x+14,y,Math.PI/2-s2,150,'g',4)}if(b.cd2<=0){b.cd2=1.8;fan(x,y,aim(x,y),3,.3,190,'w',4)}}
+  else if(b.ph===1){if(b.cd<=0){b.cd=.35/dens;ring(x,y,dn(12),85,R()*TAU,'w',3.5,{turn:(R()<.5?1:-1)*.9,tt:1.6})}if(b.cd2<=0){b.cd2=1.1;const a=aim(x,y);for(const o of[-.25,0,.25])for(let i=0;i<6;i++)shot(x,y,a+o,250,'g',3.5,{dl:i*.04})}}
+  else{if(b.cd<=0){b.cd=.13/dens;shot(-6,30+R()*H*.55,(R()-.5)*.3,115,'g',4);shot(W+6,30+R()*H*.55,Math.PI+(R()-.5)*.3,115,'g',4)}if(b.cd2<=0){b.cd2=1.4;ring(x,y,dn(18),90,R()*TAU,'p',5)}}}
+ else if(b.boss===6){
+  if(b.ph===0){if(b.cd<=0){b.cd=1.3/dens;const a=aim(x,y);for(const o of[-.28,0,.28])for(let i=0;i<7;i++)shot(x,y,a+o,285,'c',3.5,{dl:i*.035})}if(b.cd2<=0){b.cd2=.5/dens;ring(x,y,8,100,T*.8,'b',4)}}
+  else if(b.ph===1){if(b.cd<=0){b.cd=.15/dens;ring(x,y,6,90,T*.9,'p',4,{turn:.8,tt:.9});ring(x,y,6,90,-T*.9,'r',4,{turn:-.8,tt:.9})}}
+  else if(b.ph===2){if(b.cd<=0){b.cd=.035/dens;shot(x,y+10,aim(x,y)+(R()-.5)*.55,140+R()*60,'r',4)}if(b.cd2<=0){b.cd2=1.8;ring(x,y,dn(20),70,R()*TAU,'g',5)}}
+  else{if(b.cd<=0){b.cd=1/dens;const o=R()*TAU;ring(x,y,dn(26),85,o,'c',5);ring(x,y,dn(26),60,o+.12,'b',4)}if(b.cd2<=0){b.cd2=.45;fan(x,y,aim(x,y),5,.6,180,'w',4)}if(b.cd3<=0){b.cd3=.12/dens;shot(x,y,Math.PI*(.15+R()*.7),60+R()*60,'p',3.5)}}}
  b.cd-=dt};
 
 /* ---------- 処理 ---------- */
@@ -394,18 +484,18 @@ const fx=(x,y,c,n,s)=>{for(let i=0;i<n;i++){const a=R()*TAU,v=(.3+R())*(s||90);G
 const pop=(x,y,s,c)=>G.tx.push({x,y,s,c:c||'#f3e9d2',l:1.1});
 const mult=()=>1+Math.min(2,Math.floor(G.chain/8)*.1);
 const cancel=give=>{for(const b of G.eb){if(give)G.score+=10;if(R()<.35)G.fx.push({x:b.x,y:b.y,vx:0,vy:-40,l:.5,m:.5,c:COL[b.c][0]})}G.eb=[];if(NET&&NET.role==='host')NET.ev.push(['c'])};
-const kill=e=>{e.dead=1;const s=Math.round(e.sc*mult()*G.D.mul);G.score+=s;G.chain++;G.meter=Math.min(100,G.meter+2*G.P.mg);
+const kill=e=>{e.dead=1;const s=Math.round(e.sc*mult()*G.D.mul);G.score+=s;G.chain++;if(!G.tut){save.kills=(save.kills||0)+1;if(G.chain>=50)achGet('chain50');if(G.chain>=200)achGet('chain200');if(save.kills>=1000)achGet('kill1000');if(e.boss)achGet('b'+e.boss)}else G.tk=(G.tk||0)+1;G.meter=Math.min(100,G.meter+(2+3*(G.P.kyu||0))*G.P.mg);
  if(e.boss){fx(e.x,e.y,'#ffe3d8',80,260);fx(e.x,e.y,'#e8402a',60,180);G.shake=.8;G.flash=1;cancel(true);pop(e.x,e.y,'+'+s,'#58e6c0');snd(90,1.4,'sawtooth',.07,30)}
  else{fx(e.x,e.y,e.k==='wisp'?'#5cb8ff':e.k==='kasa'?'#2fa58a':e.k==='lantern'?'#e8402a':'#dfe9f0',14,110);snd(220,.2,'triangle',.04,60)}};
 const bomb=remote=>{if(mode!=='play'||!G||G.meter<100||G.over)return;
  if(NET&&NET.role==='guest'){NET.ev.push(['bomb']);G.meter=0;G.P.inv=Math.max(G.P.inv,1.6);G.eb=[];G.flash=.8;G.ring=0;G.ringAt=G.P;snd(520,.8,'sine',.08,90);return}
- if(NET&&NET.role==='host')NET.ev.push(['bomb',remote===true?1:0]);G.meter=0;if(remote!==true)G.P.inv=Math.max(G.P.inv,1.6);cancel(true);G.flash=.8;G.ring=0;G.ringAt=remote===true&&G.P2?G.P2:G.P;
- for(const e of G.en){if(e.boss&&(e.t<2.2||e.pt<1.3))continue;e.hp-=e.boss?e.max*.06:30;e.hf=.1;if(e.hp<=0&&!e.dead)kill(e)}snd(520,.8,'sine',.08,90)};
-const hit=()=>{const P=G.P;G.chain=0;G.noMiss=false;P.inv=2.4;G.shake=.5;G.flash=.4;fx(P.x,P.y,curSkin().f1,30,160);snd(160,.5,'square',.07,40);
+ if(NET&&NET.role==='host')NET.ev.push(['bomb',remote===true?1:0]);G.meter=0;if(remote!==true)G.P.inv=Math.max(G.P.inv,1.6+1.2*(G.P.kek||0));cancel(true);G.flash=.8;G.ring=0;G.ringAt=remote===true&&G.P2?G.P2:G.P;
+ for(const e of G.en){if(e.boss&&(e.t<2.2||e.pt<1.3))continue;e.hp-=(e.boss?e.max*.06:30)*(1+(G.P.kek||0)*.5);e.hf=.1;if(e.hp<=0&&!e.dead)kill(e)}snd(520,.8,'sine',.08,90)};
+const hit=()=>{const P=G.P;if(P.shield>0){P.shield--;P.inv=1.5;G.eb=G.eb.filter(b=>Math.hypot(b.x-P.x,b.y-P.y)>110);fx(P.x,P.y,'#f2c14e',24,140);pop(P.x,P.y-24,'護符','#f2c14e');snd(880,.3,'triangle',.06,440);if(NET&&NET.role==='host')NET.ev.push(['cn',Math.round(P.x),Math.round(P.y)]);return}G.chain=0;G.noMiss=false;P.inv=2.4;G.shake=.5;G.flash=.4;fx(P.x,P.y,curSkin().f1,30,160);snd(160,.5,'square',.07,40);
  G.eb=G.eb.filter(b=>Math.hypot(b.x-P.x,b.y-P.y)>130);
  if(NET&&NET.role==='guest'){NET.ev.push(['hit',Math.round(P.x),Math.round(P.y)]);return}
  if(NET)NET.ev.push(['cn',Math.round(P.x),Math.round(P.y)]);
- P.lives--;if(P.lives<=0){G.over=1.4;bombB.classList.remove('on')}};
+ P.lives--;G.hits=(G.hits||0)+1;if(P.lives<=0){G.over=1.4;bombB.classList.remove('on')}};
 const remoteHit=(x,y)=>{const P=G.P;G.chain=0;G.noMiss=false;G.eb=G.eb.filter(b=>Math.hypot(b.x-x,b.y-y)>130);NET.ev.push(['cn',x,y]);fx(x,y,'#ffffff',24,140);snd(160,.4,'square',.05,40);
  P.lives--;if(P.lives<=0&&!G.over){G.over=1.4;bombB.classList.remove('on')}};
 
@@ -417,30 +507,33 @@ const step=dt=>{G.t+=dt;if(G.P2){const Q=G.P2;if(Q.tx!=null){Q.x+=(Q.tx-Q.x)*Mat
   let dx=(K.r?1:0)-(K.l?1:0),dy=(K.d?1:0)-(K.u?1:0);if(dx&&dy){dx*=.707;dy*=.707}const v=K.s?110:250;
   P.x=cl(P.x+dx*v*dt,8,W-8);P.y=cl(P.y+dy*v*dt,24,H-14);
   P.inv-=dt;P.cd-=dt;
-  if(P.cd<=0){P.cd=P.rate;const n=P.shot;for(let i=0;i<n;i++){const o=i-(n-1)/2;G.pb.push({x:P.x+o*7,y:P.y-12,vx:o*38,vy:-560,d:P.dmg,h:0})}}
-  if(P.home>0){P.hcd-=dt;if(P.hcd<=0){P.hcd=.5/(1+.35*(P.home-1));for(const s of[-1,1])G.pb.push({x:P.x+s*10,y:P.y,vx:s*150,vy:-120,d:P.dmg*1.6,h:1,l:2})}}}
- if(NET&&G.P2&&G.P2.on&&!G.over){const Q=G.P2;Q.cd-=dt;if(Q.cd<=0){Q.cd=Q.rate||.11;const n=Q.shot||1;for(let i=0;i<n;i++){const o=i-(n-1)/2;G.pb.push({x:Q.x+o*7,y:Q.y-12,vx:o*38,vy:-560,d:Q.dmg||1,h:0,p2:1})}}
-  if(Q.home>0){Q.hcd-=dt;if(Q.hcd<=0){Q.hcd=.5/(1+.35*(Q.home-1));for(const s of[-1,1])G.pb.push({x:Q.x+s*10,y:Q.y,vx:s*150,vy:-120,d:(Q.dmg||1)*1.6,h:1,l:2,p2:1})}}}
+  if(P.cd<=0){P.cd=P.rate;const n=P.shot;for(let i=0;i<n;i++){const o=i-(n-1)/2;G.pb.push({x:P.x+o*7,y:P.y-12,vx:o*38,vy:-560,d:P.dmg,h:0,pc:P.pierce||0,cr:P.crit||0})}}
+  if(P.home>0){P.hcd-=dt;if(P.hcd<=0){P.hcd=.5/(1+.35*(P.home-1));for(const s of[-1,1])G.pb.push({x:P.x+s*10,y:P.y,vx:s*150,vy:-120,d:P.dmg*1.6,h:1,l:2,cr:P.crit||0})}}}
+ if(NET&&G.P2&&G.P2.on&&!G.over){const Q=G.P2;Q.cd-=dt;if(Q.cd<=0){Q.cd=Q.rate||.11;const n=Q.shot||1;for(let i=0;i<n;i++){const o=i-(n-1)/2;G.pb.push({x:Q.x+o*7,y:Q.y-12,vx:o*38,vy:-560,d:Q.dmg||1,h:0,p2:1,pc:Q.pierce||0,cr:Q.crit||0})}}
+  if(Q.home>0){Q.hcd-=dt;if(Q.hcd<=0){Q.hcd=.5/(1+.35*(Q.home-1));for(const s of[-1,1])G.pb.push({x:Q.x+s*10,y:Q.y,vx:s*150,vy:-120,d:(Q.dmg||1)*1.6,h:1,l:2,p2:1,cr:Q.crit||0})}}}
  if(!NET||NET.role==='host'){for(const e of G.en){upEnemy(e,dt)}}else{for(const e of G.en){e.t+=dt;e.pt=(e.pt||0)+dt;e.hf-=dt;if(e.tx!=null){e.x+=(e.tx-e.x)*Math.min(1,dt*10);e.y+=(e.ty-e.y)*Math.min(1,dt*10)}}}
- const gr=16*P.gr,pr=P.r;
+ const gr=16*P.gr,pr=P.r,OB=[],SR=P.slow?50+20*P.slow:0;
+ if(P.orb&&!G.over)for(let i=0;i<P.orb;i++){const a=G.t*3+i*TAU/P.orb;OB.push([P.x+Math.cos(a)*30,P.y+Math.sin(a)*30])}
  for(const b of G.eb){b.t+=dt;if(b.dl>0){b.dl-=dt;continue}
-  b.v=Math.min(b.max,b.v+b.acc*dt);if(b.t<b.tt)b.a+=b.turn*dt;b.x+=Math.cos(b.a)*b.v*dt;b.y+=Math.sin(b.a)*b.v*dt;
+  b.v=Math.min(b.max,b.v+b.acc*dt);if(b.t<b.tt)b.a+=b.turn*dt;const sf=SR&&Math.abs(b.x-P.x)<SR&&Math.abs(b.y-P.y)<SR&&Math.hypot(b.x-P.x,b.y-P.y)<SR?1-.22*P.slow:1;b.x+=Math.cos(b.a)*b.v*dt*sf;b.y+=Math.sin(b.a)*b.v*dt*sf;
   if(b.x<-20||b.x>W+20||b.y<-30||b.y>H+20){b.dead=1;continue}
+  if(OB.length){for(const o of OB)if(Math.abs(b.x-o[0])<b.r+6&&Math.abs(b.y-o[1])<b.r+6){b.dead=1;G.score+=5;if(R()<.5)G.fx.push({x:b.x,y:b.y,vx:0,vy:-30,l:.3,m:.3,c:COL[b.c][0]});break}if(b.dead)continue}
   if(G.over)continue;const d=Math.hypot(b.x-P.x,b.y-P.y);
-  if(d<b.r*.72+pr&&P.inv<=0){hit();break}
-  if(!b.g&&d<b.r+gr){b.g=1;if(NET)NET.g++;G.meter=Math.min(100,G.meter+1.5*P.mg);G.score+=Math.round(20*G.D.mul);G.fx.push({x:(b.x+P.x)/2,y:(b.y+P.y)/2,vx:(R()-.5)*60,vy:-30,l:.3,m:.3,c:'#fff'});if(G.gs<=0){G.gs=.06;snd(1400,.03,'square',.012)}}}
+  if(d<b.r*.72+pr&&P.inv<=0&&!G.tut){hit();break}
+  if(!b.g&&d<b.r+gr){b.g=1;if(NET)NET.g++;G.grz=(G.grz||0)+1;if(!G.tut){if(G.grz===100)achGet('graze100');if(G.grz===1000)achGet('graze1000')}G.meter=Math.min(100,G.meter+1.5*P.mg);G.score+=Math.round(20*G.D.mul);G.fx.push({x:(b.x+P.x)/2,y:(b.y+P.y)/2,vx:(R()-.5)*60,vy:-30,l:.3,m:.3,c:'#fff'});if(G.gs<=0){G.gs=.06;snd(1400,.03,'square',.012)}}}
  G.eb=G.eb.filter(b=>!b.dead);
  for(const s of G.pb){
   if(s.h){s.l-=dt;let t=null,bd=1e9;for(const e of G.en){const d=(e.x-s.x)**2+(e.y-s.y)**2;if(d<bd&&e.y>-10){bd=d;t=e}}
    if(t){const a=Math.atan2(t.y-s.y,t.x-s.x),c=Math.atan2(s.vy,s.vx);let da=a-c;while(da>Math.PI)da-=TAU;while(da<-Math.PI)da+=TAU;const na=c+cl(da,-6*dt,6*dt),sv=Math.min(420,Math.hypot(s.vx,s.vy)+500*dt);s.vx=Math.cos(na)*sv;s.vy=Math.sin(na)*sv}
    if(s.l<=0)s.dead=1}
   s.x+=s.vx*dt;s.y+=s.vy*dt;if(s.y<-20||s.x<-20||s.x>W+20||s.y>H+20){s.dead=1;continue}
-  for(const e of G.en){if(e.dead||e.y<-10)continue;if(Math.abs(e.x-s.x)<e.r+4&&Math.abs(e.y-s.y)<e.r+6){s.dead=1;if(e.boss&&(e.t<2.2||e.pt<1.3))break;const own=!NET||NET.role==='host';if(own)e.hp-=s.d;e.hf=.05;if(R()<.3)fx(s.x,s.y,'#ffe3d8',1,60);if(own&&e.hp<=0)kill(e);break}}}
+  for(const e of G.en){if(e.dead||e.y<-10)continue;if(Math.abs(e.x-s.x)<e.r+4&&Math.abs(e.y-s.y)<e.r+6){if(s.last===e)continue;if(s.pc>0){s.pc--;s.last=e}else s.dead=1;if(e.boss&&(e.t<2.2||e.pt<1.3))break;let dm=s.d;if(s.cr&&R()<.15*s.cr){dm*=3;fx(s.x,s.y,'#f2c14e',4,90)}const own=!NET||NET.role==='host';if(own)e.hp-=dm;e.hf=.05;if(R()<.3)fx(s.x,s.y,'#ffe3d8',1,60);if(own&&e.hp<=0)kill(e);break}}}
  G.pb=G.pb.filter(s=>!s.dead);G.en=G.en.filter(e=>!e.dead);
  for(const f of G.fx){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vx*=.95;f.vy*=.95;f.l-=dt}G.fx=G.fx.filter(f=>f.l>0);
  for(const t of G.tx){t.y-=30*dt;t.l-=dt}G.tx=G.tx.filter(t=>t.l>0);
- if((!NET||NET.role==='host')&&!G.over&&!G.q.length&&!G.en.length){if(G.wend==null)G.wend=1.3;G.wend-=dt;
-  if(G.wend<=0){cancel(true);if(G.noMiss){const b=Math.round(1000*G.wave*G.D.mul);G.score+=b;G.lastBonus=b}else G.lastBonus=0;
+ if(G.tut)tutStep(dt);
+ if((!NET||NET.role==='host')&&!G.tut&&!G.over&&!G.q.length&&!G.en.length){if(G.wend==null)G.wend=1.3;G.wend-=dt;
+  if(G.wend<=0){cancel(true);achGet('first');if(G.noMiss){achGet('nomiss');if(G.wave%5===0)achGet('nomissb')}if(G.score>=1e6)achGet('score1m');if(G.score>=5e6)achGet('score5m');store();if(G.st!==2&&G.D.id==='mugen'&&G.wave===5&&!st2Ok()){save.u2=1;store();G.unlock2=1}if(G.noMiss){const b=Math.round(1000*G.wave*G.D.mul);G.score+=b;G.lastBonus=b}else G.lastBonus=0;
    if(G.wave>=(NET?COOP_WAVES:15))end(true);else openUp()}}};
 
 /* ---------- 描画 ---------- */
@@ -452,16 +545,24 @@ const drawBg=t=>{const g=cx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#170
  for(let k=-1;k<3;k++){const y=k*320+off;cx.beginPath();cx.moveTo(4,y-4);cx.quadraticCurveTo(W/2,y+8,W-4,y-4);cx.lineTo(W-10,y+8);cx.quadraticCurveTo(W/2,y+18,10,y+8);cx.fill();
   cx.fillRect(26,y+22,W-52,6);cx.fillRect(40,y+6,12,60);cx.fillRect(W-52,y+6,12,60)}};
 
+const drawBg2=t=>{const g=cx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0a2a44');g.addColorStop(1,'#020b14');cx.fillStyle=g;cx.fillRect(0,0,W,H);
+ cx.fillStyle='rgba(160,220,255,.05)';for(let i=0;i<4;i++){const x=40+i*95+Math.sin(t*.3+i)*20;cx.beginPath();cx.moveTo(x-14,0);cx.lineTo(x+14,0);cx.lineTo(x+70,H);cx.lineTo(x+20,H);cx.fill()}
+ cx.strokeStyle='rgba(200,240,255,.35)';cx.lineWidth=1;for(const s of stars){const y=H-((s.y+t*s.v*1.4)%H);cx.beginPath();cx.arc(s.x+Math.sin(t*2+s.y)*3,y,s.s*1.6,0,TAU);cx.stroke()}
+ const off=(t*60)%280;cx.strokeStyle='rgba(47,165,138,.25)';cx.lineWidth=8;cx.lineCap='round';
+ for(let k=-1;k<4;k++){const y=k*280+off;for(const[x0,sg]of[[16,1],[W-16,-1]]){cx.beginPath();cx.moveTo(x0,y+120);for(let i=1;i<=6;i++)cx.lineTo(x0+sg*Math.sin(t*2+i+k)*8+sg*i*2,y+120-i*20);cx.stroke()}}cx.lineCap='butt'};
 const drawP=()=>{const P=G.P;if(G.over)return;
  if(G.P2&&G.P2.on){const Q=G.P2;cx.globalAlpha=.8;cx.save();cx.translate(Q.x,Q.y);SPR.fox(cx,G.t,pskin());cx.restore();cx.globalAlpha=1;txt((NET&&NET.pname)||'相方',Q.x,Q.y+34,10,'#b5a690','center')}if(P.inv>0&&Math.floor(G.t*20)%2)cx.globalAlpha=.4;
  cx.save();cx.translate(P.x,P.y);SPR.fox(cx,G.t);cx.restore();cx.globalAlpha=1;
+ if(P.slow){cx.strokeStyle='rgba(242,193,78,.18)';cx.lineWidth=1;cx.beginPath();cx.arc(P.x,P.y,50+20*P.slow,0,TAU);cx.stroke()}
+ if(P.orb){const k=curSkin();for(let i=0;i<P.orb;i++){const a=G.t*3+i*TAU/P.orb,ox=P.x+Math.cos(a)*30,oy=P.y+Math.sin(a)*30;cx.fillStyle=k.f2;cx.beginPath();cx.arc(ox,oy,8,0,TAU);cx.fill();cx.fillStyle=k.f1;cx.beginPath();cx.arc(ox,oy,4.5,0,TAU);cx.fill()}}
+ if(P.shield>0){cx.strokeStyle='rgba(242,193,78,.55)';cx.lineWidth=1.5;cx.beginPath();cx.arc(P.x,P.y,16,0,TAU);cx.stroke()}
  cx.fillStyle='#e8402a';cx.beginPath();cx.arc(P.x,P.y,P.r+1.6,0,TAU);cx.fill();cx.fillStyle='#fff';cx.beginPath();cx.arc(P.x,P.y,P.r,0,TAU);cx.fill()};
 
 const txt=(s,x,y,sz,c,al)=>{cx.font=`700 ${sz}px "Zen Kaku Gothic New",sans-serif`;cx.textAlign=al||'left';cx.fillStyle='#0b0710';cx.fillText(s,x+1,y+1);cx.fillStyle=c||'#f3e9d2';cx.fillText(s,x,y)};
 
 const draw=()=>{cx.setTransform(S,0,0,S,0,0);
  if(G&&G.shake>0)cx.translate((R()-.5)*8*G.shake,(R()-.5)*8*G.shake);
- const t=G&&mode!=='title'?G.t:bgT;drawBg(t);
+ const t=G&&mode!=='title'?G.t:bgT;(G&&G.st===2&&mode!=='title'?drawBg2:drawBg)(t);
  if(!G||mode==='title'){return}
  for(const e of G.en){cx.save();cx.translate(e.x,e.y);if(e.hf>0)cx.scale(1.08,1.08);if(e.boss&&e.pt<1.3)cx.globalAlpha=.5+.5*Math.sin(e.pt*30);SPR[e.k](cx,e.t);cx.restore()}
  {const k0=curSkin(),k1=pskin();for(const s of G.pb){const k=s.p2?k1:k0;if(s.h){cx.fillStyle=k.home;cx.beginPath();cx.arc(s.x,s.y,4,0,TAU);cx.fill()}else{cx.fillStyle=k.shot;cx.fillRect(s.x-2,s.y-8,4,16);cx.fillStyle=k.core;cx.fillRect(s.x-1,s.y-6,2,12)}}}
@@ -474,11 +575,14 @@ const draw=()=>{cx.setTransform(S,0,0,S,0,0);
  cx.setTransform(S,0,0,S,0,0);
  txt(G.score.toLocaleString(),10,22,18);if(NET&&NET.lag)txt('通信が不安定…',W/2,H*.3,13,'#ff8a70','center');
  const m=mult();if(m>1)txt('連鎖 ×'+m.toFixed(1),10,40,12,'#58e6c0');
- txt('第'+KAN[G.wave]+'夜',W-10,22,15,'#f3e9d2','right');
+ txt((G.st===2?'弐・':'')+'第'+KAN[G.wave]+'夜',W-10,22,15,'#f3e9d2','right');
  for(let i=0;i<G.P.lives;i++){cx.save();cx.translate(16+i*18,H-34);cx.scale(.55,.55);SPR.fox(cx,G.t);cx.restore()}
  cx.fillStyle='#2a1f2e';cx.fillRect(10,H-14,W-20,5);cx.fillStyle=G.meter>=100?'#58e6c0':'#3fa58a';cx.fillRect(10,H-14,(W-20)*G.meter/100,5);
  txt(G.meter>=100?'結界 準備よし':'霊力',W/2,H-19,11,G.meter>=100?'#58e6c0':'#b5a690','center');
  const B=G.en.find(e=>e.boss);
+ if(G.tut){cx.fillStyle='rgba(11,7,16,.78)';cx.fillRect(14,120,W-28,74);cx.strokeStyle='#58e6c0';cx.lineWidth=1;cx.strokeRect(14.5,120.5,W-29,73);
+  txt('練習 '+Math.min(G.tut,5)+'/5',26,140,11,'#58e6c0');txt(TUT[G.tut][0],W/2,160,17,'#f3e9d2','center');
+  const ln=TUT[G.tut][1],cut=ln.length>28?ln.lastIndexOf('。',28)+1||28:ln.length;txt(ln.slice(0,cut),W/2,178,11,'#b5a690','center');if(cut<ln.length)txt(ln.slice(cut),W/2,191,11,'#b5a690','center')}
  if(B){cx.fillStyle='#2a1f2e';cx.fillRect(10,50,W-20,6);cx.fillStyle='#e8402a';cx.fillRect(10,50,(W-20)*Math.max(0,B.hp/B.max),6);
   for(let i=1;i<B.phs.length;i++){cx.fillStyle='#120d14';cx.fillRect(10+(W-20)*B.phs[i]-1,50,2,6)}txt(B.name,12,72,13,'#ff8a70')}
  if(G.banner>0){cx.globalAlpha=Math.min(1,G.banner);const bs=G.wave%5===0;cx.font='34px "Dela Gothic One",sans-serif';cx.textAlign='center';cx.fillStyle='#0b0710';cx.fillText('第'+KAN[G.wave]+'夜',W/2+2,H*.42+2);cx.fillStyle=bs?'#e8402a':'#f3e9d2';cx.fillText('第'+KAN[G.wave]+'夜',W/2,H*.42);
@@ -497,20 +601,21 @@ const title=()=>{document.body.classList.remove('full');fsExit();mode='title';G=
  <div class="f2"><input id="code" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="合言葉" autocomplete="off"><button class="btn" data-join="1">入る</button></div>
  <div class="row"><button class="btn g" data-crank="1">ふたりランキング</button></div>
  <p class="ctl" style="margin-top:16px"><a href="./" style="color:var(--jade)">ひとりで遊ぶ</a></p></div>`)};
-const openUp=re=>{mode='up';bombB.classList.remove('on');const P=G.P;
- let pick;if(re&&Array.isArray(G.picks)&&G.picks.length)pick=G.picks.map(id=>UP.find(u=>u.id===id)).filter(Boolean);else{const pool=UP.filter(u=>(P.lv[u.id]||0)<u.max&&(!u.ok||u.ok(P)));pick=[];while(pick.length<3&&pool.length)pick.push(pool.splice(Math.floor(R()*pool.length),1)[0])}
- G.picks=pick.map(u=>u.id);G.stage='up';if(NET&&NET.role==='host'&&!re)NET.ev.push(['up']);
+const openUp=(re,second)=>{mode='up';if(!re&&!second)G.picksLeft=(G.st===2&&[4,5,9,10,14].includes(G.wave))?2:1;if(!re)G.second=!!second;setTimeout(()=>{if(G)G.unlock2=0},0);bombB.classList.remove('on');const P=G.P;
+ let pick;if(re&&Array.isArray(G.picks)&&G.picks.length)pick=G.picks.map(id=>UPS().find(u=>u.id===id)).filter(Boolean);else{const pool=UPS().filter(u=>(P.lv[u.id]||0)<u.max&&(!u.ok||u.ok(P)));pick=[];while(pick.length<3&&pool.length)pick.push(pool.splice(Math.floor(R()*pool.length),1)[0])}
+ G.picks=pick.map(u=>u.id);G.stage='up';if(NET&&NET.role==='host'&&!re&&!second)NET.ev.push(['up',G.wave]);
  showOv(`<div class="scr"><h2 class="big">第${KAN[G.wave]}夜 突破</h2><div class="sc">${fmt(G.score)}</div>
- <p class="ctl">${G.lastBonus?'被弾なしボーナス +'+fmt(G.lastBonus)+'<br>':''}加護をひとつ選ぶ</p>
+ <p class="ctl">${G.unlock2?'<b style="color:#f2c14e">第二幕が解放された！</b><br>':''}${G.lastBonus?'被弾なしボーナス +'+fmt(G.lastBonus)+'<br>':''}${G.picksLeft>1?'<b style="color:#f2c14e">ボスの前後の夜なので、加護を2つ選べる</b><br>1つ目を選ぶ':G.second?'<b style="color:#f2c14e">2つ目</b>を選ぶ':'加護をひとつ選ぶ'}</p>
  <div class="cards">${pick.map(u=>`<button class="card" data-u="${u.id}"><span class="ic">${u.k}</span><span><b>${u.n}</b><small>${u.d}</small></span><span class="lv">${(P.lv[u.id]||0)?'Lv'+P.lv[u.id]+'→'+(P.lv[u.id]+1):'新'}</span></button>`).join('')}</div></div>`);
  snd(660,.15,'triangle',.05,990)};
-const end=win=>{if(NET){coopEnd(win);return}clearRun();mode=win?'clear':'over';bombB.classList.remove('on');const D=G.D;let lb=0;
- let newSkin=null;if(win){save.clear=save.clear||{};if(!save.clear[D.id]){save.clear[D.id]=1;newSkin=SKINS.find(k=>k.need===D.id)||null}}
+const end=win=>{if(NET){coopEnd(win);return}clearRun();G.win=!!win;mode=win?'clear':'over';bombB.classList.remove('on');const D=G.D;let lb=0;
+ let newSkin=null,newSt=false;if(win&&D.id==='shura'&&!st2Ok()){save.u2=1;newSt=true}if(win){save.clear=save.clear||{};if(!save.clear[D.id]){save.clear[D.id]=1;newSkin=SKINS.find(k=>k.need===D.id)||null}}
  if(win){lb=Math.round(5000*G.P.lives*D.mul);G.score+=lb}
+ if(win){achGet('clear');if(D.id.startsWith('shura'))achGet('shura');if(D.id.startsWith('mugen'))achGet('mugen');if(G.st===2)achGet('st2');if(!G.hits)achGet('perfect');if(!G.bombs)achGet('nobomb')}if(G.score>=1e6)achGet('score1m');if(G.score>=5e6)achGet('score5m');if(SKINS.every(skinOk))achGet('skins');store();
  const nb=G.score>(save.best[D.id]||0);if(nb)save.best[D.id]=G.score;save.wave[D.id]=Math.max(save.wave[D.id]||0,G.wave);store();
  showOv(`<div class="scr"><h2 class="big" style="color:${win?'#58e6c0':'#e8402a'}">${win?'夜明け':'力尽きた…'}</h2>
  <p class="ctl">${win?'百鬼夜行を越えた。お見事。':'第'+KAN[G.wave]+'夜で倒れた'}</p>
- ${newSkin?`<p class="ctl" style="color:#58e6c0;font-weight:700;font-size:15px">新しいスキン「${newSkin.name}」を手に入れた！</p>`:''}<div class="sc">${fmt(G.score)}</div>${nb?'<span class="rec">自己ベスト更新</span>':'<p class="ctl">最高 '+fmt(save.best[D.id])+'</p>'}
+ ${newSkin?`<p class="ctl" style="color:#58e6c0;font-weight:700;font-size:15px">新しいスキン「${newSkin.name}」を手に入れた！</p>`:''}${newSt?'<p class="ctl" style="color:#f2c14e;font-weight:700;font-size:15px">第二幕が解放された！</p>':''}${(G.newAch||[]).length?'<p class="ctl" style="color:#f2c14e">実績解除：'+G.newAch.map(id=>ACH.find(a=>a[0]===id)[1]).join('・')+'</p>':''}<div class="sc">${fmt(G.score)}</div>${nb?'<span class="rec">自己ベスト更新</span>':'<p class="ctl">最高 '+fmt(save.best[D.id])+'</p>'}
  <div class="stats"><span>難易度<b>${D.name}</b></span><span>到達<b>第${KAN[G.wave]}夜</b></span>${win?`<span>残り命ボーナス<b>+${fmt(lb)}</b></span>`:''}<span>加護<b>${Object.values(G.P.lv).reduce((a,b)=>a+b,0)}個</b></span></div>
  <div class="rke" id="rke"></div>
  <div class="row"><button class="btn" data-again="${G.di}">もう一度</button><button class="btn g" data-rank="${G.di}">ランキング</button><button class="btn g" data-title="1">タイトルへ</button></div></div>`);
@@ -518,22 +623,28 @@ const end=win=>{if(NET){coopEnd(win);return}clearRun();mode=win?'clear':'over';b
 const pause=re=>{if(NET){coopPause(true,true);return}if(mode!=='play'||G.over)return;mode='pause';saveRun();showOv(`<div class="scr"><h2 class="big">${re===true?'つづきから':'一時停止'}</h2><p class="ctl">第${KAN[G.wave]}夜・${fmt(G.score)}</p><div class="row"><button class="btn" data-resume="1">再開</button><button class="btn g" data-title="1">あきらめる</button></div></div>`)};
 ov.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;au();
  if(b.dataset.d)coopStart(+b.dataset.d);
+ else if(b.dataset.cst){TS=+b.dataset.cst;chooseDiff()}
+ else if(b.dataset.crst){RS=+b.dataset.crst;coopRank(rkView<0?0:rkView)}
+ else if(b.dataset.st){TS=+b.dataset.st;title()}
+ else if(b.dataset.rst){RS=+b.dataset.rst;showRank(rkView<0?0:rkView)}
  else if(b.dataset.u)pickUp(b.dataset.u);
  else if(b.dataset.again)coopStart(+b.dataset.again);
  else if(b.dataset.host){if(needName())netJoin(String(1000+Math.floor(R()*9000)),'host')}
- else if(b.dataset.crank)coopRank(0);
- else if(b.dataset.crank2)coopRank(+b.dataset.crank2);
+ else if(b.dataset.crank){RS=1;coopRank(0)}
+ else if(b.dataset.crank2){RS=G?G.st:1;coopRank(+b.dataset.crank2)}
  else if(b.dataset.crt)coopRank(+b.dataset.crt);
  else if(b.dataset.cback){if(mode==='title')title();else if(G&&G.endHtml)showOv(G.endHtml)}
  else if(b.dataset.join){if(!needName())return;const c=($('code').value||'').replace(/\D/g,'');if(c.length!==4){$('code').focus();return}netJoin(c,'guest')}
  else if(b.dataset.leave)title();
  else if(b.dataset.cdsel)chooseDiff();
- else if(b.dataset.title){if(mode==='pause')clearRun();title()}
+ else if(b.dataset.title){if(mode==='pause'&&!(G&&G.tut))clearRun();title()}
+ else if(b.dataset.tut)startTut();
+ else if(b.dataset.ach)showAch();
  else if(b.dataset.cont)resumeRun();
  else if(b.dataset.skins)showSkins();
  else if(b.dataset.sk){const k=SKINS.find(x=>x.id===b.dataset.sk);if(k&&skinOk(k)){save.skin=k.id;store();showSkins()}}
  else if(b.dataset.resume){if(NET)coopPause(false,true);else{mode='play';hideOv()}}
- else if(b.dataset.rank)showRank(mode==='title'?0:+b.dataset.rank);
+ else if(b.dataset.rank){RS=mode==='title'?TS:(G?G.st:1);showRank(mode==='title'?0:+b.dataset.rank)}
  else if(b.dataset.rt)showRank(+b.dataset.rt);
  else if(b.dataset.back){if(mode==='title')title();else{showOv(endHtml);renderEnd()}}
  else if(b.dataset.retry){G.subErr=false;submit()}
@@ -568,43 +679,47 @@ const netReady=me=>{if(NET!==me)return;
  if(me.role==='host'){showOv(`<div class="scr"><h2 class="big">部屋ができた</h2><p class="ctl">この合言葉を友だちに伝えてください</p><div class="code">${me.code}</div><p class="ctl">相方を待っています…</p><div class="row"><button class="btn g" data-leave="1">部屋を出る</button></div></div>`);return}
  let n=0;const hi=()=>{if(NET!==me||me.peer){clearInterval(me.hello);return}if(++n>6){clearInterval(me.hello);netFail('部屋が見つかりませんでした。合言葉を確かめてください。');return}send({t:'hello',k:curSkin().id,n:save.name,pid:save.pid})};
  hi();me.hello=setInterval(hi,1500)};
-const chooseDiff=()=>{showOv(`<div class="scr"><h2 class="big">相方が来た！</h2><p class="ctl">難易度を選ぶと、ふたり同時に始まります</p>
- <div class="dif">${DIFFS.map((d,i)=>d.hide?'':`<button data-d="${i}"><span class="n">${d.name}</span><span><b>${['ナミ','オニ','シュラ','ムゲン'][i]}</b><small>1人用の約2.2倍の難しさ・ふたりで命${d.lives+1}</small></span><span></span></button>`).join('')}</div>
+const chooseDiff=()=>{const lk=!st2Ok();if(TS===2&&lk)TS=1;showOv(`<div class="scr"><h2 class="big">相方が来た！</h2><p class="ctl">幕と難易度を選ぶと、ふたり同時に始まります</p>
+ <div class="tabs" style="margin:0 0 10px"><button data-cst="1" class="${TS===1?'on':''}">第一幕</button><button data-cst="2" class="${TS===2?'on':''}" ${lk?'disabled':''}>第二幕${lk?' 🔒':''}</button></div>
+ ${lk?'<p class="ctl" style="margin:-4px 0 10px">第二幕は、部屋を作った人が1人用で解放すると選べます</p>':''}
+ <div class="dif">${DL(TS).map((d,i)=>d.hide?'':`<button data-d="${i}"><span class="n">${d.name}</span><span><b>${['ナミ','オニ','シュラ','ムゲン'][i]}</b><small>1人用の約2.2倍の難しさ・ふたりで命${d.lives+1}</small></span><span></span></button>`).join('')}</div>
  <div class="row"><button class="btn g" data-leave="1">部屋を出る</button></div></div>`)};
-const coopStart=d=>{if(!NET||NET.role!=='host'||!NET.peer)return;send({t:'start',d,k:curSkin().id});newGame(d)};
-const newGameGuest=d=>{au();document.body.classList.add('full');fsEnter();const D=DIFFS[d]||DIFFS[0];
- G={D,di:d,wave:0,t:0,score:0,chain:0,meter:0,eb:[],pb:[],en:[],fx:[],tx:[],q:[],qt:0,wend:null,banner:0,noMiss:true,shake:0,flash:0,over:0,gs:0,
+const coopStart=d=>{if(!NET||NET.role!=='host'||!NET.peer)return;if(TS===2&&!st2Ok())TS=1;send({t:'start',d,st:TS,k:curSkin().id});newGame(d,TS)};
+const newGameGuest=(d,st)=>{au();document.body.classList.add('full');fsEnter();st=st===2?2:1;const D=DL(st)[d]||DL(st)[0];
+ G={D,di:d,st,wave:0,t:0,score:0,chain:0,meter:0,eb:[],pb:[],en:[],fx:[],tx:[],q:[],qt:0,wend:null,banner:0,noMiss:true,shake:0,flash:0,over:0,gs:0,
   P:{x:W/2+40,y:H-90,r:2.6,lives:D.lives+1,inv:2,shot:1,rate:.11,dmg:1,home:0,mg:D.mg||1,gr:1,cd:0,hcd:0,lv:{}},
   P2:{on:1,x:W/2-40,y:H-90,tx:W/2-40,ty:H-90,shot:1,home:0,rate:.11,dmg:1,cd:0,hcd:0}};
  NET.started=true;NET.last=performance.now();mode='play';hideOv();bombB.classList.add('on')};
-const pickUp=id=>{const u=UP.find(x=>x.id===id);if(!u||!G)return;
- if(!(NET&&u.id==='life'))u.f(G.P);G.P.lv[u.id]=(G.P.lv[u.id]||0)+1;G.P.inv=1.5;
+const pickUp=id=>{const u=UPS().find(x=>x.id===id);if(!u||!G)return;
+ if(!(NET&&u.id==='life'))u.f(G.P);G.P.lv[u.id]=(G.P.lv[u.id]||0)+1;G.P.inv=1.5;save.ups=save.ups||[];if(!save.ups.includes(u.id)){save.ups.push(u.id);store()}
  if(!NET)return nextWave();
- if(NET.role==='guest'){NET.ev.push(['pick',id]);waitOv('待っています','相方が加護を選ぶのを待っています…',false);return}
- if(u.id==='life')G.P.lives=Math.min(9,G.P.lives+1);G.hostPicked=1;tryNext()};
+ const more=(G.picksLeft||1)>1;if(more){G.picksLeft--;G.picks=null}
+ if(NET.role==='guest'){NET.ev.push(['pick',id,more?0:1]);if(more)openUp(false,true);else waitOv('待っています','相方が加護を選ぶのを待っています…',false);return}
+ if(u.id==='life')G.P.lives=Math.min(9,G.P.lives+1);if(more){openUp(false,true);return}G.hostPicked=1;tryNext()};
 const tryNext=()=>{if(G.hostPicked&&G.guestPicked){G.hostPicked=G.guestPicked=0;nextWave()}else waitOv('待っています','相方が加護を選ぶのを待っています…',false)};
-const hostGotPick=id=>{if(!G||!G.P2)return;const u=UP.find(x=>x.id===id);if(!u)return;
- if(id==='life')G.P.lives=Math.min(9,G.P.lives+1);else u.f(G.P2);G.P2.lv[id]=(G.P2.lv[id]||0)+1;G.guestPicked=1;if(G.hostPicked)tryNext()};
-const guestWave=n=>{if(!G)return;G.wave=n;G.eb=[];G.en=[];G.banner=2.4;G.noMiss=true;mode='play';hideOv();bombB.classList.add('on');G.P.inv=Math.max(G.P.inv,1.5)};
+const hostGotPick=(id,last)=>{if(!G||!G.P2)return;const u=UPS().find(x=>x.id===id);if(!u)return;
+ if(id==='life')G.P.lives=Math.min(9,G.P.lives+1);else u.f(G.P2);G.P2.lv[id]=(G.P2.lv[id]||0)+1;if(last){G.guestPicked=1;if(G.hostPicked)tryNext()}};
+const guestWave=n=>{if(!G)return;G.wave=n;G.P.shield=G.P.gofu||0;G.picksLeft=null;G.second=false;G.eb=[];G.en=[];G.banner=2.4;G.noMiss=true;mode='play';hideOv();bombB.classList.add('on');G.P.inv=Math.max(G.P.inv,1.5)};
 const coopEnd=(win,sc,wv)=>{if(!G)return;G.win=!!win;
  if(NET&&NET.role==='host'){if(win)G.score+=Math.round(5000*G.P.lives*G.D.mul);NET.ev.push(['end',win?1:0,G.score,G.wave])}else if(sc!=null){G.score=sc;G.wave=wv}
  mode=win?'clear':'over';bombB.classList.remove('on');
- showOv(`<div class="scr"><h2 class="big" style="color:${win?'#58e6c0':'#e8402a'}">${win?'夜明け':'力尽きた…'}</h2><p class="ctl">${win?'ふたりで第五夜を越えた！':'第'+KAN[G.wave]+'夜で倒れた'}</p><div class="sc">${fmt(G.score)}</div>
- <div class="stats"><span>難易度<b>${G.D.name}</b></span><span>到達<b>第${KAN[G.wave]}夜</b></span></div>
+ showOv(`<div class="scr"><h2 class="big" style="color:${win?'#58e6c0':'#e8402a'}">${win?'夜明け':'力尽きた…'}</h2><p class="ctl">${win?'ふたりで'+(G.st===2?'第二幕の':'')+'第五夜を越えた！':'第'+KAN[G.wave]+'夜で倒れた'}</p><div class="sc">${fmt(G.score)}</div>
+ <div class="stats"><span>難易度<b>${stn(G)}</b></span><span>到達<b>第${KAN[G.wave]}夜</b></span></div>
  <div class="rke" id="rke">${NET&&NET.role==='host'?'':'ランキングの記録を待っています…'}</div>
  ${NET&&NET.role==='host'?`<div class="row"><button class="btn" data-again="${G.di}">もう一度</button><button class="btn g" data-cdsel="1">難易度を変える</button></div>`:'<p class="ctl" style="margin-top:12px">部屋を作った人が「もう一度」を押すと始まります</p>'}
  <div class="row"><button class="btn g" data-crank2="${G.di}">ランキング</button><button class="btn g" data-leave="1">部屋を出る</button></div></div>`);
- snd(win?520:200,1,'triangle',.06,win?1040:80);G.endHtml=ov.innerHTML;if(NET&&NET.role==='host')coopSubmit()};
+ snd(win?520:200,1,'triangle',.06,win?1040:80);G.endHtml=ov.innerHTML;if(win)achGet('coop');if(NET&&NET.role==='host')coopSubmit()};
 const needName=()=>{const i=$('pn'),v=((i&&i.value)||'').trim().slice(0,12);if(!v){if(i)i.focus();return false}save.name=v;store();return true};
 const setRke=h=>{const el=$('rke');if(el)el.innerHTML=h;if(G&&ov.querySelector('#rke'))G.endHtml=ov.innerHTML};
+const stn=g=>(g.st===2?'第二幕・':'')+g.D.name;
 const coopSubmit=async()=>{const g=G,n=NET;if(!g||!n||!n.ppid||!n.pname||!save.name){setRke('ランキングには記録されませんでした');return}setRke('ランキングに記録しています…');
  try{await rpc('kitsune_coop_submit',{p_a:save.pid,p_b:n.ppid,p_diff:g.D.id,p_na:save.name,p_nb:n.pname,p_score:Math.round(g.score),p_wave:cl(g.wave,1,5),p_clear:!!g.win});
   const m=await rpc('kitsune_coop_myrank',{p_diff:g.D.id,p_a:save.pid,p_b:n.ppid}),r=m&&m[0];
-  if(G!==g)return;if(r){setRke(`ふたりの${esc(g.D.name)}の最高記録は <b>${esc(r.rank)}位</b> / ${esc(r.total)}組`);if(NET)NET.ev.push(['rk',r.rank,r.total])}else setRke('ランキングに記録しました')}
+  if(G!==g)return;if(r){setRke(`ふたりの${esc(stn(g))}の最高記録は <b>${esc(r.rank)}位</b> / ${esc(r.total)}組`);if(NET)NET.ev.push(['rk',r.rank,r.total])}else setRke('ランキングに記録しました')}
  catch(e){if(G!==g)return;const bad=String(e.message).includes('bad_name');setRke(bad?'名前が使えないため、ランキングに記録できませんでした':'ランキングに記録できませんでした');if(NET)NET.ev.push(['rk',0,bad?1:0])}};
-const coopRank=async i=>{rkView=i;const head=body=>`<div class="scr rk-scr"><h2 class="big">ふたりランキング</h2><div class="tabs">${DIFFS.map((x,j)=>x.hide?'':`<button data-crt="${j}" class="${j===i?'on':''}">${x.name}</button>`).join('')}</div>${body}<div class="row"><button class="btn g" data-cback="1">もどる</button></div></div>`;
+const coopRank=async i=>{rkView=i;const head=body=>`<div class="scr rk-scr"><h2 class="big">ふたりランキング</h2><div class="tabs">${[1,2].map(k=>`<button data-crst="${k}" class="${RS===k?'on':''}">${k===1?'第一幕':'第二幕'}</button>`).join('')}</div><div class="tabs">${DL(RS).map((x,j)=>x.hide?'':`<button data-crt="${j}" class="${j===i?'on':''}">${x.name}</button>`).join('')}</div>${body}<div class="row"><button class="btn g" data-cback="1">もどる</button></div></div>`;
  showOv(head('<p class="rkm">読み込み中…</p>'));let body;
- try{const r=await rpc('kitsune_coop_top',{p_diff:DIFFS[i].id,p_player:save.pid})||[];
+ try{const r=await rpc('kitsune_coop_top',{p_diff:DL(RS)[i].id,p_player:save.pid})||[];
   body=r.length?`<ol class="rk">${r.map(x=>`<li class="${x.me?'me':''}"><span class="p">${esc(x.rank)}</span><span class="nm">${esc(x.name1)} ＆ ${esc(x.name2)}<small>${x.cleared?'<b style="color:#58e6c0">クリア</b>':'第'+KAN[cl(+x.wave||1,1,15)]+'夜まで'}</small></span><span class="s">${esc((+x.score).toLocaleString())}</span></li>`).join('')}</ol>`:'<p class="rkm">まだ記録がありません。最初のふたりになろう。</p>'}
  catch(e){body='<p class="rkm">ランキングを読み込めませんでした。電波のよいところでもう一度開いてください。</p>'}
  if(rkView===i&&ov.querySelector('.rk-scr'))showOv(head(body))};
@@ -613,17 +728,17 @@ const gEv=v=>{switch(v[0]){
  case'c':for(const b of G.eb)if(R()<.35)G.fx.push({x:b.x,y:b.y,vx:0,vy:-40,l:.5,m:.5,c:COL[b.c][0]});G.eb=[];break;
  case'cn':G.eb=G.eb.filter(b=>Math.hypot(b.x-v[1],b.y-v[2])>130);if(Math.hypot(v[1]-G.P.x,v[2]-G.P.y)>40)fx(v[1],v[2],'#ffffff',20,120);break;
  case'bomb':if(!v[1]){G.eb=[];G.flash=.8;G.ring=0;G.ringAt=G.P2;snd(520,.8,'sine',.06,90)}break;
- case'up':if(mode==='play'){G.eb=[];openUp()}break;
+ case'up':if(mode==='play'){if(v[1])G.wave=v[1];G.eb=[];openUp()}break;
  case'wave':guestWave(v[1]);break;
  case'end':coopEnd(!!v[1],v[2],v[3]);break;
- case'rk':setRke(v[1]?`ふたりの${esc(G.D.name)}の最高記録は <b>${esc(v[1])}位</b> / ${esc(v[2])}組`:v[2]?'名前が使えないため、ランキングに記録できませんでした':'ランキングに記録できませんでした');break}};
+ case'rk':setRke(v[1]?`ふたりの${esc(stn(G))}の最高記録は <b>${esc(v[1])}位</b> / ${esc(v[2])}組`:v[2]?'名前が使えないため、ランキングに記録できませんでした':'ランキングに記録できませんでした');break}};
 const recv=m=>{
  switch(m.t){
  case'hello':if(NET.role!=='host')return;if(!NET.peer){NET.peer=m.f;NET.pskin=m.k;NET.pname=String(m.n||'相方').slice(0,12);NET.ppid=m.pid;snd(660,.2,'triangle',.05,990)}send({t:'welcome',k:curSkin().id,n:save.name,to:m.f});if(!NET.started)chooseDiff();return;
  case'welcome':if(NET.role!=='guest')return;if(!NET.peer){NET.peer=m.f;NET.pskin=m.k;NET.pname=String(m.n||'相方').slice(0,12);clearInterval(NET.hello);snd(660,.2,'triangle',.05,990);waitOv('つながった！','部屋を作った人が難易度を選ぶのを待っています…')}return;
  case'pz':coopPause(!!m.on,false);return;
  case'full':if(NET.role==='guest'&&!NET.peer){clearInterval(NET.hello);netFail('その部屋はもういっぱいです。')}return;
- case'start':if(NET.role!=='guest')return;if(m.k)NET.pskin=m.k;newGameGuest(m.d);return;
+ case'start':if(NET.role!=='guest')return;if(m.k)NET.pskin=m.k;newGameGuest(m.d,m.st);return;
  case'bye':{const was=NET;NET=null;try{was.close&&was.close()}catch(e){}if(G){mode='over';bombB.classList.remove('on')}waitOv('相方が部屋を出ました','またあとで遊びましょう。',false);setTimeout(()=>{if(!NET)ov.insertAdjacentHTML('beforeend','')},0);
   ov.querySelector('.scr').insertAdjacentHTML('beforeend','<div class="row"><button class="btn" data-leave="1">タイトルへ</button></div>');return}
  case's':if(NET.role!=='guest'||!G)return;{const Q=G.P2;Q.tx=m.p[0];Q.ty=m.p[1];Q.shot=m.p[2];Q.home=m.p[3];
@@ -638,7 +753,7 @@ const recv=m=>{
   G.en=G.en.filter(e=>!e.dead)}return;
  case'g':if(NET.role!=='host'||!G||!G.P2)return;{const Q=G.P2;Q.tx=m.p[0];Q.ty=m.p[1];
   if(m.g&&mode==='play'&&!G.over){G.meter=Math.min(100,G.meter+1.5*(Q.mg||1)*m.g);G.score+=Math.round(20*G.D.mul)*m.g}
-  for(const v of m.ev||[]){if(v[0]==='hit'){if(mode==='play'&&!G.over)remoteHit(v[1],v[2])}else if(v[0]==='bomb'){if(mode==='play'&&!G.over){G.meter=100;bomb(true)}}else if(v[0]==='pick')hostGotPick(v[1])}}return}};
+  for(const v of m.ev||[]){if(v[0]==='hit'){if(mode==='play'&&!G.over)remoteHit(v[1],v[2])}else if(v[0]==='bomb'){if(mode==='play'&&!G.over){G.meter=100;bomb(true)}}else if(v[0]==='pick')hostGotPick(v[1],v[2]!==0)}}return}};
 const netTick=dt=>{if(!NET||!NET.ready||!NET.peer)return;
  if(NET.paused)NET.last=performance.now();if(NET.started&&performance.now()-NET.last>2500)NET.lag=1;
  if(NET.started&&performance.now()-NET.last>9000&&!NET.lost){NET.lost=1;const was=NET;NET=null;try{was.close&&was.close()}catch(e){}if(G){mode='over';bombB.classList.remove('on')}
@@ -656,20 +771,20 @@ const uuid=()=>{try{if(crypto.randomUUID)return crypto.randomUUID()}catch(e){}co
 if(!save.pid){save.pid=uuid();store()}
 let rkView=-1,endHtml='';
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const rkHead=(i,body)=>`<div class="scr rk-scr"><h2 class="big">ランキング</h2><div class="tabs">${DIFFS.map((x,j)=>x.hide&&j!==i?'':`<button data-rt="${j}" class="${j===i?'on':''}">${x.name}</button>`).join('')}</div>${body}<div class="row"><button class="btn g" data-back="1">もどる</button></div></div>`;
+const rkHead=(i,body)=>`<div class="scr rk-scr"><h2 class="big">ランキング</h2><div class="tabs">${[1,2].map(k=>`<button data-rst="${k}" class="${RS===k?'on':''}">${k===1?'第一幕':'第二幕'}</button>`).join('')}</div><div class="tabs">${DL(RS).map((x,j)=>x.hide&&j!==i?'':`<button data-rt="${j}" class="${j===i?'on':''}">${x.name}</button>`).join('')}</div>${body}<div class="row"><button class="btn g" data-back="1">もどる</button></div></div>`;
 const showRank=async i=>{rkView=i;showOv(rkHead(i,'<p class="rkm">読み込み中…</p>'));let body;
- try{const r=await rpc('kitsune_top',{p_diff:DIFFS[i].id,p_player:save.pid})||[];
-  body=r.length?`<ol class="rk">${r.map(x=>`<li class="${x.me?'me':''}"><span class="p">${esc(x.rank)}</span><span class="nm">${esc(x.name)}<small>第${KAN[cl(+x.wave||1,1,15)]}夜まで</small></span><span class="s">${esc((+x.score).toLocaleString())}</span></li>`).join('')}</ol>`:'<p class="rkm">まだ記録がありません。最初の一人になろう。</p>'}
+ try{const r=await rpc('kitsune_top',{p_diff:DL(RS)[i].id,p_player:save.pid})||[];
+  body=r.length?`<ol class="rk">${r.map(x=>`<li class="${x.me?'me':''}"><span class="p">${esc(x.rank)}</span><span class="nm">${esc(x.name)}<small>${x.cleared?'<b style="color:#58e6c0">クリア</b>':'第'+KAN[cl(+x.wave||1,1,15)]+'夜まで'}</small></span><span class="s">${esc((+x.score).toLocaleString())}</span></li>`).join('')}</ol>`:'<p class="rkm">まだ記録がありません。最初の一人になろう。</p>'}
  catch(e){body='<p class="rkm">ランキングを読み込めませんでした。電波のよいところでもう一度開いてください。</p>'}
  if(rkView===i&&ov.querySelector('.rk-scr'))showOv(rkHead(i,body))};
 const renderEnd=()=>{const el=$('rke');if(!el||!G)return;rkView=-1;
- if(G.sub){el.innerHTML=G.rank?`あなたの${esc(G.D.name)}の最高記録は <b>${esc(G.rank.rank)}位</b> / ${esc(G.rank.total)}人`:'ランキングに記録しました';return}
+ if(G.sub){el.innerHTML=G.rank?`あなたの${G.st===2?'第二幕・':''}${esc(G.D.name)}の最高記録は <b>${esc(G.rank.rank)}位</b> / ${esc(G.rank.total)}人`:'ランキングに記録しました';return}
  if(G.subErr){el.innerHTML='ランキングに記録できませんでした。<div class="f" style="justify-content:center"><button class="btn g" data-retry="1">もう一度送る</button></div>';return}
  if(G.busy){el.innerHTML='ランキングに記録しています…';return}
  if(!save.name){el.innerHTML=`${G.badName?'<b style="color:#ff8a70">その名前は使えません。別の名前にしてください。</b><br>':''}<b>ランキングに名前を登録しよう</b><div class="f"><input id="nm" maxlength="12" placeholder="なまえ（12文字まで）" autocomplete="nickname"><button class="btn" data-reg="1">登録</button></div>`;return}
  submit()};
 const submit=async()=>{const g=G;if(!g||g.sub||g.busy||!save.name)return;g.busy=true;g.subErr=false;renderEnd();
- try{await rpc('kitsune_submit',{p_player:save.pid,p_diff:g.D.id,p_name:save.name,p_score:Math.round(g.score),p_wave:cl(g.wave,1,15)});
+ try{await rpc('kitsune_submit',{p_player:save.pid,p_diff:g.D.id,p_name:save.name,p_score:Math.round(g.score),p_wave:cl(g.wave,1,15),p_clear:!!g.win});
   const m=await rpc('kitsune_myrank',{p_diff:g.D.id,p_player:save.pid});g.sub=true;g.rank=m&&m[0]}catch(e){if(String(e.message).includes('bad_name')){save.name='';store();g.badName=true}else g.subErr=true}
  g.busy=false;if(G===g)renderEnd()};
 $('pz2').onclick=()=>{if(mode==='play')pause();else if(mode==='pause'){if(NET)coopPause(false,true);else{mode='play';hideOv()}}};
@@ -704,13 +819,55 @@ requestAnimationFrame(loop);
 
 /* ---------- 図鑑 ---------- */
 const ZK=[['wisp','鬼火','ふらふら降りてきて、こちらを狙って撃つ。'],['kasa','から傘','跳ねながら横切り、扇状に撃つ。'],['lantern','提灯お化け','居座って輪の弾を広げる。'],['kama','かまいたち','斜めに駆け抜け、加速する弾の雨を落とす。'],
- ['b1','大提灯','第五夜のボス。渦を巻く炎の弾。',1],['b2','雪女','第十夜のボス。凍って止まり、急に加速する弾。',2],['b3','大天狗','第十五夜のボス。風で曲がる弾と羽の嵐。',3]];
-const BINFO=[['大提灯','第五夜',3,'逆回りの2つの渦 → 二重の輪と速い狙い撃ち → 3本ずつの渦が交差する網','20,000'],['雪女','第十夜',3,'止まってから急加速する輪 → すき間が動く氷の壁 → 曲がる弾の渦','40,000'],['大天狗','第十五夜',4,'3連続の扇と曲がる羽 → 羽の嵐 → 二重らせんと一直線の狙い撃ち → 全部入り','60,000']];
+ ['b1','大提灯','第五夜のボス。渦を巻く炎の弾。',1],['b2','雪女','第十夜のボス。凍って止まり、急に加速する弾。',2],['b3','大天狗','第十五夜のボス。風で曲がる弾と羽の嵐。',3],
+ ['kappa','河童','第二幕。ジグザグに降りて、3連射で狙ってくる。','kappa'],['funa','船幽霊','第二幕。横切りながら、曲がる弾を柄杓でまく。','funa'],['kurage','海月火','第二幕。ゆっくりから急に速くなる輪を放つ。','kurage'],['ei','赤えい','第二幕。すばやく横切り、加速する弾の雨を落とす。','ei'],
+ ['b4','海坊主','第二幕・第五夜のボス。波の扇、雨、渦潮。',4],['b5','濡れ女','第二幕・第十夜のボス。うねる蛇の弾と髪。',5],['b6','竜神','第二幕・第十五夜のボス。雷、花、龍の息、嵐。',6]];
+const BINFO=[['大提灯','第五夜',3,'逆回りの2つの渦 → 二重の輪と速い狙い撃ち → 3本ずつの渦が交差する網','20,000',1],['雪女','第十夜',3,'止まってから急加速する輪 → すき間が動く氷の壁 → 曲がる弾の渦','40,000',2],['大天狗','第十五夜',4,'3連続の扇と曲がる羽 → 羽の嵐 → 二重らせんと一直線の狙い撃ち → 全部入り','60,000',3],
+ ['海坊主','弐・第五夜',3,'左右にゆれる波の扇 → 空から降る雨 → 曲がる渦潮','80,000',4],['濡れ女','弐・第十夜',3,'うねる2本の蛇 → 曲がる髪と3本の狙い撃ち → 左右から絡みつく弾','160,000',5],['竜神','弐・第十五夜',4,'3本の雷 → 逆回りの花 → 龍の息（狙ってくる炎）→ 嵐','240,000',6]];
 const bossInfo=()=>{const t=$('bossT'),q=$('bossP');if(!t||!q)return;
- t.innerHTML=BINFO.map((b,i)=>save.seen[i+1]?`<tr><td>${b[0]}<br><small>${b[1]}</small></td><td>${b[2]}</td><td>${b[3]}</td></tr>`:`<tr><td>？？？<br><small>${b[1]}</small></td><td>？</td><td>${b[1]}にたどり着くとわかる</td></tr>`).join('');
- q.innerHTML=BINFO.map((b,i)=>`<tr><td>${save.seen[i+1]?b[0]:'？？？'}（${b[1]}）</td><td><b>${b[4]}</b></td></tr>`).join('')};
-const drawZukan=()=>{bossInfo();const z=$('zk');z.innerHTML=ZK.map((x,i)=>{const lock=x[3]&&!save.seen[x[3]];return`<div><canvas data-i="${i}" width="168" height="168"></canvas><b>${lock?'？？？':x[1]}</b><small>${lock?'まだ出会っていない大妖怪。':x[2]}</small></div>`}).join('');
- for(const c of z.querySelectorAll('canvas')){const x=ZK[+c.dataset.i],g=c.getContext('2d');g.scale(2,2);g.translate(42,44);const sc=x[3]?.75:1.6;g.scale(sc,sc);SPR[x[0]](g,.3);
+ t.innerHTML=BINFO.map(b=>save.seen[b[5]]?`<tr><td>${b[0]}<br><small>${b[1]}</small></td><td>${b[2]}</td><td>${b[3]}</td></tr>`:`<tr><td>？？？<br><small>${b[1]}</small></td><td>？</td><td>${b[5]>3?'第二幕の':''}${b[1].replace('弐・','')}にたどり着くとわかる</td></tr>`).join('');
+ q.innerHTML=[['kappa','河童','150'],['ei','赤えい','250'],['funa','船幽霊','350'],['kurage','海月火','550']].map(e=>`<tr><td>${save.seen[e[0]]?e[1]:'？？？'}（第二幕）</td><td><b>${e[2]}</b></td></tr>`).join('')+BINFO.map(b=>`<tr><td>${save.seen[b[5]]?b[0]:'？？？'}（${b[1]}）</td><td><b>${b[4]}</b></td></tr>`).join('')};
+const ACH=[
+ ['tut','練習熱心','操作の練習を終える','練'],
+ ['first','初陣','第一夜を越える','初'],
+ ['nomiss','無傷の夜','被弾せずに1つの夜を越える','傷'],
+ ['nomissb','無傷の討伐','被弾せずにボスの夜を越える','討'],
+ ['b1','大提灯退治','大提灯を倒す','提',1],['b2','雪女退治','雪女を倒す','雪',2],['b3','大天狗退治','大天狗を倒す','天',3],
+ ['clear','夜明け','どれかの難易度でクリア','明'],['shura','修羅の道','修羅をクリア','修'],['mugen','無間の果て','無間をクリア','無'],
+ ['perfect','完全無欠','一度も被弾せずにクリア','完'],['nobomb','結界いらず','結界を使わずにクリア','陣'],
+ ['chain50','連鎖の達人','連鎖を50にする','鎖'],['chain200','連鎖の極み','連鎖を200にする','極'],
+ ['graze100','紙一重','1回のプレイで100回かする','掠'],['graze1000','紙一重の極み','1回のプレイで1000回かする','髪'],
+ ['score1m','百万の夜','1回のプレイで100万点','百'],['score5m','五百万の夜','1回のプレイで500万点','五'],
+ ['kill1000','百鬼討伐','これまでに妖怪を1000体倒す','鬼'],
+ ['kuda','管狐使い','管狐をLv3にする','管'],
+ ['b4','海坊主退治','海坊主を倒す','海',4],['b5','濡れ女退治','濡れ女を倒す','濡',5],['b6','竜神退治','竜神を倒す','竜',6],
+ ['st2','竜宮の主','第二幕をクリア','宮'],
+ ['allups','加護を知る者','すべての加護を一度は取る','護'],
+ ['skins','衣装持ち','スキンをすべて集める','衣'],
+ ['coop','ふたりの絆','ふたりプレイでクリア','絆']];
+const achGet=id=>{save.ach=save.ach||{};if(save.ach[id])return;const a=ACH.find(x=>x[0]===id);if(!a)return;const d=new Date();save.ach[id]=d.getFullYear()+'/'+(d.getMonth()+1)+'/'+d.getDate();store();
+ if(G&&mode!=='title'){(G.newAch=G.newAch||[]).push(id);G.tx.push({x:W/2,y:100,s:'実績「'+a[1]+'」',c:'#f2c14e',l:2.6});snd(988,.25,'triangle',.05,1318)}};
+{const c=save.clear||{};const k=Object.keys(c);if(k.length){achGet('clear');if(k.some(x=>!x.endsWith('2'))){achGet('b1');achGet('b2');achGet('b3')}}if(c.shura||c.shura2)achGet('shura');if(c.mugen||c.mugen2)achGet('mugen');if(c.nami2||c.shura2||c.mugen2){achGet('st2');achGet('b4');achGet('b5');achGet('b6')}if(SKINS.every(skinOk))achGet('skins')}
+const showAch=()=>{const A=save.ach||{};showOv(`<div class="scr"><h2 class="big">実績</h2><p class="ctl">${ACH.filter(a=>A[a[0]]).length} / ${ACH.length} 解除</p><div class="achl">${ACH.map(a=>{const ok=A[a[0]],hid=!ok&&a[4]&&!save.seen[a[4]];return`<div class="ach${ok?' on':''}"><span class="am">${ok?a[3]:'？'}</span><span><b>${hid?'？？？':a[1]}</b><small>${hid?'まだ出会っていない大妖怪を倒す':a[2]}${ok?'（'+ok+'）':''}</small></span></div>`}).join('')}</div><div class="row"><button class="btn g" data-title="1">もどる</button></div></div>`)};
+/* ---------- 練習 ---------- */
+const TUT=[['',''],
+ ['なぞって動かしてみよう','画面のどこでも、指でなぞると狐火が動きます'],
+ ['攻撃は自動。鬼火を3体倒そう','鬼火の真下に行くだけで倒せます'],
+ ['弾にかすって霊力をためよう','当たり判定は中心の白い点だけ。弾のすぐ横を通ると、下のゲージがたまります'],
+ ['満タン！「結界」を押そう','右下のボタンで画面の弾が全部消えます（PCはXキー）'],
+ ['準備完了！','この練習では当たっても平気。本番は命が減るので気をつけて']];
+const startTut=()=>{newGame(0,1,true);G.tut=1;G.q=[];G.banner=0;G.tmv=0;G.tk=0;G.tt=0;G.ts=0;G.P.lives=4};
+const tutNext=()=>{G.tut++;G.tt=0;G.ts=0;snd(660,.2,'triangle',.05,990);if(G.tut===4)G.meter=100;G.eb=G.tut===5?[]:G.eb};
+const tutDone=()=>{save.tut=1;store();achGet('tut');mode='over';bombB.classList.remove('on');
+ showOv(`<div class="scr"><h2 class="big" style="color:#58e6c0">練習おわり！</h2><p class="ctl">動く・かする・結界。これで百鬼夜行に挑めます。<br>まずは「並」から始めてみよう。</p><div class="row"><button class="btn" data-title="1">本番へ</button><button class="btn g" data-tut="1">もう一度練習</button></div></div>`)};
+const tutStep=dt=>{const P=G.P;G.tt+=dt;
+ if(G.tut===1){if(G.lx!=null)G.tmv+=Math.hypot(P.x-G.lx,P.y-G.ly);G.lx=P.x;G.ly=P.y;if(G.tmv>220&&G.tt>1)tutNext()}
+ else if(G.tut===2){if(G.tk>=3)tutNext();else if(!G.en.length)for(let i=0;i<3-G.tk;i++)G.en.push({k:'wisp',hp:2,max:2,sc:100,r:11,t:0,cd:999,s:1,hf:0,x:90+i*90,x0:90+i*90,y:-20-i*40})}
+ else if(G.tut===3){P.mg=4;G.ts-=dt;if(G.ts<=0){G.ts=.2;shot(P.x+(R()<.5?-13:13),-6,Math.PI/2,170,'b',4)}if(G.meter>=100)tutNext()}
+ else if(G.tut===4){G.ts-=dt;if(G.ts<=0){G.ts=.9;ring(W/2,70,14,70,R()*TAU,'r',5)}if(G.bombs)tutNext()}
+ else if(G.tut===5&&G.tt>2.6)tutDone()};
+const drawZukan=()=>{bossInfo();const z=$('zk');z.innerHTML=ZK.map((x,i)=>{const lock=x[3]&&!save.seen[x[3]];return`<div><canvas data-i="${i}" width="168" height="168"></canvas><b>${lock?'？？？':x[1]}</b><small>${lock?(typeof x[3]==='number'?'まだ出会っていない大妖怪。':'第二幕で出会う妖怪。'):x[2]}</small></div>`}).join('');
+ for(const c of z.querySelectorAll('canvas')){const x=ZK[+c.dataset.i],g=c.getContext('2d');g.scale(2,2);g.translate(42,44);const sc=typeof x[3]==='number'?.75:1.6;g.scale(sc,sc);SPR[x[0]](g,.3);
   if(x[3]&&!save.seen[x[3]]){g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-in';g.fillStyle='#3a2a33';g.fillRect(0,0,168,168)}}};
 drawZukan();
 const showSkins=()=>{const cur=curSkin().id;

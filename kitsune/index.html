@@ -75,6 +75,7 @@ header p{margin:0;font-size:13px;color:var(--mute)}
 .skc{display:grid;justify-items:center;gap:2px;padding:10px 6px;border-radius:12px;background:#24192a;border:1px solid var(--line)}
 .skc.on{border-color:var(--jade);box-shadow:0 0 0 2px var(--jade) inset}.skc:disabled{opacity:.7;cursor:default}
 .skc canvas{width:72px;height:72px}.skc small{color:var(--mute);font-size:12px}
+.achl{display:grid;gap:6px;text-align:left;max-height:56svh;overflow-y:auto;margin-top:10px}.ach{display:grid;grid-template-columns:40px 1fr;gap:10px;align-items:center;background:#24192a;border:1px solid var(--line);border-radius:10px;padding:8px}.ach:not(.on){opacity:.7}.am{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:#3a2a33;color:var(--mute);font-family:"Dela Gothic One",sans-serif}.ach.on .am{background:radial-gradient(circle at 35% 30%,#ffe9a8,#f2c14e 55%,#b9861a);color:#5a3d00}.ach small{display:block;color:var(--mute);font-size:12px}
 .stats span{background:#24192a;border-radius:8px;padding:6px}
 .stats b{display:block;color:var(--ink);font-size:17px}
 .tabs{display:flex;gap:6px;margin:10px 0}
@@ -208,6 +209,7 @@ html{scroll-padding-top:12px}
   </details>
   <details class="dt" id="etc"><summary>そのほか</summary>
   <ul class="tips">
+    <li>タイトル画面の「実績」で、条件を満たすと解除される27個の実績を見られます。初めての人は「操作の練習」で30秒の練習ができます。</li>
     <li>第一幕の修羅をクリアするか、無間で第五夜を越えると「第二幕」が解放されます。海の妖怪、新しいボス、新しい加護が登場します。ランキングも第一幕とは別です。</li>
     <li>並・修羅・無間をそれぞれ初めてクリアすると、狐のスキン（第一幕は金狐・黒狐・九尾、第二幕は海狐・珊瑚狐・竜狐）が手に入ります。タイトル画面の「スキン」で着せ替えられます。見た目だけで、強さは変わりません。</li>
     <li>被弾すると、命が1つ減り、連鎖が切れ、2.4秒無敵になり、まわりの弾が消えます。</li>
@@ -438,12 +440,12 @@ let G=null,mode='title',bgT=0,stars=[];
 for(let i=0;i<60;i++)stars.push({x:R()*W,y:R()*H,v:10+R()*30,s:R()<.15?1.6:.9});
 
 const RUN='kitsunebi-run-v1';
-const saveRun=()=>{if(!G||G.over>0)return;try{const o=Object.assign({},G);delete o.D;localStorage.setItem(RUN,JSON.stringify(o))}catch(e){}};
+const saveRun=()=>{if(G&&G.tut)return;if(!G||G.over>0)return;try{const o=Object.assign({},G);delete o.D;localStorage.setItem(RUN,JSON.stringify(o))}catch(e){}};
 const clearRun=()=>{try{localStorage.removeItem(RUN)}catch(e){}};
 const loadRun=()=>{try{const o=JSON.parse(localStorage.getItem(RUN));if(o&&o.P&&DL(o.st||1)[o.di]&&o.wave>=1)return o}catch(e){}return null};
 const resumeRun=()=>{const o=loadRun();if(!o)return title();au();G=o;G.st=G.st||1;G.D=DL(G.st)[G.di];G.over=0;document.body.classList.add('full');fsEnter();
  if(G.stage==='up')openUp(true);else{bombB.classList.add('on');mode='play';pause(true)}};
-const newGame=(d,st)=>{au();clearRun();document.body.classList.add('full');fsEnter();st=st===2?2:1;const D=DL(st)[d];
+const newGame=(d,st,tut)=>{au();if(!tut)clearRun();document.body.classList.add('full');fsEnter();st=st===2?2:1;const D=DL(st)[d];
  G={D,di:d,st,wave:0,t:0,score:0,chain:0,meter:0,eb:[],pb:[],en:[],fx:[],tx:[],q:[],qt:0,wend:null,banner:0,noMiss:true,shake:0,flash:0,over:0,gs:0,bossSeen:0,
   P:{x:W/2,y:H-90,r:2.6,lives:D.lives,inv:2,shot:1,rate:.11,dmg:1,home:0,mg:D.mg||1,gr:1,cd:0,hcd:0,lv:{}}};
  nextWave()};
@@ -553,14 +555,14 @@ const fx=(x,y,c,n,s)=>{for(let i=0;i<n;i++){const a=R()*TAU,v=(.3+R())*(s||90);G
 const pop=(x,y,s,c)=>G.tx.push({x,y,s,c:c||'#f3e9d2',l:1.1});
 const mult=()=>1+Math.min(2,Math.floor(G.chain/8)*.1);
 const cancel=give=>{for(const b of G.eb){if(give)G.score+=10;if(R()<.35)G.fx.push({x:b.x,y:b.y,vx:0,vy:-40,l:.5,m:.5,c:COL[b.c][0]})}G.eb=[]};
-const kill=e=>{e.dead=1;const s=Math.round(e.sc*mult()*G.D.mul);G.score+=s;G.chain++;G.meter=Math.min(100,G.meter+(2+3*(G.P.kyu||0))*G.P.mg);
+const kill=e=>{e.dead=1;const s=Math.round(e.sc*mult()*G.D.mul);G.score+=s;G.chain++;if(!G.tut){save.kills=(save.kills||0)+1;if(G.chain>=50)achGet('chain50');if(G.chain>=200)achGet('chain200');if(save.kills>=1000)achGet('kill1000');if(e.boss)achGet('b'+e.boss)}else G.tk=(G.tk||0)+1;G.meter=Math.min(100,G.meter+(2+3*(G.P.kyu||0))*G.P.mg);
  if(e.boss){fx(e.x,e.y,'#ffe3d8',80,260);fx(e.x,e.y,'#e8402a',60,180);G.shake=.8;G.flash=1;cancel(true);pop(e.x,e.y,'+'+s,'#58e6c0');snd(90,1.4,'sawtooth',.07,30)}
  else{fx(e.x,e.y,e.k==='wisp'?'#5cb8ff':e.k==='kasa'?'#2fa58a':e.k==='lantern'?'#e8402a':'#dfe9f0',14,110);snd(220,.2,'triangle',.04,60)}};
-const bomb=()=>{if(mode!=='play'||!G||G.meter<100||G.over)return;G.meter=0;G.P.inv=Math.max(G.P.inv,1.6+1.2*(G.P.kek||0));cancel(true);G.flash=.8;G.ring=0;
+const bomb=()=>{if(mode!=='play'||!G||G.meter<100||G.over)return;G.meter=0;G.bombs=(G.bombs||0)+1;G.P.inv=Math.max(G.P.inv,1.6+1.2*(G.P.kek||0));cancel(true);G.flash=.8;G.ring=0;
  for(const e of G.en){if(e.boss&&(e.t<2.2||e.pt<1.3))continue;e.hp-=(e.boss?e.max*.06:30)*(1+(G.P.kek||0)*.5);e.hf=.1;if(e.hp<=0&&!e.dead)kill(e)}snd(520,.8,'sine',.08,90)};
 const hit=()=>{const P=G.P;
  if(P.shield>0){P.shield--;P.inv=1.5;G.eb=G.eb.filter(b=>Math.hypot(b.x-P.x,b.y-P.y)>110);fx(P.x,P.y,'#f2c14e',24,140);pop(P.x,P.y-24,'護符','#f2c14e');snd(880,.3,'triangle',.06,440);return}
- P.lives--;G.chain=0;G.noMiss=false;P.inv=2.4;G.shake=.5;G.flash=.4;fx(P.x,P.y,curSkin().f1,30,160);snd(160,.5,'square',.07,40);
+ P.lives--;G.hits=(G.hits||0)+1;G.chain=0;G.noMiss=false;P.inv=2.4;G.shake=.5;G.flash=.4;fx(P.x,P.y,curSkin().f1,30,160);snd(160,.5,'square',.07,40);
  G.eb=G.eb.filter(b=>Math.hypot(b.x-P.x,b.y-P.y)>130);
  if(P.lives<=0){G.over=1.4;bombB.classList.remove('on');clearRun()}else saveRun()};
 
@@ -582,8 +584,8 @@ const step=dt=>{G.t+=dt;G.banner-=dt;G.shake=Math.max(0,G.shake-dt);G.flash=Math
   if(b.x<-20||b.x>W+20||b.y<-30||b.y>H+20){b.dead=1;continue}
   if(OB.length){for(const o of OB)if(Math.abs(b.x-o[0])<b.r+6&&Math.abs(b.y-o[1])<b.r+6){b.dead=1;G.score+=5;if(R()<.5)G.fx.push({x:b.x,y:b.y,vx:0,vy:-30,l:.3,m:.3,c:COL[b.c][0]});break}if(b.dead)continue}
   if(G.over)continue;const d=Math.hypot(b.x-P.x,b.y-P.y);
-  if(d<b.r*.72+pr&&P.inv<=0){hit();break}
-  if(!b.g&&d<b.r+gr){b.g=1;G.meter=Math.min(100,G.meter+1.5*P.mg);G.score+=Math.round(20*G.D.mul);G.fx.push({x:(b.x+P.x)/2,y:(b.y+P.y)/2,vx:(R()-.5)*60,vy:-30,l:.3,m:.3,c:'#fff'});if(G.gs<=0){G.gs=.06;snd(1400,.03,'square',.012)}}}
+  if(d<b.r*.72+pr&&P.inv<=0&&!G.tut){hit();break}
+  if(!b.g&&d<b.r+gr){b.g=1;G.grz=(G.grz||0)+1;if(!G.tut){if(G.grz===100)achGet('graze100');if(G.grz===1000)achGet('graze1000')}G.meter=Math.min(100,G.meter+1.5*P.mg);G.score+=Math.round(20*G.D.mul);G.fx.push({x:(b.x+P.x)/2,y:(b.y+P.y)/2,vx:(R()-.5)*60,vy:-30,l:.3,m:.3,c:'#fff'});if(G.gs<=0){G.gs=.06;snd(1400,.03,'square',.012)}}}
  G.eb=G.eb.filter(b=>!b.dead);
  for(const s of G.pb){
   if(s.h){s.l-=dt;let t=null,bd=1e9;for(const e of G.en){const d=(e.x-s.x)**2+(e.y-s.y)**2;if(d<bd&&e.y>-10){bd=d;t=e}}
@@ -594,8 +596,9 @@ const step=dt=>{G.t+=dt;G.banner-=dt;G.shake=Math.max(0,G.shake-dt);G.flash=Math
  G.pb=G.pb.filter(s=>!s.dead);G.en=G.en.filter(e=>!e.dead);
  for(const f of G.fx){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vx*=.95;f.vy*=.95;f.l-=dt}G.fx=G.fx.filter(f=>f.l>0);
  for(const t of G.tx){t.y-=30*dt;t.l-=dt}G.tx=G.tx.filter(t=>t.l>0);
- if(!G.over&&!G.q.length&&!G.en.length){if(G.wend==null)G.wend=1.3;G.wend-=dt;
-  if(G.wend<=0){cancel(true);if(G.st!==2&&G.D.id==='mugen'&&G.wave===5&&!st2Ok()){save.u2=1;store();G.unlock2=1}if(G.noMiss){const b=Math.round(1000*G.wave*G.D.mul);G.score+=b;G.lastBonus=b}else G.lastBonus=0;
+ if(G.tut)tutStep(dt);
+ if(!G.tut&&!G.over&&!G.q.length&&!G.en.length){if(G.wend==null)G.wend=1.3;G.wend-=dt;
+  if(G.wend<=0){cancel(true);achGet('first');if(G.noMiss){achGet('nomiss');if(G.wave%5===0)achGet('nomissb')}if(G.score>=1e6)achGet('score1m');if(G.score>=5e6)achGet('score5m');store();if(G.st!==2&&G.D.id==='mugen'&&G.wave===5&&!st2Ok()){save.u2=1;store();G.unlock2=1}if(G.noMiss){const b=Math.round(1000*G.wave*G.D.mul);G.score+=b;G.lastBonus=b}else G.lastBonus=0;
    if(G.wave>=15)end(true);else openUp()}}};
 
 /* ---------- 描画 ---------- */
@@ -641,6 +644,9 @@ const draw=()=>{cx.setTransform(S,0,0,S,0,0);
  cx.fillStyle='#2a1f2e';cx.fillRect(10,H-14,W-20,5);cx.fillStyle=G.meter>=100?'#58e6c0':'#3fa58a';cx.fillRect(10,H-14,(W-20)*G.meter/100,5);
  txt(G.meter>=100?'結界 準備よし':'霊力',W/2,H-19,11,G.meter>=100?'#58e6c0':'#b5a690','center');
  const B=G.en.find(e=>e.boss);
+ if(G.tut){cx.fillStyle='rgba(11,7,16,.78)';cx.fillRect(14,120,W-28,74);cx.strokeStyle='#58e6c0';cx.lineWidth=1;cx.strokeRect(14.5,120.5,W-29,73);
+  txt('練習 '+Math.min(G.tut,5)+'/5',26,140,11,'#58e6c0');txt(TUT[G.tut][0],W/2,160,17,'#f3e9d2','center');
+  const ln=TUT[G.tut][1],cut=ln.length>28?ln.lastIndexOf('。',28)+1||28:ln.length;txt(ln.slice(0,cut),W/2,178,11,'#b5a690','center');if(cut<ln.length)txt(ln.slice(cut),W/2,191,11,'#b5a690','center')}
  if(B){cx.fillStyle='#2a1f2e';cx.fillRect(10,50,W-20,6);cx.fillStyle='#e8402a';cx.fillRect(10,50,(W-20)*Math.max(0,B.hp/B.max),6);
   for(let i=1;i<B.phs.length;i++){cx.fillStyle='#120d14';cx.fillRect(10+(W-20)*B.phs[i]-1,50,2,6)}txt(B.name,12,72,13,'#ff8a70')}
  if(G.banner>0){cx.globalAlpha=Math.min(1,G.banner);const bs=G.wave%5===0;cx.font='34px "Dela Gothic One",sans-serif';cx.textAlign='center';cx.fillStyle='#0b0710';cx.fillText('第'+KAN[G.wave]+'夜',W/2+2,H*.42+2);cx.fillStyle=bs?'#e8402a':'#f3e9d2';cx.fillText('第'+KAN[G.wave]+'夜',W/2,H*.42);
@@ -654,12 +660,13 @@ const fmt=n=>(n||0).toLocaleString();
 const title=()=>{document.body.classList.remove('full');fsExit();mode='title';G=null;bombB.classList.remove('on');
  const DD=DL(TS),lk=!st2Ok();
  showOv(`<div class="scr"><div class="logo dg">狐火<b>夜行</b></div><p class="sub">${TS===2?'第二幕 竜宮への海路。海の妖怪たちが待つ':'百鬼の夜を、十五夜くぐり抜けろ'}</p>${(()=>{const o=loadRun();return o?`<button class="btn" data-cont="1" style="width:100%;min-height:56px;margin:0 0 12px;font-size:17px">つづきから　<small style="font-weight:400">${(o.st===2?'第二幕・':'')+DL(o.st||1)[o.di].name}・第${KAN[o.wave]}夜・${fmt(o.score)}点</small></button><p class="ctl" style="margin:-6px 0 12px">新しく始めると、つづきは消えます</p>`:''})()}
+ ${save.tut?'':'<button class="btn" data-tut="1" style="width:100%;min-height:52px;margin:0 0 12px;background:#2a6b5a">はじめての人は、操作の練習（30秒）</button>'}
  <div class="tabs" style="margin:0 0 10px"><button data-st="1" class="${TS===1?'on':''}">第一幕</button><button data-st="2" class="${TS===2?'on':''}">第二幕${lk?' 🔒':''}</button></div>
  ${TS===2&&lk?`<div class="dif"><div style="background:#24192a;border:1px solid var(--line);border-radius:12px;padding:16px;color:var(--mute);font-size:14.5px;line-height:1.6"><b style="color:var(--ink);font-size:16px">第二幕はまだ閉ざされている</b><br>第一幕の<b style="color:var(--red)">修羅をクリア</b>するか、<b style="color:var(--red)">無間で第五夜を越える</b>と解放されます。敵も加護も、すべてが新しくなります。</div></div>`:
  `<div class="dif">${DD.map((d,i)=>d.hide?'':`<button data-d="${i}"><span class="n">${d.name}</span><span><b>${['ナミ','オニ','シュラ','ムゲン'][i]}</b><small>${d.sub}・命${d.lives}</small></span><span class="b">${save.best[d.id]?'最高 '+fmt(save.best[d.id])+'<br>第'+KAN[save.wave[d.id]||1]+'夜まで':'未挑戦'}</span></button>`).join('')}</div>`}
- <div class="row" style="margin:0 0 12px"><button class="btn g" data-rank="1">ランキングを見る</button><button class="btn g" data-skins="1">スキン ${SKINS.filter(skinOk).length}/${SKINS.length}</button></div>
+ <div class="row" style="margin:0 0 12px"><button class="btn g" data-rank="1">ランキングを見る</button><button class="btn g" data-ach="1">実績 ${ACH.filter(a=>(save.ach||{})[a[0]]).length}/${ACH.length}</button><button class="btn g" data-skins="1">スキン ${SKINS.filter(skinOk).length}/${SKINS.length}</button></div>
  <a class="btn" href="coop.html" style="display:flex;align-items:center;justify-content:center;min-height:48px;margin:0 0 12px;text-decoration:none">ふたりで協力プレイ</a>
- <p class="ctl">なぞって移動・攻撃は自動・弾にかすって霊力をためる<br>PC：矢印/WASD・Shiftで低速・Xで結界・Pで一時停止</p></div>`)};
+ <p class="ctl">なぞって移動・攻撃は自動・弾にかすって霊力をためる${save.tut?'（<button data-tut="1" style="min-height:0;padding:0;color:var(--jade);text-decoration:underline;font-size:13px">練習する</button>）':''}<br>PC：矢印/WASD・Shiftで低速・Xで結界・Pで一時停止</p></div>`)};
 const openUp=(re,second)=>{mode='up';if(!re&&!second)G.picksLeft=(G.st===2&&[4,5,9,10,14].includes(G.wave))?2:1;if(!re)G.second=!!second;setTimeout(()=>{if(G)G.unlock2=0},0);bombB.classList.remove('on');const P=G.P;
  let pick;if(re&&Array.isArray(G.picks)&&G.picks.length)pick=G.picks.map(id=>UPS().find(u=>u.id===id)).filter(Boolean);else{const pool=UPS().filter(u=>(P.lv[u.id]||0)<u.max&&(!u.ok||u.ok(P)));pick=[];while(pick.length<3&&pool.length)pick.push(pool.splice(Math.floor(R()*pool.length),1)[0])}
  G.picks=pick.map(u=>u.id);G.stage='up';saveRun();
@@ -670,10 +677,11 @@ const openUp=(re,second)=>{mode='up';if(!re&&!second)G.picksLeft=(G.st===2&&[4,5
 const end=win=>{clearRun();G.win=!!win;mode=win?'clear':'over';bombB.classList.remove('on');const D=G.D;let lb=0;
  let newSkin=null,newSt=false;if(win&&D.id==='shura'&&!st2Ok()){save.u2=1;newSt=true}if(win){save.clear=save.clear||{};if(!save.clear[D.id]){save.clear[D.id]=1;newSkin=SKINS.find(k=>k.need===D.id)||null}}
  if(win){lb=Math.round(5000*G.P.lives*D.mul);G.score+=lb}
+ if(win){achGet('clear');if(D.id.startsWith('shura'))achGet('shura');if(D.id.startsWith('mugen'))achGet('mugen');if(G.st===2)achGet('st2');if(!G.hits)achGet('perfect');if(!G.bombs)achGet('nobomb')}if(G.score>=1e6)achGet('score1m');if(G.score>=5e6)achGet('score5m');if(SKINS.every(skinOk))achGet('skins');store();
  const nb=G.score>(save.best[D.id]||0);if(nb)save.best[D.id]=G.score;save.wave[D.id]=Math.max(save.wave[D.id]||0,G.wave);store();
  showOv(`<div class="scr"><h2 class="big" style="color:${win?'#58e6c0':'#e8402a'}">${win?'夜明け':'力尽きた…'}</h2>
  <p class="ctl">${win?'百鬼夜行を越えた。お見事。':'第'+KAN[G.wave]+'夜で倒れた'}</p>
- ${newSkin?`<p class="ctl" style="color:#58e6c0;font-weight:700;font-size:15px">新しいスキン「${newSkin.name}」を手に入れた！</p>`:''}${newSt?'<p class="ctl" style="color:#f2c14e;font-weight:700;font-size:15px">第二幕が解放された！</p>':''}<div class="sc">${fmt(G.score)}</div>${nb?'<span class="rec">自己ベスト更新</span>':'<p class="ctl">最高 '+fmt(save.best[D.id])+'</p>'}
+ ${newSkin?`<p class="ctl" style="color:#58e6c0;font-weight:700;font-size:15px">新しいスキン「${newSkin.name}」を手に入れた！</p>`:''}${newSt?'<p class="ctl" style="color:#f2c14e;font-weight:700;font-size:15px">第二幕が解放された！</p>':''}${(G.newAch||[]).length?'<p class="ctl" style="color:#f2c14e">実績解除：'+G.newAch.map(id=>ACH.find(a=>a[0]===id)[1]).join('・')+'</p>':''}<div class="sc">${fmt(G.score)}</div>${nb?'<span class="rec">自己ベスト更新</span>':'<p class="ctl">最高 '+fmt(save.best[D.id])+'</p>'}
  <div class="stats"><span>難易度<b>${D.name}</b></span><span>到達<b>第${KAN[G.wave]}夜</b></span>${win?`<span>残り命ボーナス<b>+${fmt(lb)}</b></span>`:''}<span>加護<b>${Object.values(G.P.lv).reduce((a,b)=>a+b,0)}個</b></span></div>
  <div class="rke" id="rke"></div>
  <div class="row"><button class="btn" data-again="${G.di}">もう一度</button><button class="btn g" data-rank="${G.di}">ランキング</button><button class="btn g" data-title="1">タイトルへ</button></div></div>`);
@@ -683,9 +691,11 @@ ov.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.d)newGame(+b.dataset.d,TS);
  else if(b.dataset.st){TS=+b.dataset.st;title()}
  else if(b.dataset.rst){RS=+b.dataset.rst;showRank(rkView<0?0:rkView)}
- else if(b.dataset.u){const u=UPS().find(x=>x.id===b.dataset.u);u.f(G.P);G.P.lv[u.id]=(G.P.lv[u.id]||0)+1;G.P.inv=1.5;if((G.picksLeft||1)>1){G.picksLeft--;G.picks=null;openUp(false,true)}else nextWave()}
+ else if(b.dataset.u){const u=UPS().find(x=>x.id===b.dataset.u);u.f(G.P);G.P.lv[u.id]=(G.P.lv[u.id]||0)+1;G.P.inv=1.5;save.ups=save.ups||[];if(!save.ups.includes(u.id)){save.ups.push(u.id);store()}if(UP.concat(UP2).every(x=>save.ups.includes(x.id)))achGet('allups');if(u.id==='home'&&G.P.lv.home>=3)achGet('kuda');if((G.picksLeft||1)>1){G.picksLeft--;G.picks=null;openUp(false,true)}else nextWave()}
  else if(b.dataset.again)newGame(+b.dataset.again,G?G.st:TS);
- else if(b.dataset.title){if(mode==='pause')clearRun();title()}
+ else if(b.dataset.title){if(mode==='pause'&&!(G&&G.tut))clearRun();title()}
+ else if(b.dataset.tut)startTut();
+ else if(b.dataset.ach)showAch();
  else if(b.dataset.cont)resumeRun();
  else if(b.dataset.skins)showSkins();
  else if(b.dataset.sk){const k=SKINS.find(x=>x.id===b.dataset.sk);if(k&&skinOk(k)){save.skin=k.id;store();showSkins()}}
@@ -759,6 +769,45 @@ const BINFO=[['大提灯','第五夜',3,'逆回りの2つの渦 → 二重の輪
 const bossInfo=()=>{const t=$('bossT'),q=$('bossP');if(!t||!q)return;
  t.innerHTML=BINFO.map(b=>save.seen[b[5]]?`<tr><td>${b[0]}<br><small>${b[1]}</small></td><td>${b[2]}</td><td>${b[3]}</td></tr>`:`<tr><td>？？？<br><small>${b[1]}</small></td><td>？</td><td>${b[5]>3?'第二幕の':''}${b[1].replace('弐・','')}にたどり着くとわかる</td></tr>`).join('');
  q.innerHTML=[['kappa','河童','150'],['ei','赤えい','250'],['funa','船幽霊','350'],['kurage','海月火','550']].map(e=>`<tr><td>${save.seen[e[0]]?e[1]:'？？？'}（第二幕）</td><td><b>${e[2]}</b></td></tr>`).join('')+BINFO.map(b=>`<tr><td>${save.seen[b[5]]?b[0]:'？？？'}（${b[1]}）</td><td><b>${b[4]}</b></td></tr>`).join('')};
+const ACH=[
+ ['tut','練習熱心','操作の練習を終える','練'],
+ ['first','初陣','第一夜を越える','初'],
+ ['nomiss','無傷の夜','被弾せずに1つの夜を越える','傷'],
+ ['nomissb','無傷の討伐','被弾せずにボスの夜を越える','討'],
+ ['b1','大提灯退治','大提灯を倒す','提',1],['b2','雪女退治','雪女を倒す','雪',2],['b3','大天狗退治','大天狗を倒す','天',3],
+ ['clear','夜明け','どれかの難易度でクリア','明'],['shura','修羅の道','修羅をクリア','修'],['mugen','無間の果て','無間をクリア','無'],
+ ['perfect','完全無欠','一度も被弾せずにクリア','完'],['nobomb','結界いらず','結界を使わずにクリア','陣'],
+ ['chain50','連鎖の達人','連鎖を50にする','鎖'],['chain200','連鎖の極み','連鎖を200にする','極'],
+ ['graze100','紙一重','1回のプレイで100回かする','掠'],['graze1000','紙一重の極み','1回のプレイで1000回かする','髪'],
+ ['score1m','百万の夜','1回のプレイで100万点','百'],['score5m','五百万の夜','1回のプレイで500万点','五'],
+ ['kill1000','百鬼討伐','これまでに妖怪を1000体倒す','鬼'],
+ ['kuda','管狐使い','管狐をLv3にする','管'],
+ ['b4','海坊主退治','海坊主を倒す','海',4],['b5','濡れ女退治','濡れ女を倒す','濡',5],['b6','竜神退治','竜神を倒す','竜',6],
+ ['st2','竜宮の主','第二幕をクリア','宮'],
+ ['allups','加護を知る者','すべての加護を一度は取る','護'],
+ ['skins','衣装持ち','スキンをすべて集める','衣'],
+ ['coop','ふたりの絆','ふたりプレイでクリア','絆']];
+const achGet=id=>{save.ach=save.ach||{};if(save.ach[id])return;const a=ACH.find(x=>x[0]===id);if(!a)return;const d=new Date();save.ach[id]=d.getFullYear()+'/'+(d.getMonth()+1)+'/'+d.getDate();store();
+ if(G&&mode!=='title'){(G.newAch=G.newAch||[]).push(id);G.tx.push({x:W/2,y:100,s:'実績「'+a[1]+'」',c:'#f2c14e',l:2.6});snd(988,.25,'triangle',.05,1318)}};
+{const c=save.clear||{};const k=Object.keys(c);if(k.length){achGet('clear');if(k.some(x=>!x.endsWith('2'))){achGet('b1');achGet('b2');achGet('b3')}}if(c.shura||c.shura2)achGet('shura');if(c.mugen||c.mugen2)achGet('mugen');if(c.nami2||c.shura2||c.mugen2){achGet('st2');achGet('b4');achGet('b5');achGet('b6')}if(SKINS.every(skinOk))achGet('skins')}
+const showAch=()=>{const A=save.ach||{};showOv(`<div class="scr"><h2 class="big">実績</h2><p class="ctl">${ACH.filter(a=>A[a[0]]).length} / ${ACH.length} 解除</p><div class="achl">${ACH.map(a=>{const ok=A[a[0]],hid=!ok&&a[4]&&!save.seen[a[4]];return`<div class="ach${ok?' on':''}"><span class="am">${ok?a[3]:'？'}</span><span><b>${hid?'？？？':a[1]}</b><small>${hid?'まだ出会っていない大妖怪を倒す':a[2]}${ok?'（'+ok+'）':''}</small></span></div>`}).join('')}</div><div class="row"><button class="btn g" data-title="1">もどる</button></div></div>`)};
+/* ---------- 練習 ---------- */
+const TUT=[['',''],
+ ['なぞって動かしてみよう','画面のどこでも、指でなぞると狐火が動きます'],
+ ['攻撃は自動。鬼火を3体倒そう','鬼火の真下に行くだけで倒せます'],
+ ['弾にかすって霊力をためよう','当たり判定は中心の白い点だけ。弾のすぐ横を通ると、下のゲージがたまります'],
+ ['満タン！「結界」を押そう','右下のボタンで画面の弾が全部消えます（PCはXキー）'],
+ ['準備完了！','この練習では当たっても平気。本番は命が減るので気をつけて']];
+const startTut=()=>{newGame(0,1,true);G.tut=1;G.q=[];G.banner=0;G.tmv=0;G.tk=0;G.tt=0;G.ts=0;G.P.lives=4};
+const tutNext=()=>{G.tut++;G.tt=0;G.ts=0;snd(660,.2,'triangle',.05,990);if(G.tut===4)G.meter=100;G.eb=G.tut===5?[]:G.eb};
+const tutDone=()=>{save.tut=1;store();achGet('tut');mode='over';bombB.classList.remove('on');
+ showOv(`<div class="scr"><h2 class="big" style="color:#58e6c0">練習おわり！</h2><p class="ctl">動く・かする・結界。これで百鬼夜行に挑めます。<br>まずは「並」から始めてみよう。</p><div class="row"><button class="btn" data-title="1">本番へ</button><button class="btn g" data-tut="1">もう一度練習</button></div></div>`)};
+const tutStep=dt=>{const P=G.P;G.tt+=dt;
+ if(G.tut===1){if(G.lx!=null)G.tmv+=Math.hypot(P.x-G.lx,P.y-G.ly);G.lx=P.x;G.ly=P.y;if(G.tmv>220&&G.tt>1)tutNext()}
+ else if(G.tut===2){if(G.tk>=3)tutNext();else if(!G.en.length)for(let i=0;i<3-G.tk;i++)G.en.push({k:'wisp',hp:2,max:2,sc:100,r:11,t:0,cd:999,s:1,hf:0,x:90+i*90,x0:90+i*90,y:-20-i*40})}
+ else if(G.tut===3){P.mg=4;G.ts-=dt;if(G.ts<=0){G.ts=.2;shot(P.x+(R()<.5?-13:13),-6,Math.PI/2,170,'b',4)}if(G.meter>=100)tutNext()}
+ else if(G.tut===4){G.ts-=dt;if(G.ts<=0){G.ts=.9;ring(W/2,70,14,70,R()*TAU,'r',5)}if(G.bombs)tutNext()}
+ else if(G.tut===5&&G.tt>2.6)tutDone()};
 const drawZukan=()=>{bossInfo();const z=$('zk');z.innerHTML=ZK.map((x,i)=>{const lock=x[3]&&!save.seen[x[3]];return`<div><canvas data-i="${i}" width="168" height="168"></canvas><b>${lock?'？？？':x[1]}</b><small>${lock?(typeof x[3]==='number'?'まだ出会っていない大妖怪。':'第二幕で出会う妖怪。'):x[2]}</small></div>`}).join('');
  for(const c of z.querySelectorAll('canvas')){const x=ZK[+c.dataset.i],g=c.getContext('2d');g.scale(2,2);g.translate(42,44);const sc=typeof x[3]==='number'?.75:1.6;g.scale(sc,sc);SPR[x[0]](g,.3);
   if(x[3]&&!save.seen[x[3]]){g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-in';g.fillStyle='#3a2a33';g.fillRect(0,0,168,168)}}};
