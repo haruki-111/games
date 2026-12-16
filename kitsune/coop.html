@@ -139,7 +139,8 @@ html{scroll-padding-top:12px}
     <li><span>作</span><div><b>ひとりが部屋を作る</b><p>4ケタの合言葉が出るので、友だちに伝えます。</p></div></li>
     <li><span>入</span><div><b>もうひとりが合言葉を入れる</b><p>つながったら、部屋を作った人が難易度を選んで始めます。</p></div></li>
     <li><span>共</span><div><b>命と霊力はふたりで共有</b><p>どちらかが被弾すると共有の命が減ります。結界はどちらが使っても画面の弾が全部消えます。加護はそれぞれ自分で選びます。</p></div></li>
-    <li><span>五</span><div><b>第一夜〜第五夜まで</b><p>ふたりで第五夜のボス「大提灯」を倒せばクリア。ふたりで撃つぶん、敵は1.5倍かたくなっています。</p></div></li>
+    <li><span>五</span><div><b>第一夜〜第五夜まで</b><p>ふたりで第五夜のボス「大提灯」を倒せばクリア。弾の速さは1.3倍、数は約1.8倍で、1人用の同じ難易度の約3倍の難しさです。敵も1.5倍かたくなっています。</p></div></li>
+    <li><span>順</span><div><b>ふたりランキング</b><p>クリアやゲームオーバーのとき、ふたりの名前の組で記録されます。同じふたりなら、難易度ごとに一番いい記録だけが残ります。</p></div></li>
   </ul>
   <p class="tips" style="margin-top:16px;padding:0">アプリを切り替えたり画面を消したりすると、通信が止まって相方との接続が切れることがあります。<br><a href="./" style="color:var(--jade)">ひとりで遊ぶ（全15夜・ランキングあり）</a></p>
   <div id="zk" hidden></div>
@@ -220,6 +221,8 @@ const UP=[
  {id:'meter',k:'器',n:'霊力の器',d:'霊力のたまる速さ +35%',max:3,f:P=>P.mg*=1.35},
  {id:'graze',k:'掠',n:'紙一重',d:'かすり判定が広がる',max:2,f:P=>P.gr*=1.3},
  {id:'small',k:'子',n:'子狐の姿',d:'当たり判定が小さくなる',max:2,f:P=>P.r*=.78}];
+/* ふたりプレイは1人用の約3倍の難しさ（弾の速さ×1.3、弾の数×1.78） */
+for(const d of DIFFS){d.spd*=1.3;d.dens*=1.78}
 const KAN=['','一','二','三','四','五','六','七','八','九','十','十一','十二','十三','十四','十五'];
 
 /* ---------- 弾の見た目 ---------- */
@@ -448,7 +451,7 @@ const drawBg=t=>{const g=cx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#170
   cx.fillRect(26,y+22,W-52,6);cx.fillRect(40,y+6,12,60);cx.fillRect(W-52,y+6,12,60)}};
 
 const drawP=()=>{const P=G.P;if(G.over)return;
- if(G.P2&&G.P2.on){const Q=G.P2;cx.globalAlpha=.8;cx.save();cx.translate(Q.x,Q.y);SPR.fox(cx,G.t,pskin());cx.restore();cx.globalAlpha=1;txt('相方',Q.x,Q.y+34,10,'#b5a690','center')}if(P.inv>0&&Math.floor(G.t*20)%2)cx.globalAlpha=.4;
+ if(G.P2&&G.P2.on){const Q=G.P2;cx.globalAlpha=.8;cx.save();cx.translate(Q.x,Q.y);SPR.fox(cx,G.t,pskin());cx.restore();cx.globalAlpha=1;txt((NET&&NET.pname)||'相方',Q.x,Q.y+34,10,'#b5a690','center')}if(P.inv>0&&Math.floor(G.t*20)%2)cx.globalAlpha=.4;
  cx.save();cx.translate(P.x,P.y);SPR.fox(cx,G.t);cx.restore();cx.globalAlpha=1;
  cx.fillStyle='#e8402a';cx.beginPath();cx.arc(P.x,P.y,P.r+1.6,0,TAU);cx.fill();cx.fillStyle='#fff';cx.beginPath();cx.arc(P.x,P.y,P.r,0,TAU);cx.fill()};
 
@@ -486,9 +489,11 @@ const hideOv=()=>{ov.classList.remove('on');ov.innerHTML=''};
 const fmt=n=>(n||0).toLocaleString();
 const title=()=>{document.body.classList.remove('full');fsExit();mode='title';G=null;bombB.classList.remove('on');netLeave();
  showOv(`<div class="scr"><div class="logo dg">狐火<b>夜行</b></div><p class="sub">ふたりで百鬼夜行に挑む（第一夜〜第五夜）</p>
+ <p class="ctl" style="margin:0 0 6px">あなたの名前（ランキングに出ます）</p><div class="f2" style="margin-bottom:12px"><input id="pn" maxlength="12" value="${esc(save.name||'')}" placeholder="なまえ" autocomplete="nickname" style="letter-spacing:0;font-size:18px"></div>
  <div class="dif"><button data-host="1"><span class="n">作</span><span><b>部屋を作る</b><small>合言葉を友だちに教える</small></span><span></span></button></div>
  <p class="ctl" style="margin:12px 0 6px">友だちの部屋に入る</p>
  <div class="f2"><input id="code" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="合言葉" autocomplete="off"><button class="btn" data-join="1">入る</button></div>
+ <div class="row"><button class="btn g" data-crank="1">ふたりランキング</button></div>
  <p class="ctl" style="margin-top:16px"><a href="./" style="color:var(--jade)">ひとりで遊ぶ</a></p></div>`)};
 const openUp=re=>{mode='up';bombB.classList.remove('on');const P=G.P;
  let pick;if(re&&Array.isArray(G.picks)&&G.picks.length)pick=G.picks.map(id=>UP.find(u=>u.id===id)).filter(Boolean);else{const pool=UP.filter(u=>(P.lv[u.id]||0)<u.max&&(!u.ok||u.ok(P)));pick=[];while(pick.length<3&&pool.length)pick.push(pool.splice(Math.floor(R()*pool.length),1)[0])}
@@ -513,8 +518,12 @@ ov.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.d)coopStart(+b.dataset.d);
  else if(b.dataset.u)pickUp(b.dataset.u);
  else if(b.dataset.again)coopStart(+b.dataset.again);
- else if(b.dataset.host)netJoin(String(1000+Math.floor(R()*9000)),'host');
- else if(b.dataset.join){const c=($('code').value||'').replace(/\D/g,'');if(c.length!==4){$('code').focus();return}netJoin(c,'guest')}
+ else if(b.dataset.host){if(needName())netJoin(String(1000+Math.floor(R()*9000)),'host')}
+ else if(b.dataset.crank)coopRank(0);
+ else if(b.dataset.crank2)coopRank(+b.dataset.crank2);
+ else if(b.dataset.crt)coopRank(+b.dataset.crt);
+ else if(b.dataset.cback){if(mode==='title')title();else if(G&&G.endHtml)showOv(G.endHtml)}
+ else if(b.dataset.join){if(!needName())return;const c=($('code').value||'').replace(/\D/g,'');if(c.length!==4){$('code').focus();return}netJoin(c,'guest')}
  else if(b.dataset.leave)title();
  else if(b.dataset.cdsel)chooseDiff();
  else if(b.dataset.title){if(mode==='pause')clearRun();title()}
@@ -551,10 +560,10 @@ const netJoin=(code,role)=>{au();netLeave();
  catch(e){netFail()}};
 const netReady=me=>{if(NET!==me)return;
  if(me.role==='host'){showOv(`<div class="scr"><h2 class="big">部屋ができた</h2><p class="ctl">この合言葉を友だちに伝えてください</p><div class="code">${me.code}</div><p class="ctl">相方を待っています…</p><div class="row"><button class="btn g" data-leave="1">部屋を出る</button></div></div>`);return}
- let n=0;const hi=()=>{if(NET!==me||me.peer){clearInterval(me.hello);return}if(++n>6){clearInterval(me.hello);netFail('部屋が見つかりませんでした。合言葉を確かめてください。');return}send({t:'hello',k:curSkin().id})};
+ let n=0;const hi=()=>{if(NET!==me||me.peer){clearInterval(me.hello);return}if(++n>6){clearInterval(me.hello);netFail('部屋が見つかりませんでした。合言葉を確かめてください。');return}send({t:'hello',k:curSkin().id,n:save.name,pid:save.pid})};
  hi();me.hello=setInterval(hi,1500)};
 const chooseDiff=()=>{showOv(`<div class="scr"><h2 class="big">相方が来た！</h2><p class="ctl">難易度を選ぶと、ふたり同時に始まります</p>
- <div class="dif">${DIFFS.map((d,i)=>d.hide?'':`<button data-d="${i}"><span class="n">${d.name}</span><span><b>${['ナミ','オニ','シュラ','ムゲン'][i]}</b><small>${d.sub}・ふたりで命${d.lives+1}</small></span><span></span></button>`).join('')}</div>
+ <div class="dif">${DIFFS.map((d,i)=>d.hide?'':`<button data-d="${i}"><span class="n">${d.name}</span><span><b>${['ナミ','オニ','シュラ','ムゲン'][i]}</b><small>1人用の約3倍の難しさ・ふたりで命${d.lives+1}</small></span><span></span></button>`).join('')}</div>
  <div class="row"><button class="btn g" data-leave="1">部屋を出る</button></div></div>`)};
 const coopStart=d=>{if(!NET||NET.role!=='host'||!NET.peer)return;send({t:'start',d,k:curSkin().id});newGame(d)};
 const newGameGuest=d=>{au();document.body.classList.add('full');fsEnter();const D=DIFFS[d]||DIFFS[0];
@@ -576,9 +585,23 @@ const coopEnd=(win,sc,wv)=>{if(!G)return;
  mode=win?'clear':'over';bombB.classList.remove('on');
  showOv(`<div class="scr"><h2 class="big" style="color:${win?'#58e6c0':'#e8402a'}">${win?'夜明け':'力尽きた…'}</h2><p class="ctl">${win?'ふたりで第五夜を越えた！':'第'+KAN[G.wave]+'夜で倒れた'}</p><div class="sc">${fmt(G.score)}</div>
  <div class="stats"><span>難易度<b>${G.D.name}</b></span><span>到達<b>第${KAN[G.wave]}夜</b></span></div>
+ <div class="rke" id="rke">${NET&&NET.role==='host'?'':'ランキングの記録を待っています…'}</div>
  ${NET&&NET.role==='host'?`<div class="row"><button class="btn" data-again="${G.di}">もう一度</button><button class="btn g" data-cdsel="1">難易度を変える</button></div>`:'<p class="ctl" style="margin-top:12px">部屋を作った人が「もう一度」を押すと始まります</p>'}
- <div class="row"><button class="btn g" data-leave="1">部屋を出る</button></div></div>`);
- snd(win?520:200,1,'triangle',.06,win?1040:80)};
+ <div class="row"><button class="btn g" data-crank2="${G.di}">ランキング</button><button class="btn g" data-leave="1">部屋を出る</button></div></div>`);
+ snd(win?520:200,1,'triangle',.06,win?1040:80);G.endHtml=ov.innerHTML;if(NET&&NET.role==='host')coopSubmit()};
+const needName=()=>{const i=$('pn'),v=((i&&i.value)||'').trim().slice(0,12);if(!v){if(i)i.focus();return false}save.name=v;store();return true};
+const setRke=h=>{const el=$('rke');if(el)el.innerHTML=h;if(G&&ov.querySelector('#rke'))G.endHtml=ov.innerHTML};
+const coopSubmit=async()=>{const g=G,n=NET;if(!g||!n||!n.ppid||!n.pname||!save.name){setRke('ランキングには記録されませんでした');return}setRke('ランキングに記録しています…');
+ try{await rpc('kitsune_coop_submit',{p_a:save.pid,p_b:n.ppid,p_diff:g.D.id,p_na:save.name,p_nb:n.pname,p_score:Math.round(g.score),p_wave:cl(g.wave,1,5)});
+  const m=await rpc('kitsune_coop_myrank',{p_diff:g.D.id,p_a:save.pid,p_b:n.ppid}),r=m&&m[0];
+  if(G!==g)return;if(r){setRke(`ふたりの${esc(g.D.name)}の最高記録は <b>${esc(r.rank)}位</b> / ${esc(r.total)}組`);if(NET)NET.ev.push(['rk',r.rank,r.total])}else setRke('ランキングに記録しました')}
+ catch(e){if(G!==g)return;const bad=String(e.message).includes('bad_name');setRke(bad?'名前が使えないため、ランキングに記録できませんでした':'ランキングに記録できませんでした');if(NET)NET.ev.push(['rk',0,bad?1:0])}};
+const coopRank=async i=>{rkView=i;const head=body=>`<div class="scr rk-scr"><h2 class="big">ふたりランキング</h2><div class="tabs">${DIFFS.map((x,j)=>x.hide?'':`<button data-crt="${j}" class="${j===i?'on':''}">${x.name}</button>`).join('')}</div>${body}<div class="row"><button class="btn g" data-cback="1">もどる</button></div></div>`;
+ showOv(head('<p class="rkm">読み込み中…</p>'));let body;
+ try{const r=await rpc('kitsune_coop_top',{p_diff:DIFFS[i].id,p_player:save.pid})||[];
+  body=r.length?`<ol class="rk">${r.map(x=>`<li class="${x.me?'me':''}"><span class="p">${esc(x.rank)}</span><span class="nm">${esc(x.name1)} ＆ ${esc(x.name2)}<small>第${KAN[cl(+x.wave||1,1,15)]}夜まで</small></span><span class="s">${esc((+x.score).toLocaleString())}</span></li>`).join('')}</ol>`:'<p class="rkm">まだ記録がありません。最初のふたりになろう。</p>'}
+ catch(e){body='<p class="rkm">ランキングを読み込めませんでした。電波のよいところでもう一度開いてください。</p>'}
+ if(rkView===i&&ov.querySelector('.rk-scr'))showOv(head(body))};
 const gEv=v=>{switch(v[0]){
  case'b':G.eb.push({x:v[1],y:v[2],a:v[3],v:v[4],c:v[5],r:v[6],acc:v[7],max:v[8],turn:v[9],tt:v[10],dl:v[11],t:0,g:0});break;
  case'c':for(const b of G.eb)if(R()<.35)G.fx.push({x:b.x,y:b.y,vx:0,vy:-40,l:.5,m:.5,c:COL[b.c][0]});G.eb=[];break;
@@ -586,11 +609,12 @@ const gEv=v=>{switch(v[0]){
  case'bomb':if(!v[1]){G.eb=[];G.flash=.8;G.ring=0;G.ringAt=G.P2;snd(520,.8,'sine',.06,90)}break;
  case'up':if(mode==='play'){G.eb=[];openUp()}break;
  case'wave':guestWave(v[1]);break;
- case'end':coopEnd(!!v[1],v[2],v[3]);break}};
+ case'end':coopEnd(!!v[1],v[2],v[3]);break;
+ case'rk':setRke(v[1]?`ふたりの${esc(G.D.name)}の最高記録は <b>${esc(v[1])}位</b> / ${esc(v[2])}組`:v[2]?'名前が使えないため、ランキングに記録できませんでした':'ランキングに記録できませんでした');break}};
 const recv=m=>{
  switch(m.t){
- case'hello':if(NET.role!=='host')return;if(!NET.peer){NET.peer=m.f;NET.pskin=m.k;snd(660,.2,'triangle',.05,990)}send({t:'welcome',k:curSkin().id,to:m.f});if(!NET.started)chooseDiff();return;
- case'welcome':if(NET.role!=='guest')return;if(!NET.peer){NET.peer=m.f;NET.pskin=m.k;clearInterval(NET.hello);snd(660,.2,'triangle',.05,990);waitOv('つながった！','部屋を作った人が難易度を選ぶのを待っています…')}return;
+ case'hello':if(NET.role!=='host')return;if(!NET.peer){NET.peer=m.f;NET.pskin=m.k;NET.pname=String(m.n||'相方').slice(0,12);NET.ppid=m.pid;snd(660,.2,'triangle',.05,990)}send({t:'welcome',k:curSkin().id,n:save.name,to:m.f});if(!NET.started)chooseDiff();return;
+ case'welcome':if(NET.role!=='guest')return;if(!NET.peer){NET.peer=m.f;NET.pskin=m.k;NET.pname=String(m.n||'相方').slice(0,12);clearInterval(NET.hello);snd(660,.2,'triangle',.05,990);waitOv('つながった！','部屋を作った人が難易度を選ぶのを待っています…')}return;
  case'full':if(NET.role==='guest'&&!NET.peer){clearInterval(NET.hello);netFail('その部屋はもういっぱいです。')}return;
  case'start':if(NET.role!=='guest')return;if(m.k)NET.pskin=m.k;newGameGuest(m.d);return;
  case'bye':{const was=NET;NET=null;try{was.close&&was.close()}catch(e){}if(G){mode='over';bombB.classList.remove('on')}waitOv('相方が部屋を出ました','またあとで遊びましょう。',false);setTimeout(()=>{if(!NET)ov.insertAdjacentHTML('beforeend','')},0);
