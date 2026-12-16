@@ -24,3 +24,8 @@
 - 終わりの画面（1人用・協力・対戦）の「結果をシェア」。画像はその場で canvas に描く（サーバーには送らない）。
 - iPhone などは共有シート（navigator.share）、使えないときは X・LINE・画像を保存のボタン。名前を入れるかは選べる。
 - 協力・対戦への追加は `tools/coop_5_share.py`・`tools/versus_4_share.py`。
+
+### 狐札（きつねふだ）`fuda/`
+- 和風カードバトル（全3章×8か所）。リンクを知っている人だけ（noindex・サイトマップなし・トップページからのリンクなし）。
+- ソースは `tools/fuda/`（logic.js＝ルール、art.js＝絵、ui.js＝画面、style.css）。`python3 tools/fuda/build.py` で `fuda/index.html` を作る。
+- `node tools/fuda/sim.js 400 0` で自動プレイの勝率を見て難しさを調整（段位0で自動プレイが約14%）。
