@@ -13,6 +13,6 @@ def run(name):
     if r.returncode:
         print(r.stdout,r.stderr);raise SystemExit('失敗: '+name)
 shutil.copy(os.path.join(K,'index.html'),os.path.join(K,'coop.html'))
-for n in ['coop_1_base.py','coop_2_features.py','coop_3_combo.py']:run(n)
-for n in ['versus_1_base.py','versus_2_features.py']:run(n)
+for n in ['coop_1_base.py','coop_2_features.py','coop_3_combo.py','coop_4_coins.py']:run(n)
+for n in ['versus_1_base.py','versus_2_features.py','versus_3_coins.py']:run(n)
 print('coop.html と versus.html を作り直しました')
