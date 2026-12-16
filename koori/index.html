@@ -86,6 +86,8 @@ const $=id=>document.getElementById(id),app=$('app'),ov=$('ov');
 const KEY='koori-v1';let sv={stars:{},best:{},cur:0};
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s)sv=Object.assign(sv,s)}catch(e){}
 const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(sv))}catch(e){}};
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch(e){}
+
 const KAN=n=>String(n);
 
 /* ---------- パズルの中身 ---------- */
@@ -197,5 +199,6 @@ sel();
 window.KZ={get P(){return P},move,solve,game,get anim(){return anim}};
 }
 </script>
+<script>try{navigator.serviceWorker&&navigator.serviceWorker.register('../sw.js')}catch(e){}</script>
 </body>
 </html>

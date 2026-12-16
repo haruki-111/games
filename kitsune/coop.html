@@ -193,6 +193,8 @@ const KEY='kitsunebi-yako-v1';
 let save={best:{},wave:{},seen:{},mute:false};
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s)save=Object.assign(save,s)}catch(e){}
 const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}};
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch(e){}
+
 
 /* ---------- 音 ---------- */
 let AC=null;
@@ -678,6 +680,10 @@ ov.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  else if(b.dataset.gacha)showGacha();
  else if(b.dataset.pull)doPull(+b.dataset.pull);
  else if(b.dataset.gu)gUse(b.dataset.gu);
+ else if(b.dataset.xfer)showXfer();
+ else if(b.dataset.xcopy)xCopy();
+ else if(b.dataset.xload)xLoad();
+ else if(b.dataset.xok)xApply();
  else if(b.dataset.bf){const f=BFX.find(x=>x.id===b.dataset.bf);if(f&&f.ok()){save.bfx=f.id;store();showSkins()}}
  else if(b.dataset.sk){const k=SKINS.find(x=>x.id===b.dataset.sk);if(k&&skinOk(k)){save.skin=k.id;store();showSkins()}}
  else if(b.dataset.resume){if(NET)coopPause(false,true);else{mode='play';hideOv()}}
@@ -1073,6 +1079,29 @@ const showRes=(res,n)=>{const c=save.coin||0,ck=curSkin().id,cb=curBfx(),back=re
  if(hasUr||hasS)snd(hasUr?1046:880,.9,'triangle',.06,hasUr?2093:1320)};
 const gUse=v=>{const [t,id]=v.split(':');if(t==='s'){save.skin=id}else save.bfx=id;store();
  for(const b of ov.querySelectorAll('[data-gu]')){const [t2,id2]=b.dataset.gu.split(':');if(t2===t)b.classList.toggle('on',id2===id)}snd(720,.1,'triangle',.04,980)};
+/* ---------- データの引き継ぎ ---------- */
+const xhash=s=>{let h=5381;for(let i=0;i<s.length;i++)h=(h*33+s.charCodeAt(i))>>>0;return h.toString(36)};
+const xOut=()=>{const j=JSON.stringify(save),b=btoa(unescape(encodeURIComponent(j)));return 'KB1-'+b+'-'+xhash(b)};
+const xIn=c=>{c=String(c||'').replace(/\s+/g,'');const m=c.match(/^KB1-([A-Za-z0-9+/=]+)-([0-9a-z]+)$/);if(!m||xhash(m[1])!==m[2])return null;try{const o=JSON.parse(decodeURIComponent(escape(atob(m[1]))));return o&&typeof o==='object'&&o.best?o:null}catch(e){return null}};
+let xPend=null;
+const showXfer=msg=>{xPend=null;showOv(`<div class="scr"><h2 class="big">データの引き継ぎ</h2>
+ <p class="ctl" style="text-align:left">小判・スキン・結界・記録・実績を、別のスマホやブラウザに移せます。<br>① 今の端末で下のコードを<b style="color:var(--ink)">コピー</b>して、メモなどに残す<br>② 新しい端末でこの画面を開いて、コードを<b style="color:var(--ink)">貼り付けて読み込む</b></p>
+ <p class="ctl hd" style="text-align:left">この端末のコード</p>
+ <textarea id="xo" readonly rows="4" style="width:100%;font-size:11px;border-radius:10px;background:#120d14;color:var(--mute);border:1px solid var(--line);padding:8px;word-break:break-all">${xOut()}</textarea>
+ <button class="btn" data-xcopy="1" style="width:100%;margin-top:6px">コードをコピー</button>
+ <p class="ctl hd" style="text-align:left">別の端末のコードを読み込む</p>
+ <textarea id="xi" rows="3" placeholder="ここにコードを貼り付け" style="width:100%;font-size:12px;border-radius:10px;background:#120d14;color:var(--ink);border:1px solid var(--line);padding:8px;word-break:break-all"></textarea>
+ <button class="btn g" data-xload="1" style="width:100%;margin-top:6px">読み込む</button>
+ <p class="ctl" id="xm" style="min-height:1.4em;color:#f2c14e">${msg||''}</p>
+ <p class="ctl" style="color:var(--mute)">コードは人に見せないでください。同じデータが2つの端末で使えるようになります。</p>
+ <div class="row"><button class="btn g" data-title="1">もどる</button></div></div>`)};
+const xCopy=()=>{const t=$('xo'),v=t.value,done=()=>{$('xm').textContent='コピーしました。メモなどに貼って残してください。'};
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(v).then(done,()=>{t.select();try{document.execCommand('copy');done()}catch(e){$('xm').textContent='長押しで全部選んでコピーしてください'}});else{t.select();try{document.execCommand('copy');done()}catch(e){}}};
+const xLoad=()=>{const o=xIn($('xi').value);if(!o){$('xm').textContent='コードが正しくありません。全部コピーできているか確かめてください。';return}xPend=o;
+ showOv(`<div class="scr"><h2 class="big">読み込みますか？</h2><p class="ctl">読み込むと、<b style="color:#e8402a">この端末の今のデータは消えて</b>、コードのデータに置きかわります。</p>
+ <div class="stats"><span>小判<b>${o.coin||0}枚</b></span><span>実績<b>${Object.keys(o.ach||{}).length}個</b></span><span>みくじ<b>${Object.keys(o.own||{}).length}種</b></span><span>名前<b>${esc(o.name||'なし')}</b></span></div>
+ <div class="row"><button class="btn" data-xok="1">読み込む</button><button class="btn g" data-xfer="1">やめる</button></div></div>`)};
+const xApply=()=>{if(!xPend)return;try{localStorage.setItem(KEY,JSON.stringify(xPend));localStorage.removeItem('kitsunebi-run-v1')}catch(e){}location.reload()};
 const showSkins=()=>{const cur=curSkin().id,cb=curBfx();
  const sk=k=>{const ok=skinOk(k);return`<button class="skc${k.id===cur?' on':''}" data-sk="${k.id}" ${ok?'':'disabled'}>${k.r?rb(k.r):''}<canvas data-skc="${k.id}" width="120" height="120"></canvas><b>${ok||(k.r&&k.r!=='ur')?k.name:'？？？'}</b><small>${k.id===cur?'使用中':ok?'タップで使う':k.r?'みくじで出る':k.how+'で解放'}</small></button>`};
  const bf=f=>{const ok=f.ok(),on=f.id===cb;return`<button class="skc${on?' on':''}" data-bf="${f.id}" ${ok?'':'disabled'}>${f.r?rb(f.r):''}<canvas data-bfc="${f.id}" width="120" height="120"></canvas><b>${ok||f.r?f.n:'？？？'}</b><small>${on?'使用中':ok?'タップで使う':f.r?'みくじで出る':f.how+'で解放'}</small></button>`};
@@ -1094,5 +1123,6 @@ title();
 window.KB={get NET(){return NET},SPR,BFX,SKINS,drawBombFx,loadRun,get BGM(){return BGM},get G(){return G},get mode(){return mode},newGame,step,bomb,openUp};
 }
 </script>
+<script>try{navigator.serviceWorker&&navigator.serviceWorker.register('../sw.js')}catch(e){}</script>
 </body>
 </html>

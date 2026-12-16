@@ -285,6 +285,8 @@ let cfg=C();
 let db=null,base=null;const pending=new Set(),timers={};
 const setSync=t=>{$('#sync').textContent=t};
 function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(docs))}catch(e){}}
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch(e){}
+
 function put(k,v){docs[k]=clone(v);if(k==='cfg')cfg=C();saveLocal();queue(k);checkLevel()}
 function del(k){delete docs[k];saveLocal();queue(k);checkLevel()}
 function queue(k){pending.add(k);clearTimeout(timers[k]);timers[k]=setTimeout(()=>flush(k),600)}
@@ -957,5 +959,6 @@ render();setSync('この端末に保存');
 })();
 }
 </script>
+<script>try{navigator.serviceWorker&&navigator.serviceWorker.register('../sw.js')}catch(e){}</script>
 </body>
 </html>
