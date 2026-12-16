@@ -758,7 +758,7 @@ const BINFO=[['大提灯','第五夜',3,'逆回りの2つの渦 → 二重の輪
  ['海坊主','弐・第五夜',3,'左右にゆれる波の扇 → 空から降る雨 → 曲がる渦潮','80,000',4],['濡れ女','弐・第十夜',3,'うねる2本の蛇 → 曲がる髪と3本の狙い撃ち → 左右から絡みつく弾','160,000',5],['竜神','弐・第十五夜',4,'3本の雷 → 逆回りの花 → 龍の息（狙ってくる炎）→ 嵐','240,000',6]];
 const bossInfo=()=>{const t=$('bossT'),q=$('bossP');if(!t||!q)return;
  t.innerHTML=BINFO.map(b=>save.seen[b[5]]?`<tr><td>${b[0]}<br><small>${b[1]}</small></td><td>${b[2]}</td><td>${b[3]}</td></tr>`:`<tr><td>？？？<br><small>${b[1]}</small></td><td>？</td><td>${b[5]>3?'第二幕の':''}${b[1].replace('弐・','')}にたどり着くとわかる</td></tr>`).join('');
- q.innerHTML=BINFO.map(b=>`<tr><td>${save.seen[b[5]]?b[0]:'？？？'}（${b[1]}）</td><td><b>${b[4]}</b></td></tr>`).join('')};
+ q.innerHTML=[['kappa','河童','150'],['ei','赤えい','250'],['funa','船幽霊','350'],['kurage','海月火','550']].map(e=>`<tr><td>${save.seen[e[0]]?e[1]:'？？？'}（第二幕）</td><td><b>${e[2]}</b></td></tr>`).join('')+BINFO.map(b=>`<tr><td>${save.seen[b[5]]?b[0]:'？？？'}（${b[1]}）</td><td><b>${b[4]}</b></td></tr>`).join('')};
 const drawZukan=()=>{bossInfo();const z=$('zk');z.innerHTML=ZK.map((x,i)=>{const lock=x[3]&&!save.seen[x[3]];return`<div><canvas data-i="${i}" width="168" height="168"></canvas><b>${lock?'？？？':x[1]}</b><small>${lock?(typeof x[3]==='number'?'まだ出会っていない大妖怪。':'第二幕で出会う妖怪。'):x[2]}</small></div>`}).join('');
  for(const c of z.querySelectorAll('canvas')){const x=ZK[+c.dataset.i],g=c.getContext('2d');g.scale(2,2);g.translate(42,44);const sc=typeof x[3]==='number'?.75:1.6;g.scale(sc,sc);SPR[x[0]](g,.3);
   if(x[3]&&!save.seen[x[3]]){g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-in';g.fillStyle='#3a2a33';g.fillRect(0,0,168,168)}}};
