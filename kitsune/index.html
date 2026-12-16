@@ -533,7 +533,7 @@ const openUp=re=>{mode='up';bombB.classList.remove('on');const P=G.P;
  G.picks=pick.map(u=>u.id);G.stage='up';saveRun();
  showOv(`<div class="scr"><h2 class="big">第${KAN[G.wave]}夜 突破</h2><div class="sc">${fmt(G.score)}</div>
  <p class="ctl">${G.lastBonus?'被弾なしボーナス +'+fmt(G.lastBonus)+'<br>':''}加護をひとつ選ぶ</p>
- <div class="cards">${pick.map(u=>`<button class="card" data-u="${u.id}"><span class="ic">${u.k}</span><span><b>${u.n}</b><small>${u.d}</small></span><span class="lv">${(P.lv[u.id]||0)?'Lv'+P.lv[u.id]:'新'}</span></button>`).join('')}</div></div>`);
+ <div class="cards">${pick.map(u=>`<button class="card" data-u="${u.id}"><span class="ic">${u.k}</span><span><b>${u.n}</b><small>${u.d}</small></span><span class="lv">${(P.lv[u.id]||0)?'Lv'+P.lv[u.id]+'→'+(P.lv[u.id]+1):'新'}</span></button>`).join('')}</div></div>`);
  snd(660,.15,'triangle',.05,990)};
 const end=win=>{clearRun();mode=win?'clear':'over';bombB.classList.remove('on');const D=G.D;let lb=0;
  if(win){lb=Math.round(5000*G.P.lives*D.mul);G.score+=lb}
