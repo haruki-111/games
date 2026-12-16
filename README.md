@@ -29,3 +29,9 @@
 - 和風カードバトル（全3章×8か所）。リンクを知っている人だけ（noindex・サイトマップなし・トップページからのリンクなし）。
 - ソースは `tools/fuda/`（logic.js＝ルール、art.js＝絵、ui.js＝画面、style.css）。`python3 tools/fuda/build.py` で `fuda/index.html` を作る。
 - `node tools/fuda/sim.js 400 0` で自動プレイの勝率を見て難しさを調整（段位0で自動プレイが約14%）。
+
+### 百鬼合戦（ひゃっきかっせん）`kassen/`
+- 妖怪を呼び出して城を落とし合うリアルタイム対戦。CPU（見習い・手練れ・大将）と、合言葉で友だちと対戦。リンクだけ（noindex）。
+- ソースは `tools/kassen/`（sim.js＝試合のルール、ai.js＝CPU、ui.js＝画面、net.js＝通信）。妖怪の絵は `tools/fuda/art.js` を共有。`python3 tools/kassen/build.py` で作る。
+- 通信は部屋を作った人が試合を計算し、0.1秒ごとに様子を送る（Supabase Realtime、チャンネル `hyakki-合言葉`）。
+- `tools/kassen/runtest.sh 200 1 1` で CPU どうしを戦わせてバランスを確認。
