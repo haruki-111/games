@@ -462,7 +462,7 @@ const buildWave=n=>{const q=[];let t=1.4;
  return q};
 
 const spawn=e=>{
- if(e.k==='boss'){const B=BOSS[e.id],hp=B.hp*(1+(G.D.dens-1)*.5);G.en.push({k:'b'+e.id,boss:e.id,name:B.name,ph:0,phs:B.ph,pt:9,x:W/2,y:-70,hp,max:hp,r:B.r,t:0,cd:0,cd2:0,cd3:0,burst:0,sc:20000*e.id});
+ if(e.k==='boss'){const B=BOSS[e.id],hp=B.hp*(1+(G.D.dens-1)*.5);G.en.push({k:'b'+e.id,boss:e.id,name:B.name,ph:0,phs:B.ph,pt:9,x:W/2,y:-70,hp,max:hp,r:B.r,t:0,cd:0,cd2:0,cd3:0,burst:0,sc:e.id>3?80000*(e.id-3):20000*e.id});
   if(!save.seen[e.id]){save.seen[e.id]=1;store();drawZukan()}snd(110,1.2,'sawtooth',.05,55);return}
  const d=KD[e.k],hm=1+G.wave*.09,o={k:e.k,hp:d.hp*hm,max:d.hp*hm,sc:d.sc,r:d.r,t:0,cd:.5+R()*.6,s:e.s||1,hf:0};
  const bk={kappa:'wisp',funa:'kasa',kurage:'lantern',ei:'kama'}[e.k]||e.k;
@@ -755,7 +755,7 @@ const ZK=[['wisp','鬼火','ふらふら降りてきて、こちらを狙って�
  ['kappa','河童','第二幕。ジグザグに降りて、3連射で狙ってくる。','kappa'],['funa','船幽霊','第二幕。横切りながら、曲がる弾を柄杓でまく。','funa'],['kurage','海月火','第二幕。ゆっくりから急に速くなる輪を放つ。','kurage'],['ei','赤えい','第二幕。すばやく横切り、加速する弾の雨を落とす。','ei'],
  ['b4','海坊主','第二幕・第五夜のボス。波の扇、雨、渦潮。',4],['b5','濡れ女','第二幕・第十夜のボス。うねる蛇の弾と髪。',5],['b6','竜神','第二幕・第十五夜のボス。雷、花、龍の息、嵐。',6]];
 const BINFO=[['大提灯','第五夜',3,'逆回りの2つの渦 → 二重の輪と速い狙い撃ち → 3本ずつの渦が交差する網','20,000',1],['雪女','第十夜',3,'止まってから急加速する輪 → すき間が動く氷の壁 → 曲がる弾の渦','40,000',2],['大天狗','第十五夜',4,'3連続の扇と曲がる羽 → 羽の嵐 → 二重らせんと一直線の狙い撃ち → 全部入り','60,000',3],
- ['海坊主','弐・第五夜',3,'左右にゆれる波の扇 → 空から降る雨 → 曲がる渦潮','80,000',4],['濡れ女','弐・第十夜',3,'うねる2本の蛇 → 曲がる髪と3本の狙い撃ち → 左右から絡みつく弾','100,000',5],['竜神','弐・第十五夜',4,'3本の雷 → 逆回りの花 → 龍の息（狙ってくる炎）→ 嵐','120,000',6]];
+ ['海坊主','弐・第五夜',3,'左右にゆれる波の扇 → 空から降る雨 → 曲がる渦潮','80,000',4],['濡れ女','弐・第十夜',3,'うねる2本の蛇 → 曲がる髪と3本の狙い撃ち → 左右から絡みつく弾','160,000',5],['竜神','弐・第十五夜',4,'3本の雷 → 逆回りの花 → 龍の息（狙ってくる炎）→ 嵐','240,000',6]];
 const bossInfo=()=>{const t=$('bossT'),q=$('bossP');if(!t||!q)return;
  t.innerHTML=BINFO.map(b=>save.seen[b[5]]?`<tr><td>${b[0]}<br><small>${b[1]}</small></td><td>${b[2]}</td><td>${b[3]}</td></tr>`:`<tr><td>？？？<br><small>${b[1]}</small></td><td>？</td><td>${b[5]>3?'第二幕の':''}${b[1].replace('弐・','')}にたどり着くとわかる</td></tr>`).join('');
  q.innerHTML=[['kappa','河童','150'],['ei','赤えい','250'],['funa','船幽霊','350'],['kurage','海月火','550']].map(e=>`<tr><td>${save.seen[e[0]]?e[1]:'？？？'}（第二幕）</td><td><b>${e[2]}</b></td></tr>`).join('')+BINFO.map(b=>`<tr><td>${save.seen[b[5]]?b[0]:'？？？'}（${b[1]}）</td><td><b>${b[4]}</b></td></tr>`).join('')};
