@@ -958,6 +958,6 @@ render();setSync('この端末に保存');
 })();
 }
 </script>
-<script>try{navigator.serviceWorker&&navigator.serviceWorker.register('../sw.js')}catch(e){}</script>
+<script>try{navigator.serviceWorker&&navigator.serviceWorker.register('../sw.js').catch(()=>{})}catch(e){}</script>
 </body>
 </html>
