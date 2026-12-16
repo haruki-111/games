@@ -704,8 +704,8 @@ const openUp=(re,second)=>{mode='up';if(!re&&!second)G.picksLeft=(G.st===2&&[4,5
  <div class="cards">${pick.map(u=>`<button class="card" data-u="${u.id}"><span class="ic">${u.k}</span><span><b>${u.n}</b><small>${u.d}</small></span><span class="lv">${(P.lv[u.id]||0)?'Lv'+P.lv[u.id]+'→'+(P.lv[u.id]+1):'新'}</span></button>`).join('')}</div></div>`);
  snd(660,.15,'triangle',.05,990)};
 const end=win=>{clearRun();G.win=!!win;mode=win?'clear':'over';bombB.classList.remove('on');const D=G.D;let lb=0;
- let newSkin=null,newSt=false;if(win&&D.id==='shura'&&!st2Ok()){save.u2=1;newSt=true}if(win){save.clear=save.clear||{};if(!save.clear[D.id]){save.clear[D.id]=1;newSkin=SKINS.find(k=>k.need===D.id)||null}}
- if(win){lb=Math.round(5000*G.P.lives*D.mul);G.score+=lb}const cg=win&&!G.tut?clearCoin(D.id):0;if(cg)addCoin(cg);
+ let newSkin=null,newSt=false;if(win&&D.id==='shura'&&!st2Ok()){save.u2=1;newSt=true}if(win){save.clear=save.clear||{};if(!save.clear[D.id]){save.clear[D.id]=1;G.firstClr=1;newSkin=SKINS.find(k=>k.need===D.id)||null}}
+ if(win){lb=Math.round(5000*G.P.lives*D.mul);G.score+=lb}const cg=G.tut?[]:payCoin(runCoin(D.id,win?G.wave:G.wave-1,win,false,win&&G.firstClr));
  if(win){achGet('clear');if(D.id.startsWith('shura'))achGet('shura');if(D.id.startsWith('mugen'))achGet('mugen');if(G.st===2)achGet('st2');if(!G.hits)achGet('perfect');if(!G.bombs)achGet('nobomb')}if(G.score>=1e6)achGet('score1m');if(G.score>=5e6)achGet('score5m');if(SKINS.filter(k=>!k.r).every(skinOk))achGet('skins');store();
  const nb=G.score>(save.best[D.id]||0);if(nb)save.best[D.id]=G.score;save.wave[D.id]=Math.max(save.wave[D.id]||0,G.wave);store();
  showOv(`<div class="scr"><h2 class="big" style="color:${win?'#58e6c0':'#e8402a'}">${win?'夜明け':'力尽きた…'}</h2>
@@ -823,7 +823,7 @@ const ACH=[
  ['combo','合体結界','ふたりプレイで合体結界を使う','合'],
  ['vswin','初勝利','送り合い対戦で勝つ','勝'],
  ['gacha','初みくじ','狐みくじを引く','籤'],['gen','幻','幻のスキンを引き当てる','幻'],['gall','みくじ制覇','みくじのスキンと結界をすべて集める','極']];
-const achGet=id=>{save.ach=save.ach||{};if(save.ach[id])return;const a=ACH.find(x=>x[0]===id);if(!a)return;const d=new Date();save.ach[id]=d.getFullYear()+'/'+(d.getMonth()+1)+'/'+d.getDate();store();
+const achGet=id=>{save.ach=save.ach||{};if(save.ach[id])return;const a=ACH.find(x=>x[0]===id);if(!a)return;const d=new Date();save.ach[id]=d.getFullYear()+'/'+(d.getMonth()+1)+'/'+d.getDate();if(save.achc!=null){save.coin=(save.coin||0)+20;if(typeof toast==='function')setTimeout(()=>toast('実績「'+a[1]+'」 小判+20'),50)}store();
  if(G&&mode!=='title'){(G.newAch=G.newAch||[]).push(id);G.tx.push({x:W/2,y:100,s:'実績「'+a[1]+'」',c:'#f2c14e',l:2.6});snd(988,.25,'triangle',.05,1318)}};
 {const c=save.clear||{};const k=Object.keys(c);if(k.length){achGet('clear');if(k.some(x=>!x.endsWith('2'))){achGet('b1');achGet('b2');achGet('b3')}}if(c.shura||c.shura2)achGet('shura');if(c.mugen||c.mugen2)achGet('mugen');if(c.nami2||c.shura2||c.mugen2){achGet('st2');achGet('b4');achGet('b5');achGet('b6')}if(SKINS.filter(k=>!k.r).every(skinOk))achGet('skins')}
 const showAch=()=>{const A=save.ach||{};showOv(`<div class="scr"><h2 class="big">実績</h2><p class="ctl">${ACH.filter(a=>A[a[0]]).length} / ${ACH.length} 解除</p><div class="achl">${ACH.map(a=>{const ok=A[a[0]],hid=!ok&&a[4]&&!save.seen[a[4]];return`<div class="ach${ok?' on':''}"><span class="am">${ok?a[3]:'？'}</span><span><b>${hid?'？？？':a[1]}</b><small>${hid?'まだ出会っていない大妖怪を倒す':a[2]}${ok?'（'+ok+'）':''}</small></span></div>`}).join('')}</div><div class="row"><button class="btn g" data-title="1">もどる</button></div></div>`)};
@@ -892,13 +892,19 @@ const GSK=[
 for(const [id,name,r,o] of GSK){const k=Object.defineProperties({id,name,r,g:1,how:'みくじ'},Object.getOwnPropertyDescriptors(o));SKINS.push(k)}
 const owns=(t,id)=>!!(save.own||{})[t+':'+id];
 const addCoin=n=>{save.coin=Math.max(0,(save.coin||0)+n);store()};
-const CLRC={nami:10,oni:20,shura:30,mugen:100};
-const clearCoin=id=>CLRC[String(id).replace(/2$/,'')]||0;
-const coinLine=n=>n?`<p class="ctl" style="color:#f2c14e;font-weight:700;font-size:15px">小判 +${n}枚（いま ${save.coin||0}枚）</p>`:'';
+/* 小判のもらえる数 */
+const CN={night:{nami:1,oni:2,shura:2,mugen:3},clr:{nami:20,oni:35,shura:50,mugen:120},clr2:{nami:30,oni:50,shura:70,mugen:150},co:{nami:10,oni:18,shura:25,mugen:60},co2:{nami:15,oni:25,shura:35,mugen:75},first:100,login:10,vsWin:15,vsLose:3,ach:20,achOld:10};
+const dKey=id=>String(id).replace(/2$/,''),is2=id=>/2$/.test(String(id));
+// parts: [[ラベル,枚数],...]  coop=true なら協力用のクリア数
+const runCoin=(id,nights,win,coop,first)=>{const k=dKey(id),P=[];const n=Math.max(0,nights)*(CN.night[k]||1);if(n)P.push(['夜'+Math.max(0,nights)+'つ',n]);
+ if(win)P.push(['クリア',(coop?(is2(id)?CN.co2:CN.co):(is2(id)?CN.clr2:CN.clr))[k]||0]);if(first)P.push(['初クリア',CN.first]);return P};
+const payCoin=P=>{const t=P.reduce((a,x)=>a+x[1],0);if(t)addCoin(t);return P};
+const coinLine=P=>{if(typeof P==='number')P=P?[['',P]]:[];const t=P.reduce((a,x)=>a+x[1],0);return t?`<p class="ctl" style="color:#f2c14e;font-weight:700;font-size:15px">小判 +${t}枚${P.length>1||P[0][0]?`<br><small style="font-weight:400">${P.map(x=>x[0]+' '+x[1]).join('・')}</small>`:''}<br><small style="font-weight:400;color:var(--mute)">いま ${save.coin||0}枚</small></p>`:''};
 const toast=(m,col)=>{const d=document.createElement('div');d.className='toast';d.innerHTML=m;if(col)d.style.borderColor=col;document.body.appendChild(d);setTimeout(()=>d.classList.add('go'),2600);setTimeout(()=>d.remove(),3300)};
 {const d=new Date(),td=d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();let m=[];
  if(!save.gstart){save.gstart=1;addCoin(30);m.push('狐みくじ登場記念 小判+30')}
- if(save.day!==td){save.day=td;addCoin(5);m.push('今日のログインボーナス 小判+5')}
+ if(save.day!==td){save.day=td;addCoin(CN.login);m.push('今日のログインボーナス 小判+'+CN.login)}
+ if(save.achc==null){const n=Object.keys(save.ach||{}).length;save.achc=1;if(n){addCoin(n*CN.achOld);m.push('これまでの実績'+n+'個ぶん 小判+'+n*CN.achOld)}}
  store();if(m.length)setTimeout(()=>toast(m.join('<br>')),700)}
 
 /* 結界の見た目（みくじ） */
@@ -963,7 +969,9 @@ const showGacha=()=>{const c=save.coin||0,have=GPOOL.filter(gOwn).length,ur=GPOO
  <p class="ctl" style="margin:2px 0 10px">${gOwn(ur)?'<b class="r-ur">幻「'+ur.n+'」</b>を持っています':'いちばんの当たり　<b class="r-ur">幻「？？？」</b>　0.3%'}<br>あと <b style="color:var(--ink)">${left}</b> 回引くと幻が必ず出る</p>
  <div class="row" style="flex-wrap:nowrap"><button class="btn gbtn" data-pull="1" ${c<10?'disabled':''} style="flex:1">1回引く<small>小判10枚</small></button><button class="btn gbtn g10" data-pull="10" ${c<90?'disabled':''} style="flex:1">10連<small>小判90枚・極以上1つ確定</small></button></div>
  <p class="ctl">集めた数 ${have} / ${GPOOL.length}</p>
- <details class="gd"><summary>小判の集め方</summary><p>1日1回ログイン　<b>5枚</b><br>並をクリア　<b>10枚</b><br>修羅をクリア　<b>30枚</b><br>無間をクリア　<b>100枚</b><br>（第一幕・第二幕・ふたりで協力、どれでも同じ。何度でももらえる）<br>送り合い対戦で勝つ　<b>10枚</b><br>持っているものがまた出たら、小判が少し戻る（並1・上3・極10・神30・幻100）</p></details>
+ <details class="gd"><summary>小判の集め方</summary><p>1日1回ログイン　<b>10枚</b><br>夜をひとつ越えるごと　並<b>1</b>・修羅<b>2</b>・無間<b>3</b>枚（負けてももらえる）</p>
+ <p>クリアのごほうび（何度でも）<br>第一幕　並<b>20</b>・修羅<b>50</b>・無間<b>120</b><br>第二幕　並<b>30</b>・修羅<b>70</b>・無間<b>150</b><br>ふたりで協力　並<b>10</b>・修羅<b>25</b>・無間<b>60</b>（第二幕は15・35・75）<br>はじめてクリアした難易度は　<b>+100</b></p>
+ <p>送り合い対戦　勝ち<b>15</b>・負け<b>3</b><br>実績をひとつ解除　<b>20</b><br>持っているものがまた出たら、小判が少し戻る（並1・上3・極10・神30・幻100）</p></details>
  <details class="gd"><summary>出る確率と中身</summary>${RORD.slice().reverse().map(r=>{const L=GPOOL.filter(x=>x.r===r);return`<p>${rb(r)} 合計 ${RAR[r].w}%（${L.length}種）<br><span style="color:var(--mute)">${L.map(x=>(x.r==='ur'&&!gOwn(x)?'？？？':x.n)+(x.t==='b'?'（結界）':'')+(gOwn(x)?' ✓':'')).join('・')}</span></p>`}).join('')}<p style="color:var(--mute)">${TENJO}回引いても幻が出なかったら、${TENJO}回目は必ず幻。幻が出たら数え直し。</p></details>
  <div class="row"><button class="btn g" data-skins="1">スキン・結界を見る</button><button class="btn g" data-title="1">もどる</button></div></div>`);
  const cv=$('gtop'),g=cv.getContext('2d'),id=++gAnim,k=SKINS.find(x=>x.id===ur.id),seen=gOwn(ur);
