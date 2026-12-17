@@ -44,3 +44,8 @@
 ### 時の狐 `toki/`・鏡の狐 `kagami/`・影渡り `kage/`
 - 3つとも共通の土台 `tools/arcade/shell.js`（タイトル・難易度・操作・結果・世界ランキング）の上に、それぞれ `toki.js` `kagami.js` `kage.js` をのせている。`python3 tools/arcade/build.py` で3つとも作る。リンクだけ（noindex）。
 - 世界ランキングは Supabase の `arcade_scores`（game 列で区別。arcade_submit・arcade_top・arcade_myrank）。1面あたりの上限：時の狐 20万、鏡・影 8万 ×難易度の倍率（1・2・4）。
+
+### 狐火夜行 第三幕（非公開）`kitsune/sanmaku.html`
+- どこからもリンクしていない・検索に出ない。三つの夜道：三面鏡（分身が映る）・百鬼騒乱（天地逆転などの怪異）・返し火（かすった弾が狐火になって返る）。
+- index.html のコピーに `tools/act3_1_base.py` で手を入れて作る（第三幕の中身は `tools/act3.js`）。`python3 tools/build.py` で作り直される。
+- 加護は第二幕＋8つ（UP3）。ボス：雲外鏡・百々目鬼・九尾。ランキングなし、続きのデータは別（kitsunebi-run3-v1）。
