@@ -299,6 +299,8 @@ const UP2=[
 const UPS=()=>G&&G.st===3?UP.concat(UP2,UP3):G&&G.st===2?UP.concat(UP2):UP;
 let TS=1,RS=1;
 const st2Ok=()=>!!(save.u2||(save.clear||{}).shura||(save.clear||{}).mugen||(save.wave.mugen||0)>=6||(save.wave.shura||0)>=15);
+/* 第三幕を作り直したので、前の第三幕の記録（最高・何夜まで・クリア）は1回だけリセット */
+if(save.r3v!==2){for(const id of['san1','san2','san3','san4']){if(save.best)delete save.best[id];if(save.wave)delete save.wave[id];if(save.clear)delete save.clear[id];if(save.s3)delete save.s3[id]}save.r3v=2;try{localStorage.removeItem('kitsunebi-run3-v1')}catch(e){}try{const o=JSON.parse(localStorage.getItem('kitsunebi-run-v1')||'null');if(o&&o.st===3)localStorage.removeItem('kitsunebi-run-v1')}catch(e){}store()}
 const st3U=()=>!!(save.u3||['nami2','oni2','shura2','mugen2'].some(id=>(save.wave[id]||0)>=6||(save.clear||{})[id]));
 /* 第三幕は今はテスト中：決まった端末だけ（端末IDのSHA-256） */
 const OK3H=['8cab3671ba03dfb25b4eb0bfe9709a6a9d7e9f309048ca0e6b3d5dbdada5361a','9a3cc78ae07ad534ff8b7586c65b31a6f914bf3da37f7ccb141a1df0d053d2d3','d609e71bd533f083ba57803e273cdbc64aaf1507db17824aea4c5946f54ea5c3'];
