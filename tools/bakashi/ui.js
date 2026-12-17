@@ -49,11 +49,31 @@ const draw=now=>{const t=now/1000;c.save();if(shake>0)c.translate((Math.random()
  if(G.banner&&now<G.banner.until){c.globalAlpha=Math.min(1,(G.banner.until-now)/300);c.fillStyle='#f3e9d2';c.font='30px "Dela Gothic One",sans-serif';c.textAlign='center';c.strokeStyle='#120d14';c.lineWidth=6;c.strokeText(G.banner.t,W/2,H*.42);c.fillText(G.banner.t,W/2,H*.42);c.globalAlpha=1}
  if(flashT>now){c.fillStyle='rgba(232,64,42,.25)';c.fillRect(0,0,W,H)}};
 
+/* ---------- 世界ランキング ---------- */
+const SB='https://izitjkpbmqvmcxpuetyp.supabase.co/rest/v1/rpc/',SK='sb_publishable_9vM0npdzhWsdng9epUaImg_HhWTOqBj';
+const rpc=async(f,body)=>{const r=await fetch(SB+f,{method:'POST',headers:{apikey:SK,'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok){let m='';try{m=(await r.json()).message||''}catch(e){}throw new Error(m||('http '+r.status))}const t=await r.text();return t?JSON.parse(t):null};
+const uuid=()=>{try{if(crypto.randomUUID)return crypto.randomUUID()}catch(e){}const b=crypto.getRandomValues(new Uint8Array(16));b[6]=b[6]&15|64;b[8]=b[8]&63|128;const h=[...b].map(x=>x.toString(16).padStart(2,'0')).join('');return h.slice(0,8)+'-'+h.slice(8,12)+'-'+h.slice(12,16)+'-'+h.slice(16,20)+'-'+h.slice(20)};
+if(!save.pid){save.pid=uuid();store()}
+if(!save.name){try{const k=JSON.parse(localStorage.getItem('kitsunebi-yako-v1'));if(k&&k.name){save.name=k.name;store()}}catch(e){}}
+let RD=0;
+const showRank=async(di)=>{RD=di;const D=DIFF[di];showOv(`<div class="scr"><h2>世界ランキング</h2><div class="tabs">${DIFF.map((d,i)=>`<button data-rk="${i}" class="${i===di?'on':''}">${d.n}</button>`).join('')}</div><div class="rlist" id="rl"><p class="ctl">読みこみ中…</p></div><button class="btn g" data-title="1">もどる</button></div>`);
+ try{const L=await rpc('bakashi_top',{p_diff:D.id,p_player:save.pid})||[];if(RD!==di||!$('rl'))return;
+  $('rl').innerHTML=L.length?L.map(r=>`<div class="rr${r.me?' me':''}"><span class="rn">${r.rank}</span><span class="nm">${esc(r.name)}${r.cleared?'<i>夜明け</i>':''}</span><span class="sv">${fmt(r.score)}<small>第${KAN[r.night]||r.night}夜</small></span></div>`).join(''):'<p class="ctl">まだ記録がありません。一番乗りのチャンス！</p>';
+  if(!L.some(r=>r.me)){const m=await rpc('bakashi_myrank',{p_diff:D.id,p_player:save.pid});if(m&&m[0]&&$('rl'))$('rl').insertAdjacentHTML('beforeend',`<p class="ctl">あなたは ${m[0].rank}位 / ${m[0].total}人</p>`)}}
+ catch(e){if($('rl'))$('rl').innerHTML='<p class="ctl">ランキングを読みこめませんでした。電波のよいところでもう一度。</p>'}};
+const submitRank=async(r)=>{const el=$('rk');if(!el)return;if(!save.name){el.innerHTML=`<p class="ctl">名前を入れると世界ランキングに載ります</p><div class="nmrow"><input id="nmi" maxlength="10" placeholder="なまえ（10文字まで）"><button class="btn" data-nm="1">載せる</button></div>`;return}
+ el.innerHTML='<p class="ctl">ランキングに送っています…</p>';
+ try{await rpc('bakashi_submit',{p_player:save.pid,p_diff:r.D.id,p_name:save.name,p_score:Math.floor(r.score),p_night:r.night,p_clear:r.win});const m=await rpc('bakashi_myrank',{p_diff:r.D.id,p_player:save.pid});
+  if($('rk'))$('rk').innerHTML=`<p class="ctl" style="color:#58e6c0;font-weight:700">世界ランキング ${m&&m[0]?m[0].rank+'位 / '+m[0].total+'人':'に記録しました'}</p><button class="lnk" data-rk="${r.di}">ランキングを見る</button>`}
+ catch(e){const msg=String(e.message||'');if(msg.includes('bad_name')){save.name='';store();if($('rk')){submitRank(r);$('rk').insertAdjacentHTML('afterbegin','<p class="ctl" style="color:#ff8a6a">その名前は使えません。別の名前にしてください。</p>')}}
+  else if($('rk'))$('rk').innerHTML='<p class="ctl">ランキングに記録できませんでした（電波が弱いか、記録がおかしいと判断されました）。</p>'}};
+let lastRes=null;
 /* ---------- 画面 ---------- */
 const ov=$('ov');const showOv=h=>{ov.innerHTML=h;ov.classList.add('on');ov.scrollTop=0};const hideOv=()=>ov.classList.remove('on');
 const title=()=>{mode='title';G=null;
  showOv(`<div class="scr"><div class="logo">化かし<br><b>鬼ごっこ</b></div><p class="sub">狐は攻撃できない。<br>妖怪をだまして、ぶつけ合わせて倒せ。</p>
  <div class="dif">${DIFF.map((d,i)=>`<button data-d="${i}"><span class="n">${d.n}</span><span><small>${d.sub}・命${d.lives}・点×${d.mul}</small></span><span class="b">${save.best[d.id]?'最高 '+fmt(save.best[d.id])+'<br>'+(save.clear[d.id]?'<i>夜明け済</i>':'第'+KAN[save.night[d.id]||1]+'夜まで'):'未挑戦'}</span></button>`).join('')}</div>
+ <button class="btn g" data-rk="0" style="margin-top:12px">世界ランキング</button>
  <div class="row"><button class="btn g" data-how="1">遊び方</button><button class="btn g" data-mute="1">音 ${save.mute?'オフ':'オン'}</button></div>
  <p class="ctl">倒した妖怪 ${fmt(save.kills)}体・遊んだ回数 ${save.runs}</p></div>`)};
 const how=()=>showOv(`<div class="scr page"><h2>遊び方</h2>
@@ -81,12 +101,15 @@ const finish=win=>{if(mode==='end')return;mode='end';const D=G.D;const nb=G.scor
  setTimeout(()=>showOv(`<div class="scr"><h2 class="big" style="color:${win?'#58e6c0':'#e8402a'}">${win?'夜明け':'化けの皮がはがれた'}</h2><p class="ctl">${win?'十二夜すべての妖怪を化かしきった！':'第'+KAN[G.night]+'夜で力尽きた'}</p>
  <div class="sc">${fmt(G.score)}</div>${nb?'<p class="ctl" style="color:#f2c14e;font-weight:700">自己最高！</p>':''}
  <div class="stats"><span>難易度<b>${D.n}</b></span><span>倒した妖怪<b>${G.kills}</b></span><span>最大連鎖<b>${G.maxCombo}</b></span><span>術<b>${Object.values(G.ups).reduce((a,b)=>a+b,0)}</b></span></div>
- <div class="row"><button class="btn" data-d="${G.di}">もう一度</button><button class="btn g" data-title="1">タイトル</button></div></div>`),win?600:900)};
+ <div id="rk" class="rk"></div>
+ <div class="row"><button class="btn" data-d="${G.di}">もう一度</button><button class="btn g" data-title="1">タイトル</button></div></div>`),win?600:900);lastRes={D,di:G.di,score:G.score,night:G.night,win};setTimeout(()=>submitRank(lastRes),win?650:950)};
 const pause=()=>{if(mode!=='play')return;mode='pause';showOv(`<div class="scr"><h2>一時停止</h2><button class="btn" data-resume="1">つづける</button><button class="btn g" data-quit="1">やめてタイトルへ</button></div>`)};
 const resume=()=>{hideOv();mode='play';last=performance.now()};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='play')pause()});
 ov.addEventListener('click',e=>{au();const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if(d.d!=null)start(+d.d);else if(d.title)title();else if(d.how)how();else if(d.mute){save.mute=save.mute?0:1;store();title()}
+ else if(d.rk!=null)showRank(+d.rk);
+ else if(d.nm){const v=($('nmi').value||'').trim().slice(0,10);if(!v)return;save.name=v;store();if(lastRes)submitRank(lastRes)}
  else if(d.up)takeUp(d.up);else if(d.resume)resume();else if(d.quit)title()});
 $('pz').addEventListener('click',()=>{if(mode==='play')pause()});
 

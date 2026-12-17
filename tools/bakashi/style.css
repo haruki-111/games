@@ -23,3 +23,10 @@ h2{font-family:"Dela Gothic One",sans-serif;font-weight:400;font-size:24px;margi
 .ups button{text-align:left;padding:14px;border-radius:14px;background:var(--pn);border:1.5px solid var(--jade)}.ups b{display:block;font-size:17px;color:var(--jade)}.ups small{color:var(--ink);font-size:13.5px}
 .sc{font-family:"Dela Gothic One",sans-serif;font-size:40px;color:var(--gold);margin:6px 0}
 .stats{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0}.stats span{background:var(--pn);border:1px solid var(--ln);border-radius:10px;padding:6px 10px;font-size:12px;color:var(--mute)}.stats b{display:block;color:var(--ink);font-size:16px}
+.tabs{display:flex;gap:6px;margin:6px 0 10px}.tabs button{flex:1;padding:8px;border-radius:10px;background:var(--pn);border:1px solid var(--ln);font-weight:700}.tabs button.on{background:var(--red);border-color:var(--red)}
+.rlist{text-align:left;max-height:52vh;overflow-y:auto;background:var(--pn);border:1px solid var(--ln);border-radius:12px;padding:4px 10px}
+.rr{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid #2a1d2c;font-size:14px}.rr:last-child{border:0}.rr.me{color:var(--gold)}
+.rr .rn{width:28px;text-align:right;font-weight:700;color:var(--mute)}.rr .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rr .nm i{font-style:normal;font-size:11px;color:var(--jade);margin-left:6px}
+.rr .sv{text-align:right;font-weight:700}.rr .sv small{display:block;font-weight:400;font-size:11px;color:var(--mute)}
+.rk{min-height:24px}.nmrow{display:flex;gap:6px;align-items:center}.nmrow input{flex:1;min-width:0;background:#120d14;border:1px solid var(--ln);color:var(--ink);border-radius:10px;padding:10px;font:inherit}.nmrow .btn{width:auto;margin:0;min-height:44px}
+.lnk{color:var(--jade);text-decoration:underline;font-size:13px}

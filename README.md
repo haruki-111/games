@@ -38,4 +38,5 @@
 
 ### 化かし鬼ごっこ `bakashi/`
 - 攻撃できない狐が、妖怪どうしをぶつけたり石灯籠・壁に突っこませたりして倒すアクション。全十二夜、主は第四・八・十二夜。リンクだけ（noindex）。
+- 世界ランキングは Supabase の `bakashi_scores`（bakashi_submit・bakashi_top・bakashi_myrank）。1夜あたり平均60万点×難易度の倍率まで、同じ人は10秒あける。
 - ソースは `tools/bakashi/`（game.js＝ルール、ui.js＝描画と画面）。妖怪の絵は `tools/fuda/art.js` を共有。`python3 tools/bakashi/build.py` で作る。
