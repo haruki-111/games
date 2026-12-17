@@ -356,3 +356,6 @@ LINEで送る	Send via LINE
 全ステージの自己ベストを足した合計	Sum of your best scores on every stage
 総スコア {0}	Total {0}
 クリア {0} / 9	Clears {0} / 9
+第三幕のランキングは調整中のためお休みです	Act III ranking is paused while we rebalance it
+全{0}ステージのうち、クリアした数（同じなら総スコア順）	Stages cleared out of {0} (ties broken by total score)
+クリア {0} / {1}	Clears {0} / {1}
