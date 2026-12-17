@@ -35,3 +35,7 @@
 - ソースは `tools/kassen/`（sim.js＝試合のルール、ai.js＝CPU、ui.js＝画面、net.js＝通信）。妖怪の絵は `tools/fuda/art.js` を共有。`python3 tools/kassen/build.py` で作る。
 - 通信は部屋を作った人が試合を計算し、0.1秒ごとに様子を送る（Supabase Realtime、チャンネル `hyakki-合言葉`）。
 - `tools/kassen/runtest.sh 200 1 1` で CPU どうしを戦わせてバランスを確認。
+
+### 化かし鬼ごっこ `bakashi/`
+- 攻撃できない狐が、妖怪どうしをぶつけたり石灯籠・壁に突っこませたりして倒すアクション。全十二夜、主は第四・八・十二夜。リンクだけ（noindex）。
+- ソースは `tools/bakashi/`（game.js＝ルール、ui.js＝描画と画面）。妖怪の絵は `tools/fuda/art.js` を共有。`python3 tools/bakashi/build.py` で作る。
