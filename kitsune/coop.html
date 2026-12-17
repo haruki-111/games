@@ -41,7 +41,7 @@ header p{margin:0;font-size:13px;color:var(--mute)}
 .full{overflow:hidden}
 .full header,.full main{display:none}
 .full #stage{position:fixed;inset:0;z-index:40;background:#07040a;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);display:flex;align-items:center;justify-content:center}
-.full #box{width:min(100vw - env(safe-area-inset-left) - env(safe-area-inset-right),(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom)) * 9 / 16);border-radius:0;box-shadow:none}
+.full #box{width:100%;height:100%;aspect-ratio:auto;border-radius:0;box-shadow:none}
 .f2{display:flex;gap:6px}.f2 input{flex:1;min-height:48px;border-radius:12px;border:1px solid var(--line);background:#120d14;color:var(--ink);font:inherit;font-size:22px;letter-spacing:.3em;text-align:center}
 .code{font-family:"Dela Gothic One",sans-serif;font-size:56px;letter-spacing:.12em;color:var(--jade);margin:6px 0}
 #pz2{position:absolute;top:30px;right:8px;width:40px;height:40px;min-height:40px;border-radius:50%;background:#1d1520aa;border:1px solid #4a3a40;color:var(--mute);font-size:14px;display:none;z-index:2}
@@ -190,10 +190,10 @@ const W=360,H=640,TAU=Math.PI*2,R=Math.random;
 const cl=(v,a,b)=>v<a?a:v>b?b:v;
 const $=id=>document.getElementById(id);
 const cv=$('cv'),cx=cv.getContext('2d'),box=$('box'),ov=$('ov'),bombB=$('bomb');
-let S=1;
+let S=1,OX=0,OY=0,GW=360;
 const fsEnter=()=>{try{const d=document.documentElement;if(!document.fullscreenElement&&d.requestFullscreen)d.requestFullscreen({navigationUI:'hide'}).catch(()=>{})}catch(e){}};
 const fsExit=()=>{try{if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(()=>{})}catch(e){}};
-const fit=()=>{const r=box.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);cv.width=Math.max(1,Math.round(r.width*d));cv.height=Math.max(1,Math.round(r.height*d));S=cv.width/W};
+const fit=()=>{const r=box.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);cv.width=Math.max(1,Math.round(r.width*d));cv.height=Math.max(1,Math.round(r.height*d));S=Math.min(cv.width/W,cv.height/H);OX=(cv.width-W*S)/2;OY=(cv.height-H*S)/2;GW=W*S/d};
 const ro=new ResizeObserver(fit);ro.observe(box);fit();
 
 /* ---------- 保存 ---------- */
@@ -747,9 +747,10 @@ const drawP=()=>{const P=G.P;if(G.over)return;
 
 const txt=(s,x,y,sz,c,al)=>{cx.font=`700 ${sz}px "Zen Kaku Gothic New",sans-serif`;cx.textAlign=al||'left';cx.fillStyle='#0b0710';cx.fillText(s,x+1,y+1);cx.fillStyle=c||'#f3e9d2';cx.fillText(s,x,y)};
 
-const draw=()=>{cx.setTransform(S,0,0,S,0,0);
+const draw=()=>{if(OX>1||OY>1){cx.setTransform(1,0,0,1,0,0);cx.fillStyle='#07040a';cx.fillRect(0,0,cv.width,cv.height)}cx.setTransform(S,0,0,S,OX,OY);
  if(G&&G.shake>0)cx.translate((R()-.5)*8*G.shake,(R()-.5)*8*G.shake);
- const t=G&&mode!=='title'?G.t:bgT;document.body.classList.toggle('sea',mode==='title'&&TS===2);document.body.classList.toggle('moon',mode==='title'&&TS===3);if(G&&G.st===3&&mode!=='title')act3View();(G&&G.st===3&&mode!=='title'||mode==='title'&&TS===3?drawBg3:G&&G.st===2&&mode!=='title'?drawBg2:drawBg)(t);
+ const t=G&&mode!=='title'?G.t:bgT;document.body.classList.toggle('sea',mode==='title'&&TS===2);document.body.classList.toggle('moon',mode==='title'&&TS===3);if(G&&G.st===3&&mode!=='title')act3View();{const bg=(G&&G.st===3&&mode!=='title'||mode==='title'&&TS===3?drawBg3:G&&G.st===2&&mode!=='title'?drawBg2:drawBg);bg(t);
+ if(OX>1||OY>1){const gx=OX/S+2,gy=OY/S+2;for(const[dx,dy]of[[-1,0],[1,0],[0,-1],[0,1],[-1,-1],[1,-1],[-1,1],[1,1]]){if(dx&&OX<=1||dy&&OY<=1)continue;cx.save();cx.beginPath();cx.rect(dx<0?-gx:dx>0?W:0,dy<0?-gy:dy>0?H:0,dx?gx:W,dy?gy:H);cx.clip();cx.translate(dx*W,dy*H);bg(t);cx.fillStyle='rgba(4,2,8,.28)';cx.fillRect(-20,-20,W+40,H+40);cx.restore()}}}
  if(!G||mode==='title'){return}
  for(const e of G.en){cx.save();cx.translate(e.x,e.y);if(e.hf>0)cx.scale(1.08,1.08);if(e.boss&&e.pt<1.3)cx.globalAlpha=.5+.5*Math.sin(e.pt*30);(G.st===3&&SPR3[e.k]||SPR[e.k])(cx,e.t);cx.restore()}
  {const k0=curSkin(),k1=pskin();for(const s of G.pb){const k=s.p2?k1:k0;if(s.h){cx.fillStyle=k.home;cx.beginPath();cx.arc(s.x,s.y,4,0,TAU);cx.fill()}else{cx.fillStyle=k.shot;cx.fillRect(s.x-2,s.y-8,4,16);cx.fillStyle=k.core;cx.fillRect(s.x-1,s.y-6,2,12)}}}
@@ -760,7 +761,7 @@ const draw=()=>{cx.setTransform(S,0,0,S,0,0);
  if(G.ring!=null){const RA=G.ringAt||G.P;drawBombFx(cx,RA.x,RA.y,Math.min(1,G.ring/.8),curBfx(),RA===G.P||!G.P2?curSkin():pskin(),520);if(G.combo){drawBombFx(cx,RA.x,RA.y,Math.min(1,G.ring/.8),'kin',curSkin(),680);txt('合体結界！',W/2,H*.4,26,'#f2c14e','center')}}
  if(G.st===3)act3Over();
  if(G.flash>0){cx.fillStyle=`rgba(255,240,220,${G.flash*.35})`;cx.fillRect(-10,-10,W+20,H+20)}
- cx.setTransform(S,0,0,S,0,0);
+ cx.setTransform(S,0,0,S,OX,OY);
  txt(G.score.toLocaleString(),10,22,18);if(NET&&NET.lag)txt('通信が不安定…',W/2,H*.3,13,'#ff8a70','center');
  const m=mult();if(m>1)txt('連鎖 ×'+m.toFixed(1),10,40,12,'#58e6c0');
  txt((G.st===3?'参・':G.st===2?'弐・':'')+'第'+KAN[G.wave]+'夜',W-10,22,15,'#f3e9d2','right');if(G.st===3)act3Hud();
@@ -1008,7 +1009,7 @@ addEventListener('keyup',e=>{if(KM[e.code])K[KM[e.code]]=0});
 addEventListener('blur',()=>{for(const k in K)K[k]=0});
 let drag=null;
 cv.addEventListener('pointerdown',e=>{if(mode!=='play'||drag)return;au();drag={id:e.pointerId,x:e.clientX,y:e.clientY};try{cv.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()});
-cv.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;if(mode==='play'&&!G.over){const k=1.3*W/box.clientWidth,P=G.P;P.x=cl(P.x+(e.clientX-drag.x)*k*(G.ix||1),8,W-8);P.y=cl(P.y+(e.clientY-drag.y)*k*(G.iy||1),24,H-14)}drag.x=e.clientX;drag.y=e.clientY});
+cv.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;if(mode==='play'&&!G.over){const k=1.3*W/GW,P=G.P;P.x=cl(P.x+(e.clientX-drag.x)*k*(G.ix||1),8,W-8);P.y=cl(P.y+(e.clientY-drag.y)*k*(G.iy||1),24,H-14)}drag.x=e.clientX;drag.y=e.clientY});
 const up=e=>{if(drag&&e.pointerId===drag.id)drag=null};
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 box.addEventListener('touchmove',e=>{if(mode==='play')e.preventDefault()},{passive:false});
