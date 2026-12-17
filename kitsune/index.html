@@ -929,6 +929,11 @@ const SB='https://izitjkpbmqvmcxpuetyp.supabase.co/rest/v1/rpc/',SK='sb_publisha
 const rpc=async(f,body)=>{const r=await fetch(SB+f,{method:'POST',headers:{apikey:SK,'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok){let m='';try{m=await r.text()}catch(e){}throw new Error('rpc '+r.status+' '+m)}const t=await r.text();return t?JSON.parse(t):null};
 const uuid=()=>{try{if(crypto.randomUUID)return crypto.randomUUID()}catch(e){}const b=crypto.getRandomValues(new Uint8Array(16));b[6]=b[6]&15|64;b[8]=b[8]&63|128;const h=[...b].map(x=>x.toString(16).padStart(2,'0')).join('');return h.slice(0,8)+'-'+h.slice(8,12)+'-'+h.slice(12,16)+'-'+h.slice(16,20)+'-'+h.slice(20)};
 if(!save.pid){save.pid=uuid();store()}
+/* 第三幕：ランキングにまだ送っていない最高記録を送る（別ページ時代の記録も） */
+const sync3=async()=>{if(!save.name||!save.pid)return;save.s3=save.s3||{};
+ for(const d of DIFFS3){const b=Math.round(save.best[d.id]||0);if(b>0&&(save.s3[d.id]||0)<b){
+  try{await rpc('kitsune_submit',{p_player:save.pid,p_diff:d.id,p_name:save.name,p_score:b,p_wave:cl(save.wave[d.id]||1,1,15),p_clear:!!(save.clear||{})[d.id]});save.s3[d.id]=b;store()}catch(e){if(String(e.message).includes('bad_'))save.s3[d.id]=b,store()}}}};
+setTimeout(sync3,1500);
 let rkView=-1,endHtml='';
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rkHead=(i,body)=>`<div class="scr rk-scr"><h2 class="big">ランキング</h2><div class="tabs">${[1,2,3].map(k=>`<button data-rst="${k}" class="${RS===k?'on':''}">${['','第一幕','第二幕','第三幕'][k]}</button>`).join('')}</div><div class="tabs">${ORD(RS).map(j=>{const x=DL(RS)[j];return x.hide&&j!==i?'':`<button data-rt="${j}" class="${j===i?'on':''}">${x.name}</button>`}).join('')}</div>${body}<div class="row"><button class="btn g" data-back="1">もどる</button></div></div>`;
