@@ -77,7 +77,7 @@
 第二幕は敵の弾が少しだけ速く・多くなるかわりに、新しい加護が7種類加わり、ボスの前後の夜には加護を2つ選べます。スコア倍率は1.5倍です。第三幕は下の表のとおりです。弾の速さと数は、並を1としたときの倍率です。難しさの目安は「弾の数 × 弾の速さ² × 命の少なさ」から計算した理論上の値です。夜が進むごとに、弾は少しずつ速くなります。	In Act II enemy bullets are a little faster and more numerous, but 7 new blessings are added and you pick 2 blessings on the nights around bosses. Score multiplier is 1.5x. Act III is in the table below. Bullet speed and count are relative to Normal. Rough difficulty is a theoretical value from "bullet count × speed² × fewer lives". Bullets get a little faster every night.
 第三幕	Act III
 雲上の怪橋	Cloud Bridge of Omens
-鏡の参道	Mirror Approach
+月見の参道	Moonlit Approach
 月宮の宴	Moon Palace Feast
 約1.5倍	about 1.5x
 約2.1倍	about 2.1x
@@ -160,7 +160,7 @@
 そのほか	Other
 タイトル画面の「実績」で、条件を満たすと解除される29個の実績を見られます。「スキン」の画面では、結界の見た目（狐火の輪・桜吹雪・大波・雷・金色の光）も選べます。初めての人は「操作の練習」で30秒の練習ができます。	"Achievements" on the title screen lists achievements you unlock by meeting conditions. On the "Skins" screen you can also pick the Barrier look. First-timers can try the 30-second "Practice".
 第一幕の修羅をクリアするか、無間で第五夜を越えると「第二幕」が解放されます。海の妖怪、新しいボス、新しい加護が登場します。ランキングも第一幕とは別です。	Clear Act I on Asura, or pass Night 5 on Endless, to unlock "Act II". Sea yokai, new bosses and new blessings appear. It has its own ranking.
-第二幕のどれかの難易度で第五夜を越えると「第三幕・月の都へ」が解放されます。鏡の参道・雲上の怪橋・月宮の宴の3つの道があり、どれも修羅と無間のあいだの難しさ。空の妖怪、新しいボス（雲外鏡・百々目鬼・九尾）、さらに8種類の加護が登場します。ランキングも道ごとに別です。	Pass Night 5 on any Act II difficulty to unlock "Act III: To the Moon Capital". It has three paths — Cloud Bridge of Omens, Mirror Approach and Moon Palace Feast — all between Asura and Endless. Sky yokai, new bosses (Ungaikyo, Dodomeki, Nine-Tails) and 8 more blessings appear. Each path has its own ranking.
+第二幕のどれかの難易度で第五夜を越えると「第三幕・月の都へ」が解放されます。月見の参道・雲上の怪橋・月宮の宴の3つの道があり、どれも修羅と無間のあいだの難しさ。空の妖怪、新しいボス（雲外鏡・百々目鬼・九尾）、さらに8種類の加護が登場します。ランキングも道ごとに別です。	Pass Night 5 on any Act II difficulty to unlock "Act III: To the Moon Capital". It has three paths — Cloud Bridge of Omens, Moonlit Approach and Moon Palace Feast — all between Asura and Endless. Sky yokai, new bosses (Ungaikyo, Dodomeki, Nine-Tails) and 8 more blessings appear. Each path has its own ranking.
 並・修羅・無間をそれぞれ初めてクリアすると、狐のスキン（第一幕は金狐・黒狐・九尾、第二幕は海狐・珊瑚狐・竜狐）が手に入ります。タイトル画面の「スキン」で着せ替えられます。見た目だけで、強さは変わりません。	Clearing Normal, Asura and Endless for the first time gives fox skins (Act I: Gold, Black, Nine-Tails; Act II: Sea, Coral, Dragon). Change them under "Skins". Looks only — no effect on strength.
 被弾すると、命が1つ減り、連鎖が切れ、2.4秒無敵になり、まわりの弾が消えます。	When hit you lose a life, your chain resets, you get 2.4s of invincibility and nearby bullets vanish.
 ゲームは自動で保存されます。アプリを閉じても、次はタイトルの「つづきから」で再開できます。	The game saves automatically. Even if you close it, "Continue" on the title resumes your run.
@@ -353,4 +353,4 @@ PC：矢印/WASD・Shiftで低速・Xで結界・Pで一時停止	PC: Arrows/WAS
 登録	Register
 名前	Name
 やめる	Cancel
-鏡の参道と月宮の宴のあいだ	Between Mirror Approach and Moon Palace Feast
+月見の参道と月宮の宴のあいだ	Between Moonlit Approach and Moon Palace Feast
