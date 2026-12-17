@@ -51,6 +51,7 @@ header p{margin:0;font-size:13px;color:var(--mute)}
 body.bl #bomb{right:auto;left:10px}
 #bomb.on{display:block}#bomb.rdy{border-color:var(--jade);color:#08121a;background:var(--jade);box-shadow:0 0 18px var(--jade)}
 #ov{position:absolute;inset:0;display:none;align-items:flex-start;justify-content:center;padding:18px;background:#0b0710d0;backdrop-filter:blur(2px);overflow-y:auto}
+body.sea #ov{background:#02152a99}body.moon #ov{background:#0c0a2699}
 #ov.on{display:flex}
 .scr{width:100%;max-width:360px;text-align:center;margin:auto 0}
 .logo{font-size:clamp(40px,13vw,58px);color:var(--ink);text-shadow:0 0 24px #e8402a88;letter-spacing:.04em}
@@ -604,7 +605,7 @@ const txt=(s,x,y,sz,c,al)=>{cx.font=`700 ${sz}px "Zen Kaku Gothic New",sans-seri
 
 const draw=()=>{cx.setTransform(S,0,0,S,0,0);
  if(G&&G.shake>0)cx.translate((R()-.5)*8*G.shake,(R()-.5)*8*G.shake);
- const t=G&&mode!=='title'?G.t:bgT;(G&&G.st===2&&mode!=='title'?drawBg2:drawBg)(t);
+ const t=G&&mode!=='title'?G.t:bgT;document.body.classList.toggle('sea',mode==='title'&&TS===2);(G&&G.st===2&&mode!=='title'||mode==='title'&&TS===2?drawBg2:drawBg)(t);
  if(!G||mode==='title'){return}
  for(const e of G.en){cx.save();cx.translate(e.x,e.y);if(e.hf>0)cx.scale(1.08,1.08);if(e.boss&&e.pt<1.3)cx.globalAlpha=.5+.5*Math.sin(e.pt*30);SPR[e.k](cx,e.t);cx.restore()}
  {const k0=curSkin(),k1=pskin();for(const s of G.pb){const k=s.p2?k1:k0;if(s.h){cx.fillStyle=k.home;cx.beginPath();cx.arc(s.x,s.y,4,0,TAU);cx.fill()}else{cx.fillStyle=k.shot;cx.fillRect(s.x-2,s.y-8,4,16);cx.fillStyle=k.core;cx.fillRect(s.x-1,s.y-6,2,12)}}}
