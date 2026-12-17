@@ -48,6 +48,7 @@ header p{margin:0;font-size:13px;color:var(--mute)}
 .full #pz2{display:block}
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
 #bomb{position:absolute;right:10px;bottom:30px;width:64px;height:64px;border-radius:50%;background:#1d1520cc;border:2px solid #4a3a40;color:var(--mute);font-family:"Dela Gothic One",sans-serif;font-size:15px;display:none;touch-action:none}
+body.bl #bomb{right:auto;left:10px}
 #bomb.on{display:block}#bomb.rdy{border-color:var(--jade);color:#08121a;background:var(--jade);box-shadow:0 0 18px var(--jade)}
 #ov{position:absolute;inset:0;display:none;align-items:flex-start;justify-content:center;padding:18px;background:#0b0710d0;backdrop-filter:blur(2px);overflow-y:auto}
 #ov.on{display:flex}
@@ -197,6 +198,7 @@ const KEY='kitsunebi-yako-v1';
 let save={best:{},wave:{},seen:{},mute:false};
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s)save=Object.assign(save,s)}catch(e){}
 const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}};
+try{document.body.classList.toggle('bl',!!save.bleft)}catch(e){}
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch(e){}
 
 
@@ -670,6 +672,7 @@ ov.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  else if(b.dataset.gacha)showGacha();
  else if(b.dataset.pull)doPull(+b.dataset.pull);
  else if(b.dataset.gu)gUse(b.dataset.gu);
+ else if(b.dataset.bl){save.bleft=save.bleft?0:1;store();document.body.classList.toggle('bl',!!save.bleft);b.textContent='結界ボタン：'+(save.bleft?'左':'右')}
  else if(b.dataset.xfer)showXfer();
  else if(b.dataset.share)openShare();
  else if(b.dataset.xcopy)xCopy();
