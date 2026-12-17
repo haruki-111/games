@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>狐火夜行 ふたり｜和風弾幕シューティング</title>
-<meta name="description" content="狐火を操って百鬼夜行の弾幕をくぐり抜ける、無料で遊べる和風シューティング。全15夜・第二幕・第三幕・世界ランキング・ふたりで協力・送り合い対戦・スキンが出る狐みくじつき。スマホでもPCでもブラウザですぐ遊べます。">
+<meta name="description" content="狐火を操って百鬼夜行の弾幕をくぐり抜ける、無料で遊べる和風シューティング。全15夜・第二幕・世界ランキング・ふたりで協力・送り合い対戦・スキンが出る狐みくじつき。スマホでもPCでもブラウザですぐ遊べます。">
 <link rel="canonical" href="https://haruki-111.github.io/games/kitsune/">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -61,6 +61,7 @@ body.sea #ov{background:#02152a99}body.moon #ov{background:#0c0a2699}
 .dif button,.card{display:grid;grid-template-columns:56px 1fr auto;align-items:center;gap:10px;text-align:left;padding:10px 12px;border-radius:12px;background:#24192a;border:1px solid var(--line);width:100%}
 .dif button:hover,.card:hover{border-color:var(--jade)}
 .dif .n{font-family:"Dela Gothic One",sans-serif;font-size:24px;white-space:nowrap;color:var(--red);text-align:center}
+body:not(.ok3) .a3{display:none!important}
 .rk5 button{font-size:12.5px!important;white-space:nowrap;padding-left:2px!important;padding-right:2px!important;min-width:0!important;flex:1 1 0!important;letter-spacing:0}
 html[lang=en] .dif .n{font-size:15px;white-space:normal;line-height:1.1}
 .dif small,.card small{display:block;color:var(--mute);font-size:13px;line-height:1.35}
@@ -300,7 +301,11 @@ const UP2=[
 const UPS=()=>G&&G.st===3?UP.concat(UP2,UP3):G&&G.st===2?UP.concat(UP2):UP;
 let TS=1,RS=1;
 const st2Ok=()=>!!(save.u2||(save.clear||{}).shura||(save.clear||{}).mugen||(save.wave.mugen||0)>=6||(save.wave.shura||0)>=15);
-const st3Ok=()=>!!(save.u3||['nami2','oni2','shura2','mugen2'].some(id=>(save.wave[id]||0)>=6||(save.clear||{})[id]));
+const st3U=()=>!!(save.u3||['nami2','oni2','shura2','mugen2'].some(id=>(save.wave[id]||0)>=6||(save.clear||{})[id]));
+/* 第三幕は今はテスト中：決まった端末だけ（端末IDのSHA-256） */
+const OK3H=['8cab3671ba03dfb25b4eb0bfe9709a6a9d7e9f309048ca0e6b3d5dbdada5361a','9a3cc78ae07ad534ff8b7586c65b31a6f914bf3da37f7ccb141a1df0d053d2d3','d609e71bd533f083ba57803e273cdbc64aaf1507db17824aea4c5946f54ea5c3'];
+let ok3=false;
+const st3Ok=()=>ok3&&st3U();
 const RK3=false;/* 第三幕のランキング：調整が終わったら true にもどす */
 const CLRN=RK3?9:6;
 const ORD=st=>st===3?[0,1,2]:DL(st).map((x,i)=>i);
@@ -748,7 +753,7 @@ const step=dt=>{if(G.st===3)dt=act3Pre(dt);G.t+=dt;if(G.P2){const Q=G.P2;if(Q.tx
  for(const t of G.tx){t.y-=30*dt;t.l-=dt}G.tx=G.tx.filter(t=>t.l>0);
  if(G.tut)tutStep(dt);
  if((!NET||NET.role==='host')&&!G.tut&&!G.over&&!G.q.length&&!G.en.length){if(G.wend==null)G.wend=1.3;G.wend-=dt;
-  if(G.wend<=0){cancel(true);achGet('first');if(G.noMiss){achGet('nomiss');if(G.wave%5===0)achGet('nomissb')}if(G.score>=1e6)achGet('score1m');if(G.score>=5e6)achGet('score5m');store();if(G.st!==2&&G.D.id==='mugen'&&G.wave===5&&!st2Ok()){save.u2=1;store();G.unlock2=1}if(G.st===2&&G.wave===5&&!st3Ok()){save.u3=1;store();G.unlock3=1}if(G.noMiss){const b=Math.round(1000*G.wave*G.D.mul);G.score+=b;G.lastBonus=b}else G.lastBonus=0;
+  if(G.wend<=0){cancel(true);achGet('first');if(G.noMiss){achGet('nomiss');if(G.wave%5===0)achGet('nomissb')}if(G.score>=1e6)achGet('score1m');if(G.score>=5e6)achGet('score5m');store();if(G.st!==2&&G.D.id==='mugen'&&G.wave===5&&!st2Ok()){save.u2=1;store();G.unlock2=1}if(G.st===2&&G.wave===5&&!st3U()){save.u3=1;store();if(ok3)G.unlock3=1}if(G.noMiss){const b=Math.round(1000*G.wave*G.D.mul);G.score+=b;G.lastBonus=b}else G.lastBonus=0;
    if(G.wave>=(NET?COOP_WAVES:15))end(true);else openUp()}}};
 
 /* ---------- 描画 ---------- */
@@ -1015,6 +1020,8 @@ const syncClears=async()=>{if(save.clrSync||!save.pid||/coop|versus/.test(locati
   save.clear=save.clear||{};const got=[];for(const id of ids){if(!save.clear[id]){save.clear[id]=1;const k=SKINS.find(k=>k.need===id);if(k)got.push(k.name)}}
   save.clrSync=1;store();if(got.length){toast('前のクリアのスキン「'+got.join('」「')+'」を受け取った！','#f2c14e');if(mode==='title')title()}}catch(e){}};
 setTimeout(syncClears,1200);
+(async()=>{try{if(!save.pid||!crypto.subtle)return;const h=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(save.pid)))].map(x=>x.toString(16).padStart(2,'0')).join('');
+ if(OK3H.includes(h)){ok3=true;document.body.classList.add('ok3');drawZukan();if(mode==='title'&&!/coop|versus/.test(location.pathname))title()}}catch(e){}})();
 let rkView=-1,endHtml='';
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rkHead=(i,body)=>`<div class="scr rk-scr"><h2 class="big">ランキング</h2><div class="tabs rk5">${[1,2,3,4,5].filter(k=>k!==3||RK3).map(k=>`<button data-rst="${k}" class="${RS===k?'on':''}">${['','第一幕','第二幕','第三幕','クリア数','総スコア'][k]}</button>`).join('')}</div>${RS>=4?`<p class="rkm" style="margin:4px 0 8px">${RS===4?`全${CLRN}ステージのうち、クリアした数（同じなら総スコア順）`:'全ステージの自己ベストを足した合計'}</p>`:''}<div class="tabs">${RS>=4?'':ORD(RS).map(j=>{const x=DL(RS)[j];return x.hide?'':`<button data-rt="${j}" class="${j===i?'on':''}">${x.name}</button>`}).join('')}</div>${body}<div class="row"><button class="btn g" data-back="1">もどる</button></div></div>`;
@@ -1080,8 +1087,8 @@ const BINFO=[['大提灯','第五夜',3,'逆回りの2つの渦 → 二重の輪
  ['海坊主','弐・第五夜',3,'左右にゆれる波の扇 → 空から降る雨 → 曲がる渦潮','80,000',4],['濡れ女','弐・第十夜',3,'うねる2本の蛇 → 曲がる髪と3本の狙い撃ち → 左右から絡みつく弾','160,000',5],['竜神','弐・第十五夜',4,'3本の雷 → 逆回りの花 → 龍の息（狙ってくる炎）→ 嵐','240,000',6],
  ['雲外鏡','参・第五夜',3,'鏡写しのらせんと扇 → 壁で跳ね返る輪と左右からの狙い撃ち → 分身して3か所から輪','320,000',7],['百々目鬼','参・第十夜',3,'止まってにらむ目玉の輪 → 画面中に目が開く → 回る弾と目玉の輪','400,000',8],['九尾','参・第十五夜',4,'9本の尾の弾と扇 → 追いかける火と輪 → 二重の輪と3方向の連射 → 全部入り','480,000',9]];
 const bossInfo=()=>{const t=$('bossT'),q=$('bossP');if(!t||!q)return;
- t.innerHTML=BINFO.map(b=>save.seen[b[5]]?`<tr><td>${b[0]}<br><small>${b[1]}</small></td><td>${b[2]}</td><td>${b[3]}</td></tr>`:`<tr><td>？？？<br><small>${b[1]}</small></td><td>？</td><td>${b[5]>6?'第三幕の':b[5]>3?'第二幕の':''}${b[1].replace(/^[弐参]・/,'')}にたどり着くとわかる</td></tr>`).join('');
- q.innerHTML=[['kappa','河童','150'],['ei','赤えい','250'],['funa','船幽霊','350'],['kurage','海月火','550']].map(e=>`<tr><td>${save.seen[e[0]]?e[1]:'？？？'}（第二幕）</td><td><b>${e[2]}</b></td></tr>`).join('')+[['s3wisp','天邪鬼','100'],['s3kappa','雷獣','150'],['s3kama','青鷺火','200'],['s3ei','玉兎','250'],['s3kasa','一反木綿','300'],['s3funa','以津真天','350'],['s3lantern','輪入道','500'],['s3kurage','鵺','550']].map(e=>`<tr><td>${save.seen[e[0]]?e[1]:'？？？'}（第三幕）</td><td><b>${e[2]}</b></td></tr>`).join('')+BINFO.map(b=>`<tr><td>${save.seen[b[5]]?b[0]:'？？？'}（${b[1]}）</td><td><b>${b[4]}</b></td></tr>`).join('')};
+ t.innerHTML=BINFO.filter(b=>ok3||b[5]<=6).map(b=>save.seen[b[5]]?`<tr><td>${b[0]}<br><small>${b[1]}</small></td><td>${b[2]}</td><td>${b[3]}</td></tr>`:`<tr><td>？？？<br><small>${b[1]}</small></td><td>？</td><td>${b[5]>6?'第三幕の':b[5]>3?'第二幕の':''}${b[1].replace(/^[弐参]・/,'')}にたどり着くとわかる</td></tr>`).join('');
+ q.innerHTML=[['kappa','河童','150'],['ei','赤えい','250'],['funa','船幽霊','350'],['kurage','海月火','550']].map(e=>`<tr><td>${save.seen[e[0]]?e[1]:'？？？'}（第二幕）</td><td><b>${e[2]}</b></td></tr>`).join('')+(!ok3?'':[['s3wisp','天邪鬼','100'],['s3kappa','雷獣','150'],['s3kama','青鷺火','200'],['s3ei','玉兎','250'],['s3kasa','一反木綿','300'],['s3funa','以津真天','350'],['s3lantern','輪入道','500'],['s3kurage','鵺','550']].map(e=>`<tr><td>${save.seen[e[0]]?e[1]:'？？？'}（第三幕）</td><td><b>${e[2]}</b></td></tr>`).join(''))+BINFO.filter(b=>ok3||b[5]<=6).map(b=>`<tr><td>${save.seen[b[5]]?b[0]:'？？？'}（${b[1]}）</td><td><b>${b[4]}</b></td></tr>`).join('')};
 const ACH=[
  ['tut','練習熱心','操作の練習を終える','練'],
  ['first','初陣','第一夜を越える','初'],
@@ -1124,7 +1131,7 @@ const tutStep=dt=>{const P=G.P;G.tt+=dt;
  else if(G.tut===3){P.mg=4;G.ts-=dt;if(G.ts<=0){G.ts=.2;shot(P.x+(R()<.5?-13:13),-6,Math.PI/2,170,'b',4)}if(G.meter>=100)tutNext()}
  else if(G.tut===4){G.ts-=dt;if(G.ts<=0){G.ts=.9;ring(W/2,70,14,70,R()*TAU,'r',5)}if(G.bombs)tutNext()}
  else if(G.tut===5&&G.tt>2.6)tutDone()};
-const drawZukan=()=>{bossInfo();const z=$('zk');z.innerHTML=ZK.map((x,i)=>{const lock=x[3]&&!save.seen[x[3]];return`<div><canvas data-i="${i}" width="168" height="168"></canvas><b>${lock?'？？？':x[1]}</b><small>${lock?(typeof x[3]==='number'?'まだ出会っていない大妖怪。':(String(x[3]).startsWith('s3')?'第三幕で出会う妖怪。':'第二幕で出会う妖怪。')):x[2]}</small></div>`}).join('');
+const drawZukan=()=>{bossInfo();const z=$('zk');z.innerHTML=ZK.map((x,i)=>{if(!ok3&&(String(x[3]).startsWith('s3')||x[3]>6))return '';const lock=x[3]&&!save.seen[x[3]];return`<div><canvas data-i="${i}" width="168" height="168"></canvas><b>${lock?'？？？':x[1]}</b><small>${lock?(typeof x[3]==='number'?'まだ出会っていない大妖怪。':(String(x[3]).startsWith('s3')?'第三幕で出会う妖怪。':'第二幕で出会う妖怪。')):x[2]}</small></div>`}).join('');
  for(const c of z.querySelectorAll('canvas')){const x=ZK[+c.dataset.i],g=c.getContext('2d');g.scale(2,2);g.translate(42,44);const sc=typeof x[3]==='number'?.75:1.6;g.scale(sc,sc);SPR[x[0]](g,.3);
   if(x[3]&&!save.seen[x[3]]){g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-in';g.fillStyle='#3a2a33';g.fillRect(0,0,168,168)}}};
 drawZukan();

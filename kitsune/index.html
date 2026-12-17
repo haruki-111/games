@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>狐火夜行（きつねびやこう）｜和風弾幕シューティング</title>
-<meta name="description" content="狐火を操って百鬼夜行の弾幕をくぐり抜ける、無料で遊べる和風シューティング。全15夜・第二幕・第三幕・世界ランキング・ふたりで協力・送り合い対戦・スキンが出る狐みくじつき。スマホでもPCでもブラウザですぐ遊べます。">
+<meta name="description" content="狐火を操って百鬼夜行の弾幕をくぐり抜ける、無料で遊べる和風シューティング。全15夜・第二幕・世界ランキング・ふたりで協力・送り合い対戦・スキンが出る狐みくじつき。スマホでもPCでもブラウザですぐ遊べます。">
 <link rel="canonical" href="https://haruki-111.github.io/games/kitsune/">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -61,6 +61,7 @@ body.sea #ov{background:#02152a99}body.moon #ov{background:#0c0a2699}
 .dif button,.card{display:grid;grid-template-columns:56px 1fr auto;align-items:center;gap:10px;text-align:left;padding:10px 12px;border-radius:12px;background:#24192a;border:1px solid var(--line);width:100%}
 .dif button:hover,.card:hover{border-color:var(--jade)}
 .dif .n{font-family:"Dela Gothic One",sans-serif;font-size:24px;white-space:nowrap;color:var(--red);text-align:center}
+body:not(.ok3) .a3{display:none!important}
 .rk5 button{font-size:12.5px!important;white-space:nowrap;padding-left:2px!important;padding-right:2px!important;min-width:0!important;flex:1 1 0!important;letter-spacing:0}
 html[lang=en] .dif .n{font-size:15px;white-space:normal;line-height:1.1}
 .dif small,.card small{display:block;color:var(--mute);font-size:13px;line-height:1.35}
@@ -218,7 +219,8 @@ html{scroll-padding-top:12px}
   <tr><td>霊力のたまり方</td><td>ふつう</td><td>ふつう</td><td>半分</td></tr>
   <tr><td>スコア倍率</td><td><b>1倍</b></td><td><b>2.6倍</b></td><td><b>5倍</b></td></tr>
   <tr><td>難しさの目安</td><td>1</td><td>約7</td><td>約35</td></tr></table>
-  <p class="note">第二幕は敵の弾が少しだけ速く・多くなるかわりに、新しい加護が7種類加わり、ボスの前後の夜には加護を2つ選べます。スコア倍率は1.5倍です。第三幕は下の表のとおりです。弾の速さと数は、並を1としたときの倍率です。難しさの目安は「弾の数 × 弾の速さ² × 命の少なさ」から計算した理論上の値です。夜が進むごとに、弾は少しずつ速くなります。</p>
+  <p class="note">第二幕は敵の弾が少しだけ速く・多くなるかわりに、新しい加護が7種類加わり、ボスの前後の夜には加護を2つ選べます。スコア倍率は1.5倍です。<span class="a3">第三幕は下の表のとおりです。</span>弾の速さと数は、並を1としたときの倍率です。難しさの目安は「弾の数 × 弾の速さ² × 命の少なさ」から計算した理論上の値です。夜が進むごとに、弾は少しずつ速くなります。</p>
+<div class="a3">
   <table class="tb"><tr><th>第三幕</th><th>三面鏡</th><th>百鬼騒乱</th><th>百鬼夜宴</th></tr>
   <tr><td>弾の速さ</td><td>約1.5倍</td><td>約1.5倍</td><td>約1.4倍</td></tr>
   <tr><td>弾の数</td><td>約2.0倍</td><td>約2.1倍</td><td>約1.9倍</td></tr>
@@ -228,6 +230,7 @@ html{scroll-padding-top:12px}
   <div class="box"><b>三面鏡</b>：15秒ごとに鏡が変わる（変わる2秒前に音）。左右鏡（反対側に1匹）・三つ身（3匹に増え、端から反対側へ回りこむ）・天地鏡（下にさかさまの分身）。分身も一緒にショットを撃つ。分身が弾に当たると鏡が割れて霊力−35・連鎖が切れる（命は減らない）。割れた分身は5秒でもどる。</div>
   <div class="box"><b>百鬼騒乱</b>：3秒ごとに「怪」が起き、7秒つづく。怪は9種類：天地逆転（上下がひっくり返り操作も逆）・左右反転・あべこべ（上下左右とも操作が逆。始まると弾が半分消え、あいだは弾が半分・0.75倍の速さ）・闇夜（まわりしか見えない）・早回し（時間が1.35倍）・ゆるり（時間が0.62倍）・神風（狐も弾も横に流される）・回る夜・大写し。怪が起きた瞬間は少しだけ無敵。</div>
   <div class="box"><b>百鬼夜宴</b>：百鬼騒乱の9種類に、新しい怪が4つ加わる。鏡写し（反対側に鏡の分身）・狭まる夜（左右から闇がせまる）・狐の嫁入り（空から弾が降る）・膨れ弾（弾が大きくふくらむ）。第一〜三夜は怪が1つずつ、第四夜からは2つ重なる。操作が逆になる怪どうし・見えにくくなる怪どうし・時間が変わる怪どうしなど、似た怪は重ならない。</div>
+  </div>
   </details>
   <details class="dt" id="kago"><summary>加護（夜を越えるたびに1つ）</summary>
   <table class="tb"><tr><th>加護</th><th>効果</th><th>最大</th></tr>
@@ -247,16 +250,16 @@ html{scroll-padding-top:12px}
   <tr><td>会心</td><td>15%の確率で3倍ダメージ（1回ごとに+15%）</td><td>3回</td></tr>
   <tr><td>結界術</td><td>結界のダメージ+50%、無敵+1.2秒</td><td>2回</td></tr>
   <tr><td>吸霊</td><td>敵を倒したときの霊力が+3</td><td>2回</td></tr>
-  <tr><th colspan="3">第三幕で増える加護</th></tr>
-  <tr><td>写し身</td><td>小さな分身が横について一緒に撃つ（2回目で両側に）</td><td>2回</td></tr>
-  <tr><td>返し火</td><td>かすった弾が、ときどき敵を追う狐火になって返る</td><td>2回</td></tr>
-  <tr><td>雷光</td><td>ときどき近くの敵に雷が落ちる（重ねると本数が増える）</td><td>2回</td></tr>
-  <tr><td>狐の風</td><td>すぐ近くの弾を、少しだけ押しのける</td><td>2回</td></tr>
-  <tr><td>陽炎</td><td>被弾したとき、まわりの弾を大きく消して長く無敵になる</td><td>1回</td></tr>
-  <tr><td>金の毛</td><td>得点 +20%</td><td>3回</td></tr>
-  <tr><td>霊光</td><td>霊力が満タンのあいだ、攻撃力 +30%</td><td>1回</td></tr>
-  <tr><td>三日月</td><td>ななめ前にもショットが飛ぶ</td><td>2回</td></tr></table>
-  <p class="note">3枚の中から選びます。最大まで取った加護は出てこなくなります。第二幕と第三幕では、第四・五・九・十・十四夜のあと（ボスの前とボスの夜）に加護を2つ選べます。第三幕では、第一幕・第二幕・第三幕の加護がすべて出てきます。1回のプレイにつき1回だけ、「加護を引き直す」で3枚を別の加護に入れかえられます（ふたりで協力・送り合い対戦ではなし）。</p>
+  <tr class="a3"><th colspan="3">第三幕で増える加護</th></tr>
+  <tr class="a3"><td>写し身</td><td>小さな分身が横について一緒に撃つ（2回目で両側に）</td><td>2回</td></tr>
+  <tr class="a3"><td>返し火</td><td>かすった弾が、ときどき敵を追う狐火になって返る</td><td>2回</td></tr>
+  <tr class="a3"><td>雷光</td><td>ときどき近くの敵に雷が落ちる（重ねると本数が増える）</td><td>2回</td></tr>
+  <tr class="a3"><td>狐の風</td><td>すぐ近くの弾を、少しだけ押しのける</td><td>2回</td></tr>
+  <tr class="a3"><td>陽炎</td><td>被弾したとき、まわりの弾を大きく消して長く無敵になる</td><td>1回</td></tr>
+  <tr class="a3"><td>金の毛</td><td>得点 +20%</td><td>3回</td></tr>
+  <tr class="a3"><td>霊光</td><td>霊力が満タンのあいだ、攻撃力 +30%</td><td>1回</td></tr>
+  <tr class="a3"><td>三日月</td><td>ななめ前にもショットが飛ぶ</td><td>2回</td></tr></table>
+  <p class="note">3枚の中から選びます。最大まで取った加護は出てこなくなります。第二幕<span class="a3">と第三幕</span>では、第四・五・九・十・十四夜のあと（ボスの前とボスの夜）に加護を2つ選べます。<span class="a3">第三幕では、第一幕・第二幕・第三幕の加護がすべて出てきます。</span>1回のプレイにつき1回だけ、「加護を引き直す」で3枚を別の加護に入れかえられます（ふたりで協力・送り合い対戦ではなし）。</p>
   </details>
   <details class="dt" id="boss"><summary>ボス</summary>
   <table class="tb"><thead><tr><th>ボス</th><th>段階</th><th>おもな攻撃</th></tr></thead><tbody id="bossT"></tbody></table>
@@ -267,7 +270,7 @@ html{scroll-padding-top:12px}
   <ul class="tips">
     <li>タイトル画面の「実績」で、条件を満たすと解除される29個の実績を見られます。「スキン」の画面では、結界の見た目（狐火の輪・桜吹雪・大波・雷・金色の光）も選べます。初めての人は「操作の練習」で30秒の練習ができます。</li>
     <li>第一幕の修羅をクリアするか、無間で第五夜を越えると「第二幕」が解放されます。海の妖怪、新しいボス、新しい加護が登場します。ランキングも第一幕とは別です。</li>
-    <li>第二幕のどれかの難易度で第五夜を越えると「第三幕・月の都へ」が解放されます。百鬼騒乱・三面鏡・百鬼夜宴の3つの道があり、どれも修羅と無間のあいだの難しさ。空の妖怪、新しいボス（雲外鏡・百々目鬼・九尾）、さらに8種類の加護が登場します。ランキングも道ごとに別です。</li>
+    <li class="a3">第二幕のどれかの難易度で第五夜を越えると「第三幕・月の都へ」が解放されます。百鬼騒乱・三面鏡・百鬼夜宴の3つの道があり、どれも修羅と無間のあいだの難しさ。空の妖怪、新しいボス（雲外鏡・百々目鬼・九尾）、さらに8種類の加護が登場します。ランキングも道ごとに別です。</li>
     <li>並・修羅・無間をそれぞれ初めてクリアすると、狐のスキン（第一幕は金狐・黒狐・九尾、第二幕は海狐・珊瑚狐・竜狐）が手に入ります。タイトル画面の「スキン」で着せ替えられます。見た目だけで、強さは変わりません。</li>
     <li>被弾すると、命が1つ減り、連鎖が切れ、2.4秒無敵になり、まわりの弾が消えます。</li>
     <li>ゲームは自動で保存されます。アプリを閉じても、次はタイトルの「つづきから」で再開できます。</li>
@@ -392,7 +395,11 @@ const UP2=[
 const UPS=()=>G&&G.st===3?UP.concat(UP2,UP3):G&&G.st===2?UP.concat(UP2):UP;
 let TS=1,RS=1;
 const st2Ok=()=>!!(save.u2||(save.clear||{}).shura||(save.clear||{}).mugen||(save.wave.mugen||0)>=6||(save.wave.shura||0)>=15);
-const st3Ok=()=>!!(save.u3||['nami2','oni2','shura2','mugen2'].some(id=>(save.wave[id]||0)>=6||(save.clear||{})[id]));
+const st3U=()=>!!(save.u3||['nami2','oni2','shura2','mugen2'].some(id=>(save.wave[id]||0)>=6||(save.clear||{})[id]));
+/* 第三幕は今はテスト中：決まった端末だけ（端末IDのSHA-256） */
+const OK3H=['8cab3671ba03dfb25b4eb0bfe9709a6a9d7e9f309048ca0e6b3d5dbdada5361a','9a3cc78ae07ad534ff8b7586c65b31a6f914bf3da37f7ccb141a1df0d053d2d3','d609e71bd533f083ba57803e273cdbc64aaf1507db17824aea4c5946f54ea5c3'];
+let ok3=false;
+const st3Ok=()=>ok3&&st3U();
 const RK3=false;/* 第三幕のランキング：調整が終わったら true にもどす */
 const CLRN=RK3?9:6;
 const ORD=st=>st===3?[0,1,2]:DL(st).map((x,i)=>i);
@@ -830,7 +837,7 @@ const step=dt=>{if(G.st===3)dt=act3Pre(dt);G.t+=dt;G.banner-=dt;G.shake=Math.max
  for(const t of G.tx){t.y-=30*dt;t.l-=dt}G.tx=G.tx.filter(t=>t.l>0);
  if(G.tut)tutStep(dt);
  if(!G.tut&&!G.over&&!G.q.length&&!G.en.length){if(G.wend==null)G.wend=1.3;G.wend-=dt;
-  if(G.wend<=0){cancel(true);achGet('first');if(G.noMiss){achGet('nomiss');if(G.wave%5===0)achGet('nomissb')}if(G.score>=1e6)achGet('score1m');if(G.score>=5e6)achGet('score5m');store();if(G.st!==2&&G.D.id==='mugen'&&G.wave===5&&!st2Ok()){save.u2=1;store();G.unlock2=1}if(G.st===2&&G.wave===5&&!st3Ok()){save.u3=1;store();G.unlock3=1}if(G.noMiss){const b=Math.round(1000*G.wave*G.D.mul);G.score+=b;G.lastBonus=b}else G.lastBonus=0;
+  if(G.wend<=0){cancel(true);achGet('first');if(G.noMiss){achGet('nomiss');if(G.wave%5===0)achGet('nomissb')}if(G.score>=1e6)achGet('score1m');if(G.score>=5e6)achGet('score5m');store();if(G.st!==2&&G.D.id==='mugen'&&G.wave===5&&!st2Ok()){save.u2=1;store();G.unlock2=1}if(G.st===2&&G.wave===5&&!st3U()){save.u3=1;store();if(ok3)G.unlock3=1}if(G.noMiss){const b=Math.round(1000*G.wave*G.D.mul);G.score+=b;G.lastBonus=b}else G.lastBonus=0;
    if(G.wave>=15)end(true);else openUp()}}};
 
 /* ---------- 描画 ---------- */
@@ -896,10 +903,10 @@ const showOv=h=>{ov.innerHTML=h;ov.classList.add('on');ov.scrollTop=0};
 const hideOv=()=>{ov.classList.remove('on');ov.innerHTML=''};
 const fmt=n=>(n||0).toLocaleString();
 const title=()=>{document.body.classList.remove('full');fsExit();mode='title';G=null;bombB.classList.remove('on');
- const DD=DL(TS),lk=!st2Ok(),lk3=!st3Ok();
+ if(TS===3&&!ok3)TS=1;const DD=DL(TS),lk=!st2Ok(),lk3=!st3Ok();
  showOv(`<div class="scr"><div class="logo dg">狐火<b>夜行</b></div><p class="sub">${TS===3?'第三幕 月の都へ。雲の上の天の道を、空の妖怪たちが待つ':TS===2?'第二幕 竜宮への海路。海の妖怪たちが待つ':'百鬼の夜を、十五夜くぐり抜けろ'}</p><div class="row" style="margin:0 0 12px;flex-wrap:nowrap"><button class="btn g" data-lang="1" style="flex:1;min-height:44px;font-size:14px"><span data-notr="1">${LANG==='en'?'🌐 日本語':'🌐 English'}</span></button><button class="btn g" data-bl="1" style="flex:1;min-height:44px;font-size:14px">結界ボタン：${save.bleft?'左':'右'}</button></div>${(()=>{const o=loadRun();return o?`<button class="btn" data-cont="1" style="width:100%;min-height:56px;margin:0 0 12px;font-size:17px">つづきから　<small style="font-weight:400">${(o.st===3?'第三幕・':o.st===2?'第二幕・':'')+DL(o.st||1)[o.di].name}・第${KAN[o.wave]}夜・${fmt(o.score)}点</small></button><p class="ctl" style="margin:-6px 0 12px">新しく始めると、つづきは消えます</p>`:''})()}
  ${save.tut?'':'<button class="btn" data-tut="1" style="width:100%;min-height:52px;margin:0 0 12px;background:#2a6b5a">はじめての人は、操作の練習（30秒）</button>'}
- <div class="tabs" style="margin:0 0 10px"><button data-st="1" class="${TS===1?'on':''}">第一幕</button><button data-st="2" class="${TS===2?'on':''}">第二幕${lk?' 🔒':''}</button><button data-st="3" class="${TS===3?'on':''}">第三幕${lk3?' 🔒':''}</button></div>
+ <div class="tabs" style="margin:0 0 10px"><button data-st="1" class="${TS===1?'on':''}">第一幕</button><button data-st="2" class="${TS===2?'on':''}">第二幕${lk?' 🔒':''}</button>${ok3?`<button data-st="3" class="${TS===3?'on':''}">第三幕${lk3?' 🔒':''}</button>`:''}</div>
  ${TS===3&&lk3?`<div class="dif"><div style="background:#24192a;border:1px solid var(--line);border-radius:12px;padding:16px;color:var(--mute);font-size:14.5px;line-height:1.6"><b style="color:var(--ink);font-size:16px">第三幕はまだ閉ざされている</b><br>第二幕のどれかの難易度で<b style="color:var(--red)">第五夜を越える</b>と解放されます。空の妖怪、新しいボス、さらに8種類の加護が登場します。</div></div>`:TS===3?`<div class="dif">${ORD(3).map(i=>{const d=DIFFS3[i];return `<button data-d="${i}" style="grid-template-columns:1fr auto;padding:14px 16px"><span><b>${d.name}</b><small>${d.sub}・命${d.lives}</small></span><span class="b">${save.best[d.id]?'最高 '+fmt(save.best[d.id])+'<br>'+((save.clear||{})[d.id]?'踏破':'第'+KAN[save.wave[d.id]||1]+'夜まで'):'未挑戦'}</span></button>`}).join('')}</div>`:TS===2&&lk?`<div class="dif"><div style="background:#24192a;border:1px solid var(--line);border-radius:12px;padding:16px;color:var(--mute);font-size:14.5px;line-height:1.6"><b style="color:var(--ink);font-size:16px">第二幕はまだ閉ざされている</b><br>第一幕の<b style="color:var(--red)">修羅をクリア</b>するか、<b style="color:var(--red)">無間で第五夜を越える</b>と解放されます。敵も加護も、すべてが新しくなります。</div></div>`:
  `<div class="dif">${DD.map((d,i)=>d.hide?'':`<button data-d="${i}"><span class="n">${d.name}</span><span><b>${['ナミ','オニ','シュラ','ムゲン'][i]}</b><small>${d.sub}・命${d.lives}</small></span><span class="b">${save.best[d.id]?'最高 '+fmt(save.best[d.id])+'<br>第'+KAN[save.wave[d.id]||1]+'夜まで':'未挑戦'}</span></button>`).join('')}</div>${TS===1?'<p class="hot">🔥 第一幕・無間の<b>第五夜</b>が面白すぎる！</p>':''}`}${TS===2?'<p class="hot">🌊 第二幕は<b>新しい加護</b>が楽しすぎる！</p>':''}
  <div class="row" style="margin:0 0 12px"><button class="btn g" data-rank="1">ランキングを見る</button><button class="btn g" data-ach="1">実績 ${ACH.filter(a=>(save.ach||{})[a[0]]).length}/${ACH.length}</button><button class="btn g" data-skins="1">スキン ${SKINS.filter(skinOk).length}/${SKINS.length}</button></div>
@@ -976,6 +983,8 @@ const syncClears=async()=>{if(save.clrSync||!save.pid||/coop|versus/.test(locati
   save.clear=save.clear||{};const got=[];for(const id of ids){if(!save.clear[id]){save.clear[id]=1;const k=SKINS.find(k=>k.need===id);if(k)got.push(k.name)}}
   save.clrSync=1;store();if(got.length){toast('前のクリアのスキン「'+got.join('」「')+'」を受け取った！','#f2c14e');if(mode==='title')title()}}catch(e){}};
 setTimeout(syncClears,1200);
+(async()=>{try{if(!save.pid||!crypto.subtle)return;const h=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(save.pid)))].map(x=>x.toString(16).padStart(2,'0')).join('');
+ if(OK3H.includes(h)){ok3=true;document.body.classList.add('ok3');drawZukan();if(mode==='title'&&!/coop|versus/.test(location.pathname))title()}}catch(e){}})();
 let rkView=-1,endHtml='';
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rkHead=(i,body)=>`<div class="scr rk-scr"><h2 class="big">ランキング</h2><div class="tabs rk5">${[1,2,3,4,5].filter(k=>k!==3||RK3).map(k=>`<button data-rst="${k}" class="${RS===k?'on':''}">${['','第一幕','第二幕','第三幕','クリア数','総スコア'][k]}</button>`).join('')}</div>${RS>=4?`<p class="rkm" style="margin:4px 0 8px">${RS===4?`全${CLRN}ステージのうち、クリアした数（同じなら総スコア順）`:'全ステージの自己ベストを足した合計'}</p>`:''}<div class="tabs">${RS>=4?'':ORD(RS).map(j=>{const x=DL(RS)[j];return x.hide?'':`<button data-rt="${j}" class="${j===i?'on':''}">${x.name}</button>`}).join('')}</div>${body}<div class="row"><button class="btn g" data-back="1">もどる</button></div></div>`;
@@ -1040,8 +1049,8 @@ const BINFO=[['大提灯','第五夜',3,'逆回りの2つの渦 → 二重の輪
  ['海坊主','弐・第五夜',3,'左右にゆれる波の扇 → 空から降る雨 → 曲がる渦潮','80,000',4],['濡れ女','弐・第十夜',3,'うねる2本の蛇 → 曲がる髪と3本の狙い撃ち → 左右から絡みつく弾','160,000',5],['竜神','弐・第十五夜',4,'3本の雷 → 逆回りの花 → 龍の息（狙ってくる炎）→ 嵐','240,000',6],
  ['雲外鏡','参・第五夜',3,'鏡写しのらせんと扇 → 壁で跳ね返る輪と左右からの狙い撃ち → 分身して3か所から輪','320,000',7],['百々目鬼','参・第十夜',3,'止まってにらむ目玉の輪 → 画面中に目が開く → 回る弾と目玉の輪','400,000',8],['九尾','参・第十五夜',4,'9本の尾の弾と扇 → 追いかける火と輪 → 二重の輪と3方向の連射 → 全部入り','480,000',9]];
 const bossInfo=()=>{const t=$('bossT'),q=$('bossP');if(!t||!q)return;
- t.innerHTML=BINFO.map(b=>save.seen[b[5]]?`<tr><td>${b[0]}<br><small>${b[1]}</small></td><td>${b[2]}</td><td>${b[3]}</td></tr>`:`<tr><td>？？？<br><small>${b[1]}</small></td><td>？</td><td>${b[5]>6?'第三幕の':b[5]>3?'第二幕の':''}${b[1].replace(/^[弐参]・/,'')}にたどり着くとわかる</td></tr>`).join('');
- q.innerHTML=[['kappa','河童','150'],['ei','赤えい','250'],['funa','船幽霊','350'],['kurage','海月火','550']].map(e=>`<tr><td>${save.seen[e[0]]?e[1]:'？？？'}（第二幕）</td><td><b>${e[2]}</b></td></tr>`).join('')+[['s3wisp','天邪鬼','100'],['s3kappa','雷獣','150'],['s3kama','青鷺火','200'],['s3ei','玉兎','250'],['s3kasa','一反木綿','300'],['s3funa','以津真天','350'],['s3lantern','輪入道','500'],['s3kurage','鵺','550']].map(e=>`<tr><td>${save.seen[e[0]]?e[1]:'？？？'}（第三幕）</td><td><b>${e[2]}</b></td></tr>`).join('')+BINFO.map(b=>`<tr><td>${save.seen[b[5]]?b[0]:'？？？'}（${b[1]}）</td><td><b>${b[4]}</b></td></tr>`).join('')};
+ t.innerHTML=BINFO.filter(b=>ok3||b[5]<=6).map(b=>save.seen[b[5]]?`<tr><td>${b[0]}<br><small>${b[1]}</small></td><td>${b[2]}</td><td>${b[3]}</td></tr>`:`<tr><td>？？？<br><small>${b[1]}</small></td><td>？</td><td>${b[5]>6?'第三幕の':b[5]>3?'第二幕の':''}${b[1].replace(/^[弐参]・/,'')}にたどり着くとわかる</td></tr>`).join('');
+ q.innerHTML=[['kappa','河童','150'],['ei','赤えい','250'],['funa','船幽霊','350'],['kurage','海月火','550']].map(e=>`<tr><td>${save.seen[e[0]]?e[1]:'？？？'}（第二幕）</td><td><b>${e[2]}</b></td></tr>`).join('')+(!ok3?'':[['s3wisp','天邪鬼','100'],['s3kappa','雷獣','150'],['s3kama','青鷺火','200'],['s3ei','玉兎','250'],['s3kasa','一反木綿','300'],['s3funa','以津真天','350'],['s3lantern','輪入道','500'],['s3kurage','鵺','550']].map(e=>`<tr><td>${save.seen[e[0]]?e[1]:'？？？'}（第三幕）</td><td><b>${e[2]}</b></td></tr>`).join(''))+BINFO.filter(b=>ok3||b[5]<=6).map(b=>`<tr><td>${save.seen[b[5]]?b[0]:'？？？'}（${b[1]}）</td><td><b>${b[4]}</b></td></tr>`).join('')};
 const ACH=[
  ['tut','練習熱心','操作の練習を終える','練'],
  ['first','初陣','第一夜を越える','初'],
@@ -1084,7 +1093,7 @@ const tutStep=dt=>{const P=G.P;G.tt+=dt;
  else if(G.tut===3){P.mg=4;G.ts-=dt;if(G.ts<=0){G.ts=.2;shot(P.x+(R()<.5?-13:13),-6,Math.PI/2,170,'b',4)}if(G.meter>=100)tutNext()}
  else if(G.tut===4){G.ts-=dt;if(G.ts<=0){G.ts=.9;ring(W/2,70,14,70,R()*TAU,'r',5)}if(G.bombs)tutNext()}
  else if(G.tut===5&&G.tt>2.6)tutDone()};
-const drawZukan=()=>{bossInfo();const z=$('zk');z.innerHTML=ZK.map((x,i)=>{const lock=x[3]&&!save.seen[x[3]];return`<div><canvas data-i="${i}" width="168" height="168"></canvas><b>${lock?'？？？':x[1]}</b><small>${lock?(typeof x[3]==='number'?'まだ出会っていない大妖怪。':(String(x[3]).startsWith('s3')?'第三幕で出会う妖怪。':'第二幕で出会う妖怪。')):x[2]}</small></div>`}).join('');
+const drawZukan=()=>{bossInfo();const z=$('zk');z.innerHTML=ZK.map((x,i)=>{if(!ok3&&(String(x[3]).startsWith('s3')||x[3]>6))return '';const lock=x[3]&&!save.seen[x[3]];return`<div><canvas data-i="${i}" width="168" height="168"></canvas><b>${lock?'？？？':x[1]}</b><small>${lock?(typeof x[3]==='number'?'まだ出会っていない大妖怪。':(String(x[3]).startsWith('s3')?'第三幕で出会う妖怪。':'第二幕で出会う妖怪。')):x[2]}</small></div>`}).join('');
  for(const c of z.querySelectorAll('canvas')){const x=ZK[+c.dataset.i],g=c.getContext('2d');g.scale(2,2);g.translate(42,44);const sc=typeof x[3]==='number'?.75:1.6;g.scale(sc,sc);SPR[x[0]](g,.3);
   if(x[3]&&!save.seen[x[3]]){g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-in';g.fillStyle='#3a2a33';g.fillRect(0,0,168,168)}}};
 drawZukan();
