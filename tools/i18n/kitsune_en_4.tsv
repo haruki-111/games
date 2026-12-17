@@ -4,7 +4,7 @@
 約2.2倍	about 2.2x
 約1.7倍	about 1.7x
 修羅の少し上（入門）	Just above Asura (entry)
-無間の手前（三面鏡と百鬼騒乱の第十夜を越えると開く）	Just below Endless (opens after passing Night 10 on both Triple Mirror and Yokai Riot)
+無間の手前（鏡の参道と雲上の怪橋の第十夜を越えると開く）	Just below Endless (opens after passing Night 10 on both Mirror Approach and Cloud Bridge of Omens)
 最後のボス	Final boss
 ：第一〜五夜は左右鏡だけ、第六夜から三つ身、第十一夜から天地鏡も出る。15秒ごとに鏡が変わる（変わる2秒前に音）。左右鏡（反対側に1匹）・三つ身（3匹に増え、端から反対側へ回りこむ）・天地鏡（下にさかさまの分身）。分身も一緒にショットを撃つ。分身が弾に当たると鏡が割れて霊力−35・連鎖が切れる（命は減らない）。割れた分身は5秒でもどる。	: Nights 1–5 use only Side Mirror, Three Bodies joins from Night 6, and Sky Mirror from Night 11. The mirror changes every 15 seconds (a sound plays 2 seconds before). Side Mirror (one clone on the other side), Three Bodies (3 foxes that wrap around the edges), Sky Mirror (an upside-down clone below). Clones shoot too. If a clone is hit the mirror breaks: Spirit −35 and your chain resets (no life lost). A broken clone returns after 5 seconds.
 ：第一〜四夜は「今夜の怪」が1種類だけ起きる（左右反転→闇夜→天地逆転→神風）。第五夜からはランダム。3秒ごとに「怪」が起き、7秒つづく。怪は9種類：天地逆転（上下がひっくり返り操作も逆）・左右反転・あべこべ（上下左右とも操作が逆。始まると弾が半分消え、あいだは弾が半分・0.75倍の速さ）・闇夜（まわりしか見えない）・早回し（時間が1.35倍）・ゆるり（時間が0.62倍）・神風（狐も弾も横に流される）・回る夜・大写し。怪が起きた瞬間は少しだけ無敵。	: On Nights 1–4 only "tonight's omen" happens (Mirror Flip → Dark Night → Upside Down → Divine Wind). From Night 5 omens are random. Every 3 seconds an omen happens and lasts 7 seconds. 9 kinds: Upside Down (screen and controls flip vertically), Mirror Flip, Topsy-turvy (all controls reversed; half the bullets vanish when it starts, and while it lasts bullets are halved and move at 0.75x), Dark Night (you only see around you), Fast Forward (time ×1.35), Slow Motion (time ×0.62), Divine Wind (fox and bullets are blown sideways), Spinning Night, Close-up. You are briefly invincible when an omen starts.
@@ -15,9 +15,9 @@
 では、第四・五・九・十・十四夜のあと（ボスの前とボスの夜）に加護を2つ選べます。	, you pick 2 blessings after nights 4, 5, 9, 10 and 14 (before and after bosses). 
 第三幕では、第一幕・第二幕・第三幕の加護がすべて出てきます。	Act III offers blessings from all three acts. 
 1回のプレイにつき1回だけ、「加護を引き直す」で3枚を別の加護に入れかえられます（ふたりで協力・送り合い対戦ではなし）。	Once per run you can use "Reroll blessings" to swap the three cards for others (not in Co-op or Versus).
-サンメンキョウ	Sanmenkyo
-ヒャッキソウラン	Hyakki Soran
-ヒャッキヤエン	Hyakki Yaen
+カガミノサンドウ	Kagami no Sando
+ウンジョウノカイキョウ	Unjo no Kaikyo
+ゲッキュウノウタゲ	Gekkyu no Utage
 夜ごとに鏡が増えていく、月の道の入口	The gate to the moon road, where mirrors multiply each night
 今夜の怪を覚えて、怪異の夜をくぐれ	Learn tonight's omen and get through a night of mischief
 鏡と怪が重なる、月の都の宴	A feast in the Moon Capital where mirrors and omens overlap
@@ -27,16 +27,16 @@
 土蜘蛛	Tsuchigumo
 舞首	Maikubi
 火車	Kasha
-三面鏡と百鬼騒乱で、それぞれ第十夜を越えると開く	Opens after passing Night 10 on both Triple Mirror and Yokai Riot
-第三幕・三面鏡の最後のボス。鏡写しのらせんと、三つの鏡、交差するなぎ払い。	Act III Triple Mirror final boss. Mirrored spirals, three mirrors and crossing sweeps.
-第三幕・百鬼騒乱の最後のボス。止まってにらむ目玉の弾と、目からの光線。	Act III Yokai Riot final boss. Glaring eyeball bullets and eye beams.
-第三幕・百鬼夜宴の最後のボス。九本の尾、追う火、二重の輪。ほかの大妖怪の技も使う。	Act III Yokai Feast final boss. Nine tails, homing fire, double rings — and the other great yokai's moves.
-第三幕・三面鏡の第五夜。左右対称の弾と、鏡写しの雷。	Act III Triple Mirror, Night 5. Symmetric shots and mirrored thunder.
-第三幕・三面鏡の第十夜。交差するなぎ払いと、はね返る輪。	Act III Triple Mirror, Night 10. Crossing sweeps and bouncing rings.
-第三幕・百鬼騒乱の第五夜。回る輪と、戻ってくる弾。	Act III Yokai Riot, Night 5. Spinning rings and returning shots.
-第三幕・百鬼騒乱の第十夜。機雷の巣と、追いかける火。	Act III Yokai Riot, Night 10. A nest of mines and homing fire.
-第三幕・百鬼夜宴の第五夜。三つの首が舞い、分裂弾をまく。	Act III Yokai Feast, Night 5. Three dancing heads scatter splitting shots.
-第三幕・百鬼夜宴の第十夜。炎のなぎ払いと、雷の柱。	Act III Yokai Feast, Night 10. Fiery sweeps and thunder pillars.
+鏡の参道と雲上の怪橋で、それぞれ第十夜を越えると開く	Opens after passing Night 10 on both Mirror Approach and Cloud Bridge of Omens
+第三幕・鏡の参道の最後のボス。鏡写しのらせんと、三つの鏡、交差するなぎ払い。	Act III Mirror Approach final boss. Mirrored spirals, three mirrors and crossing sweeps.
+第三幕・雲上の怪橋の最後のボス。止まってにらむ目玉の弾と、目からの光線。	Act III Cloud Bridge of Omens final boss. Glaring eyeball bullets and eye beams.
+第三幕・月宮の宴の最後のボス。九本の尾、追う火、二重の輪。ほかの大妖怪の技も使う。	Act III Moon Palace Feast final boss. Nine tails, homing fire, double rings — and the other great yokai's moves.
+第三幕・鏡の参道の第五夜。左右対称の弾と、鏡写しの雷。	Act III Mirror Approach, Night 5. Symmetric shots and mirrored thunder.
+第三幕・鏡の参道の第十夜。交差するなぎ払いと、はね返る輪。	Act III Mirror Approach, Night 10. Crossing sweeps and bouncing rings.
+第三幕・雲上の怪橋の第五夜。回る輪と、戻ってくる弾。	Act III Cloud Bridge of Omens, Night 5. Spinning rings and returning shots.
+第三幕・雲上の怪橋の第十夜。機雷の巣と、追いかける火。	Act III Cloud Bridge of Omens, Night 10. A nest of mines and homing fire.
+第三幕・月宮の宴の第五夜。三つの首が舞い、分裂弾をまく。	Act III Moon Palace Feast, Night 5. Three dancing heads scatter splitting shots.
+第三幕・月宮の宴の第十夜。炎のなぎ払いと、雷の柱。	Act III Moon Palace Feast, Night 10. Fiery sweeps and thunder pillars.
 左右対称の扇と鏡写しの雷 → 分裂弾と回る輪	Symmetric fans and mirrored thunder → splitting shots and spinning rings
 交差するなぎ払い → はね返る輪と左右の狙い撃ち → 機雷と雷	Crossing sweeps → bouncing rings and aimed shots from both sides → mines and thunder
 鏡写しのらせん → 跳ね返る輪 → 分身して3か所から輪 → 交差するなぎ払い	Mirrored spirals → bouncing rings → splits into three and fires rings → crossing sweeps
