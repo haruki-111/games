@@ -12,6 +12,7 @@ def run(name):
     r=subprocess.run([sys.executable,os.path.join(T,name)],capture_output=True,text=True)
     if r.returncode:
         print(r.stdout,r.stderr);raise SystemExit('失敗: '+name)
+run('i18n/inject.py')
 shutil.copy(os.path.join(K,'index.html'),os.path.join(K,'coop.html'))
 for n in ['coop_1_base.py','coop_2_features.py','coop_3_combo.py','coop_4_coins.py','coop_5_share.py']:run(n)
 for n in ['versus_1_base.py','versus_2_features.py','versus_3_coins.py','versus_4_share.py']:run(n)

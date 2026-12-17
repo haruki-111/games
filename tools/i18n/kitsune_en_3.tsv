@@ -1,0 +1,109 @@
+狐火夜行 ふたり｜和風弾幕シューティング	Kitsunebi Yako Co-op — Japanese Bullet-Hell Shooter
+ふたりで百鬼夜行に挑む	Take on the Night Parade together
+ふたりで遊ぶ	Playing together
+ひとりが部屋を作る	One player creates a room
+4ケタの合言葉が出るので、友だちに伝えます。	A 4-digit code appears. Tell it to your friend.
+もうひとりが合言葉を入れる	The other enters the code
+つながったら、部屋を作った人が難易度を選んで始めます。	Once connected, the room creator picks a difficulty and starts.
+命と霊力はふたりで共有	Lives and Spirit are shared
+どちらかが被弾すると共有の命が減ります。結界はどちらが使っても画面の弾が全部消えます。加護はそれぞれ自分で選びます。	If either of you is hit, the shared lives go down. A Barrier from either player clears every bullet. Each player picks their own blessings.
+2匹の狐を重ねた状態で結界を使うと「合体結界」。敵へのダメージが3倍になり、ボーナス点も入ります。霊力が満タンのときは、画面の下に合図が出ます。	Use a Barrier while the two foxes overlap for a "Fusion Barrier": triple damage to enemies plus bonus points. When Spirit is full, a hint appears at the bottom.
+第一夜〜第五夜まで	Nights 1 to 5
+部屋を作った人が第一幕か第二幕を選べます（第二幕は、その人が1人用で解放していると選べます）。どちらも第五夜のボスを倒せばクリア。弾の速さは1.2倍、数は約1.5倍で、1人用の同じ難易度の約2.2倍の難しさです。敵も1.5倍かたくなっています。	The room creator picks Act I or Act II (Act II needs to be unlocked in their solo game). Defeat the Night 5 boss to clear. Bullets are 1.2x faster and about 1.5x more numerous — about 2.2x as hard as solo. Enemies are 1.5x tougher.
+ふたりランキング	Co-op ranking
+ゲームが終わると、ふたりの名前の組で記録されます。幕と難易度ごとに、一番いい記録だけが残ります。	When a game ends it's recorded under your pair of names. Only the best record per act and difficulty is kept.
+右上の一時停止ボタンで、ふたり同時に止まります。どちらが押しても再開できます。アプリを切り替えると自動で一時停止しますが、長く離れると接続が切れることがあります。	The pause button at the top right pauses both players. Either can resume. Switching apps pauses automatically, but staying away long may disconnect you.
+ひとりで遊ぶ（全15夜・ランキングあり）	Play solo (15 nights, ranking)
+相方	Partner
+通信が不安定…	Connection unstable...
+重なっている！今なら合体結界	Overlapping! Fusion Barrier now
+2匹を重ねて結界で合体技	Overlap and use Barrier for a fusion attack
+ふたりで百鬼夜行に挑む（第一夜〜第五夜）	Take on the Night Parade together (Nights 1–5)
+あなたの名前（ランキングに出ます）	Your name (shown in the ranking)
+部屋を作る	Create room
+合言葉を友だちに教える	Give your friend the code
+友だちの部屋に入る	Join a friend's room
+入る	Join
+ひとりで遊ぶ	Play solo
+ふたりとも止まっています	Both paused
+が一時停止しました	paused the game
+部屋を出る	Leave room
+つながらない	Can't connect
+通信できませんでした。電波のよいところでもう一度試してください。	Couldn't connect. Try again somewhere with a better signal.
+部屋を作っています…	Creating room...
+さがしています…	Searching...
+合言葉	Code
+部屋ができた	Room created
+この合言葉を友だちに伝えてください	Tell this code to your friend
+相方を待っています…	Waiting for your partner...
+部屋が見つかりませんでした。合言葉を確かめてください。	Room not found. Check the code.
+第二幕は、部屋を作った人が1人用で解放すると選べます	Act II is available once the room creator unlocks it in solo
+1人用の約2.2倍の難しさ・ふたりで命{3}	About 2.2x solo difficulty · {3} shared lives
+相方が来た！	Your partner joined!
+幕と難易度を選ぶと、ふたり同時に始まります	Pick an act and difficulty to start together
+第二幕{3}	Act II{3}
+第二幕{4}	Act II{4}
+待っています	Waiting
+相方が加護を選ぶのを待っています…	Waiting for your partner to pick a blessing...
+第五夜を越えた！	Cleared Night 5!
+ランキングの記録を待っています…	Waiting for the ranking...
+難易度を変える	Change difficulty
+部屋を作った人が「もう一度」を押すと始まります	Starts when the room creator presses "Retry"
+ランキングには記録されませんでした	Not recorded to the ranking
+ふたりの{0}の最高記録は	Your pair's best for {0}:
+{1}位	#{1}
+/ {2}組	of {2} pairs
+名前が使えないため、ランキングに記録できませんでした	Couldn't record to the ranking because a name can't be used
+ランキングに記録できませんでした	Couldn't save to the ranking
+まだ記録がありません。最初のふたりになろう。	No records yet. Be the first pair!
+つながった！	Connected!
+部屋を作った人が難易度を選ぶのを待っています…	Waiting for the room creator to pick a difficulty...
+その部屋はもういっぱいです。	That room is already full.
+相方が部屋を出ました	Your partner left
+またあとで遊びましょう。	Let's play again later.
+接続が切れました	Disconnected
+相方との通信が途切れました。	Lost connection to your partner.
+狐火夜行 対戦｜和風弾幕シューティング	Kitsunebi Yako Versus — Japanese Bullet-Hell Shooter
+ふたりで、おじゃま弾を送り合う	Send garbage bullets to each other
+ひとりが部屋を作り、もうひとりが合言葉で入る	One creates a room, the other joins with the code
+部屋を作った人が幕と難易度を選ぶと、ふたり同時に始まります。出てくる敵の並びは、ふたりとも同じです。	When the room creator picks an act and difficulty, both start together. Enemy waves are the same for both.
+おじゃま弾を送る	Send garbage bullets
+敵を倒す（ボスは大量）、連鎖25ごと、かすり25回ごと、結界を使うと、相手の画面に紫の「おじゃま弾」が降ります。	Defeating enemies (lots for bosses), every 25 chain, every 25 grazes and using a Barrier drop purple "garbage bullets" on your opponent's screen.
+相殺できる	They cancel out
+相手から届いたおじゃまは、画面の上に紫の点でたまり、少したってから降ってきます。その前に自分が送ると、打ち消し合います。	Incoming garbage gathers as purple dots at the top and falls after a moment. Send your own before then and they cancel out.
+先に命が尽きたほうの負け	Whoever runs out of lives first loses
+勝つと、勝利数ランキングに載ります（勝った数と勝率）。相手より先に第十五夜を越えても勝ちです。加護はそれぞれ自分で選びます。選べる時間は10秒で、過ぎると3枚からランダムに選ばれます。選んでいる間も相手のゲームは進みます。	Wins go on the win ranking (wins and win rate). Clearing Night 15 before your opponent also wins. Each player picks their own blessings: you have 10 seconds, then one of the three is chosen at random. Your opponent's game keeps going while you choose.
+右上の一時停止ボタンで、ふたり同時に止まります。	The pause button at the top right pauses both players.
+相手	Opponent
+・第	· Night
+おじゃま	Garbage
+（あと	(
+秒）	s left)
+送り合い対戦（{0}勝）	Versus ({0} wins)
+あなたの名前	Your name
+合言葉を相手に教える	Give your opponent the code
+相手の部屋に入る	Join opponent's room
+勝利数ランキング	Win ranking
+相手より先に十五夜を越えた！	Cleared Night 15 before your opponent!
+命が尽きた…	Out of lives...
+この合言葉を相手に伝えてください	Tell this code to your opponent
+相手を待っています…	Waiting for your opponent...
+{0} が来た！	{0} joined!
+{3}戦・勝率{4}%	{3} matches · {4}% wins
+{5}勝	{5} wins
+まだ記録がありません。最初の勝者になろう。	No records yet. Be the first winner!
+勝ち	Win
+参加	Join
+勝ち！	Win!
+負け…	Lose...
+あなた	You
+通算	Total
+{8}勝	{8} wins
+が幕と難易度を選ぶのを待っています…	is picking an act and difficulty...
+の命が尽きた！	ran out of lives!
+が先に十五夜を越えた	cleared Night 15 first
+相手が部屋を出ました	Your opponent left
+不戦勝です。	You win by default.
+秒で自動で選ばれます	s until auto-pick
+相手との通信が途切れました。	Lost connection to your opponent.
+合言葉	Code
