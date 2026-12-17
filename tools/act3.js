@@ -2,7 +2,7 @@
 const DIFFS3=[
  {id:'san1',name:'三面鏡',yomi:'サンメンキョウ',sub:'三つの鏡が、もうひとりの自分を映す',spd:1.2,dens:1.45,lives:2,mul:5.5},
  {id:'san2',name:'百鬼騒乱',yomi:'ヒャッキソウラン',sub:'天地がひっくり返る、怪異だらけの夜',spd:1.22,dens:1.5,lives:2,mul:5.5},
- {id:'san3',name:'返し火',yomi:'カエシビ',sub:'かすった弾が、狐火になって返っていく',spd:1.36,dens:2.0,lives:2,mul:5.5}];
+ {id:'san4',name:'百鬼夜宴',yomi:'ヒャッキヤエン',sub:'怪が二つ重なる、宴の夜',spd:1.18,dens:1.38,lives:2,mul:5.5}];
 const UP3=[
  {id:'uts',k:'写',n:'写し身',d:'小さな分身が横について一緒に撃つ（重ねると両側に）',max:2,f:P=>P.uts=(P.uts||0)+1},
  {id:'kae',k:'返',n:'返し火',d:'かすった弾が、ときどき敵を追う狐火になって返る',max:2,f:P=>P.kae=(P.kae||0)+1},
@@ -13,22 +13,30 @@ const UP3=[
  {id:'hik',k:'光',n:'霊光',d:'霊力が満タンのあいだ、攻撃力が30%上がる',max:1,f:P=>P.hik=1},
  {id:'mika',k:'月',n:'三日月',d:'ななめ前にもショットが飛ぶ',max:2,f:P=>P.mika=(P.mika||0)+1}];
 BOSS[7]={name:'雲外鏡',hp:850,ph:[1,.66,.33],r:34};BOSS[8]={name:'百々目鬼',hp:1300,ph:[1,.66,.33],r:32};BOSS[9]={name:'九尾',hp:1650,ph:[1,.75,.5,.25],r:36};
+const EV4=[{k:'mir',n:'鏡写し',d:'鏡の分身が現れる'},{k:'narrow',n:'狭まる夜',d:'左右から闇がせまる'},{k:'rain',n:'狐の嫁入り',d:'空から弾が降ってくる'},{k:'big',n:'膨れ弾',d:'弾が大きくふくらむ'}];
+const EVG={flipV:'c',flipH:'c',inv:'c',dark:'s',zoom:'s',spin:'s',fast:'t',slow:'t',wind:'f',narrow:'f',big:'b',rain:'b',mir:'m'};
+const evOn=k=>G&&G.st===3&&G.di>=1&&G.evs?G.evs.find(e=>e.k===k):null;const evQ=e=>Math.max(0,Math.min(1,e.t/.45,(e.T-e.t)/.45));
 const MIRN=['左右鏡','三つ身','天地鏡'];
 const EV3=[{k:'flipV',n:'天地逆転',d:'空と地がひっくり返った'},{k:'flipH',n:'左右反転',d:'右と左が入れかわった'},{k:'inv',n:'あべこべ',d:'動きが逆になる'},{k:'dark',n:'闇夜',d:'まわりしか見えない'},{k:'fast',n:'早回し',d:'時が速く流れる'},{k:'slow',n:'ゆるり',d:'時がゆっくり流れる'},{k:'wind',n:'神風',d:'強い風が吹く'},{k:'spin',n:'回る夜',d:'夜がぐるぐる回る'},{k:'zoom',n:'大写し',d:'狐に近づいて見える'}];
 /* 鏡の分身 */
 const wrapX=x=>{x=((x%W)+W)%W;return cl(x,8,W-8)};
-const clones3=P=>{if(!G||G.st!==3||G.di!==0||G.over)return[];const m=G.mir||0;let a;
+const clones3=P=>{if(!G||G.st!==3||G.over)return[];if(G.di===2){if(!evOn('mir'))return[];return [[W-P.x,P.y,1]].filter((c,i)=>!((G.brk||[])[i]>0))}if(G.di!==0)return[];const m=G.mir||0;let a;
  if(m===0)a=[[W-P.x,P.y,1]];else if(m===1)a=[[wrapX(P.x+W/3),P.y,1],[wrapX(P.x-W/3),P.y,1]];else a=[[P.x,cl(H-P.y,30,H-30),-1]];
  return a.filter((c,i)=>!((G.brk||[])[i]>0))};
 /* 毎フレームのはじめ */
 const act3Pre=dt=>{if(G.over||G.tut)return dt;const P=G.P;
  if(G.di===0){G.mirT=(G.mirT||0)+dt;if(G.mirT>13&&!G.mirW){G.mirW=1;snd(880,.15,'square',.03)}if(G.mirT>15){G.mirT=0;G.mirW=0;let m;do{m=Math.floor(R()*3)}while(m===G.mir);G.mir=m;G.brk=[];G.ev3n={n:MIRN[m],d:['左右に映る','三匹に増える','上に、さかさまに映る'][m],t:1.6};P.inv=Math.max(P.inv,.7);snd(523,.3,'triangle',.05,1046)}}
- if(G.di===1){G.evT=(G.evT||0)+dt;
-  if(G.ev&&G.evT>7){G.ev=null;G.evT=0;G.ix=1;G.iy=1}
-  else if(!G.ev&&G.evT>(G.wave===1?4:3)){const pool=EV3.filter(e=>e.k!==(G.lastEv||''));const e=pool[Math.floor(R()*pool.length)];G.ev={k:e.k,t:0};G.lastEv=e.k;G.evT=0;G.ev3n={n:'怪：'+e.n,d:e.d,t:1.8};snd(330,.4,'sawtooth',.04,660);P.inv=Math.max(P.inv,.5)}
-  if(G.ev){G.ev.t+=dt;const k=G.ev.k;G.ix=(k==='flipH'||k==='inv')?-1:1;G.iy=(k==='flipV'||k==='inv')?-1:1;
-   if(k==='fast')dt*=1.35;if(k==='slow')dt*=.62;
-   if(k==='wind'){G.wd=Math.sin(G.t*.7)>0?1:-1;P.x=cl(P.x+G.wd*55*dt,8,W-8)}}}
+ if(G.di>=1){G.evT=(G.evT||0)+dt;G.evs=G.evs||[];for(const e of G.evs)e.t+=dt;const n0=G.evs.length;G.evs=G.evs.filter(e=>e.t<e.T);if(G.evs.length<n0){G.evT=0;if(!evOn('mir'))G.brk=[]}
+  const mx=G.di===1?1:(G.wave>=4?2:1),gap=G.wave===1?4:G.evs.length?3.5:(G.di===1?3:2.5);
+  if(G.evs.length<mx&&G.evT>gap){const pool=(G.di===1?EV3:EV3.concat(EV4)).filter(e=>e.k!==(G.lastEv||'')&&!G.evs.some(a=>EVG[a.k]===EVG[e.k]));const e=pool[Math.floor(R()*pool.length)];
+   G.evs.push({k:e.k,t:0,T:7});G.lastEv=e.k;G.evT=0;if(e.k==='mir')G.brk=[];G.ev3n={n:'怪：'+e.n,d:e.d,t:1.8};snd(330,.4,'sawtooth',.04,660);P.inv=Math.max(P.inv,.5)}
+  G.ix=1;G.iy=1;for(const e of G.evs){const k=e.k;if(k==='flipH'||k==='inv')G.ix=-1;if(k==='flipV'||k==='inv')G.iy=-1}
+  let dm=1;for(const e of G.evs){const k=e.k,q=evQ(e);
+   if(k==='fast')dm*=1.35;if(k==='slow')dm*=.62;
+   if(k==='wind'){G.wd=Math.sin(G.t*.7)>0?1:-1;P.x=cl(P.x+G.wd*55*dt,8,W-8)}
+   if(k==='narrow'){const l=75*q;P.x=cl(P.x,8+l,W-8-l)}
+   if(k==='rain'&&q>.6){G.rnT=(G.rnT||0)-dt;if(G.rnT<=0){G.rnT=.17/G.D.dens*1.3;shot(16+R()*(W-32),-6,Math.PI/2+(R()-.5)*.25,80+R()*55,'b',4)}}}
+  dt*=dm}
  if(G.brk)for(let i=0;i<G.brk.length;i++)if(G.brk[i]>0){G.brk[i]-=dt;if(G.brk[i]<=0)snd(1046,.2,'triangle',.04,1568)}
  if(G.ev3n)G.ev3n.t-=dt;return dt};
 /* 撃つときの追加 */
@@ -43,33 +51,34 @@ const act3Bul=(b,d,dt)=>{const P=G.P;
  if(b.bn>0&&(b.x<5||b.x>W-5)){b.a=Math.PI-b.a;b.bn--;b.x=cl(b.x,5,W-5)}
  if(b.eye&&!b.aimed&&b.t>b.eye){b.aimed=1;b.a=aim(b.x,b.y);b.v=b.ev}
  if(b.hm&&b.t<b.hm){let da=aim(b.x,b.y)-b.a;while(da>Math.PI)da-=TAU;while(da<-Math.PI)da+=TAU;b.a+=cl(da,-1.5*dt,1.5*dt)}
- if(G.di===1&&G.ev&&G.ev.k==='wind')b.x+=G.wd*28*dt;
+ if(evOn('wind'))b.x+=G.wd*28*dt;
+ if(G.di===2){const bg=evOn('big');if(bg&&!b.bg){b.bg=1;b.r*=1.55}else if(!bg&&b.bg===1){b.bg=2;b.r/=1.55}}
  if(P.kz&&d<34+10*P.kz&&d>1){const k=70*P.kz*dt/d;b.x+=(b.x-P.x)*k;b.y+=(b.y-P.y)*k}
- if(P.inv<=0&&!G.over&&G.di===0){const m=G.mir||0,all=m===0?[[W-P.x,P.y]]:m===1?[[wrapX(P.x+W/3),P.y],[wrapX(P.x-W/3),P.y]]:[[P.x,cl(H-P.y,30,H-30)]];G.brk=G.brk||[];
+ if(P.inv<=0&&!G.over&&(G.di===0||evOn('mir'))){const m=G.di===2?0:G.mir||0,all=m===0?[[W-P.x,P.y]]:m===1?[[wrapX(P.x+W/3),P.y],[wrapX(P.x-W/3),P.y]]:[[P.x,cl(H-P.y,30,H-30)]];G.brk=G.brk||[];
   for(let i=0;i<all.length;i++){if(G.brk[i]>0)continue;const [x,y]=all[i];if(Math.hypot(b.x-x,b.y-y)<b.r*.72+P.r){G.brk[i]=5;b.dead=1;G.chain=0;G.meter=Math.max(0,G.meter-35);G.noMiss=false;fx(x,y,'#dff6ff',26,150);pop(x,y-20,'鏡が割れた','#9fd4ff');snd(1500,.25,'square',.04,300);G.shake=.25;return 2}}}
  return 0};
 /* かすったとき */
-const act3Graze=b=>{const P=G.P;const ret=G.di===2||(P.kae&&R()<.2*P.kae);if(!ret)return;b.dead=1;G.ret=(G.ret||0)+1;
+const act3Graze=b=>{const P=G.P;const ret=P.kae&&R()<.2*P.kae;if(!ret)return;b.dead=1;G.ret=(G.ret||0)+1;
  G.pb.push({x:b.x,y:b.y,vx:(R()-.5)*120,vy:-160,d:P.dmg*(.5+.3*(P.kae||0)),h:1,l:2.6,r3:1});if(R()<.5)G.fx.push({x:b.x,y:b.y,vx:0,vy:-40,l:.35,m:.35,c:'#ffd36a'})};
 /* 画面のゆがみ（百鬼騒乱） */
-const act3View=()=>{if(G.di!==1||!G.ev)return;const k=G.ev.k,t=G.ev.t,e=Math.min(1,t/.45),out=G.evT>6.55?Math.max(0,(7-G.evT)/.45):1,q=Math.min(e,out);
+const act3View=()=>{if(G.di<1||!G.evs)return;for(const ev of G.evs){const k=ev.k,t=ev.t,q=evQ(ev);
  if(k==='flipV'){const s=Math.cos(Math.PI*q);cx.translate(0,H/2);cx.scale(1,s);cx.translate(0,-H/2)}
  else if(k==='flipH'){const s=Math.cos(Math.PI*q);cx.translate(W/2,0);cx.scale(s,1);cx.translate(-W/2,0)}
  else if(k==='spin'){cx.translate(W/2,H/2);cx.rotate(Math.sin(t*.8)*.42*q);cx.translate(-W/2,-H/2)}
- else if(k==='zoom'){const z=1+.38*q,P=G.P;cx.translate(P.x,P.y);cx.scale(z,z);cx.translate(-P.x,-P.y)}};
+ else if(k==='zoom'){const z=1+.38*q,P=G.P;cx.translate(P.x,P.y);cx.scale(z,z);cx.translate(-P.x,-P.y)}}};
 /* 分身・鏡・雷などを描く */
 const act3Draw=()=>{const P=G.P;
- if(G.di===0&&!G.over){const m=G.mir||0,blink=G.mirW?(.4+.4*Math.sin(G.t*30)):.25;cx.strokeStyle=`rgba(200,235,255,${blink})`;cx.lineWidth=2;cx.setLineDash([6,6]);cx.beginPath();
+ if((G.di===0||evOn('mir'))&&!G.over){const m=G.di===2?0:G.mir||0,blink=G.mirW?(.4+.4*Math.sin(G.t*30)):.25;cx.strokeStyle=`rgba(200,235,255,${blink})`;cx.lineWidth=2;cx.setLineDash([6,6]);cx.beginPath();
   if(m===0){cx.moveTo(W/2,0);cx.lineTo(W/2,H)}else if(m===1){cx.moveTo(W/3,0);cx.lineTo(W/3,H);cx.moveTo(2*W/3,0);cx.lineTo(2*W/3,H)}else{cx.moveTo(0,H/2);cx.lineTo(W,H/2)}cx.stroke();cx.setLineDash([]);
   const al=P.inv>0&&Math.floor(G.t*20)%2?.25:.72;for(const [x,y,dir] of clones3(P)){cx.save();cx.globalAlpha=al;cx.translate(x,y);if(dir<0)cx.scale(1,-1);SPR.fox(cx,G.t+1);cx.restore();cx.globalAlpha=1;cx.fillStyle='#9fd4ff';cx.beginPath();cx.arc(x,y,P.r+1.6,0,TAU);cx.fill();cx.fillStyle='#fff';cx.beginPath();cx.arc(x,y,P.r,0,TAU);cx.fill()}}
  if(P.uts&&!G.over){for(const s of(P.uts>1?[-1,1]:[-1])){cx.save();cx.globalAlpha=.6;cx.translate(P.x+s*22,P.y+4);cx.scale(.5,.5);SPR.fox(cx,G.t+2);cx.restore()}cx.globalAlpha=1}
  const B=G.en.find(e=>e.boss===7&&e.ph===2);if(B){for(const s of[-1,1]){cx.save();cx.globalAlpha=.4;cx.translate(B.x+s*110,B.y);SPR.b7(cx,B.t);cx.restore()}cx.globalAlpha=1}};
 const act3Over=()=>{if(G.bolts){cx.strokeStyle='#fff7c2';cx.lineWidth=2.5;for(const z of G.bolts){cx.globalAlpha=z.l/.14;cx.beginPath();cx.moveTo(z.x,z.y);for(let i=1;i<6;i++){const q=i/6;cx.lineTo(z.x+(z.tx-z.x)*q+(R()-.5)*18,z.y+(z.ty-z.y)*q)}cx.lineTo(z.tx,z.ty);cx.stroke();z.l-=1/60}cx.globalAlpha=1;G.bolts=G.bolts.filter(z=>z.l>0)}
- if(G.di===1&&G.ev&&G.ev.k==='dark'){const P=G.P,q=Math.min(1,G.ev.t/.6,(7-G.evT)/.5);const g=cx.createRadialGradient(P.x,P.y,40,P.x,P.y,120);g.addColorStop(0,'rgba(5,3,10,0)');g.addColorStop(1,`rgba(5,3,10,${.93*q})`);cx.fillStyle=g;cx.fillRect(-50,-50,W+100,H+100);
+ const nw=evOn('narrow');if(nw){const l=75*evQ(nw);cx.fillStyle='rgba(8,4,14,.92)';cx.fillRect(-60,-60,l+60,H+120);cx.fillRect(W-l,-60,l+60,H+120);cx.fillStyle='#ff5a7a';for(let y=-20;y<H+20;y+=18){const o=Math.sin(G.t*4+y*.05)*3;cx.beginPath();cx.moveTo(l,y);cx.lineTo(l+7+o,y+9);cx.lineTo(l,y+18);cx.moveTo(W-l,y);cx.lineTo(W-l-7-o,y+9);cx.lineTo(W-l,y+18);cx.fill()}}
+ const dk=evOn('dark');if(dk){const P=G.P,q=evQ(dk);const g=cx.createRadialGradient(P.x,P.y,40,P.x,P.y,120);g.addColorStop(0,'rgba(5,3,10,0)');g.addColorStop(1,`rgba(5,3,10,${.93*q})`);cx.fillStyle=g;cx.fillRect(-50,-50,W+100,H+100);
   cx.globalAlpha=.32*q;for(const b of G.eb){cx.fillStyle=COL[b.c][0];cx.fillRect(b.x-1.5,b.y-1.5,3,3)}cx.globalAlpha=1}};
 const act3Hud=()=>{if(G.di===0)txt('鏡：'+MIRN[G.mir||0]+(G.mirW?'（変わる！）':''),W-10,40,11,G.mirW?'#ffb347':'#9fd4ff','right');
- if(G.di===1&&G.ev){const e=EV3.find(x=>x.k===G.ev.k);txt('怪：'+e.n+' '+Math.max(0,Math.ceil(7-G.evT)),W-10,40,11,'#ff8a70','right')}
- if(G.di===2)txt('返し火 '+(G.ret||0),W-10,40,11,'#ffd36a','right');
+ if(G.di>=1&&G.evs)G.evs.forEach((ev,i)=>{const e=EV3.concat(EV4).find(x=>x.k===ev.k);txt('怪：'+e.n+' '+Math.max(0,Math.ceil(ev.T-ev.t)),W-10,40+i*14,11,'#ff8a70','right')});
  if(G.ev3n&&G.ev3n.t>0){cx.globalAlpha=Math.min(1,G.ev3n.t*2);cx.font='26px "Dela Gothic One",sans-serif';cx.textAlign='center';cx.fillStyle='#0b0710';cx.fillText(G.ev3n.n,W/2+2,H*.32+2);cx.fillStyle='#ffb347';cx.fillText(G.ev3n.n,W/2,H*.32);txt(G.ev3n.d,W/2,H*.32+24,13,'#f3e9d2','center');cx.globalAlpha=1}};
 /* 背景 */
 const drawBg3=t=>{const r=G?G.di:0;const g=cx.createLinearGradient(0,0,0,H);
