@@ -40,3 +40,7 @@
 - 攻撃できない狐が、妖怪どうしをぶつけたり石灯籠・壁に突っこませたりして倒すアクション。全十二夜、主は第四・八・十二夜。リンクだけ（noindex）。
 - 世界ランキングは Supabase の `bakashi_scores`（bakashi_submit・bakashi_top・bakashi_myrank）。1夜あたり平均60万点×難易度の倍率まで、同じ人は10秒あける。
 - ソースは `tools/bakashi/`（game.js＝ルール、ui.js＝描画と画面）。妖怪の絵は `tools/fuda/art.js` を共有。`python3 tools/bakashi/build.py` で作る。
+
+### 時の狐 `toki/`・鏡の狐 `kagami/`・影渡り `kage/`
+- 3つとも共通の土台 `tools/arcade/shell.js`（タイトル・難易度・操作・結果・世界ランキング）の上に、それぞれ `toki.js` `kagami.js` `kage.js` をのせている。`python3 tools/arcade/build.py` で3つとも作る。リンクだけ（noindex）。
+- 世界ランキングは Supabase の `arcade_scores`（game 列で区別。arcade_submit・arcade_top・arcade_myrank）。1面あたりの上限：時の狐 20万、鏡・影 8万 ×難易度の倍率（1・2・4）。
