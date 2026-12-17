@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>狐火夜行 対戦｜和風弾幕シューティング</title>
-<meta name="description" content="狐火を操って百鬼夜行の弾幕をくぐり抜ける、無料で遊べる和風シューティング。全15夜・第二幕・世界ランキング・ふたりで協力・送り合い対戦・スキンが出る狐みくじつき。スマホでもPCでもブラウザですぐ遊べます。">
+<meta name="description" content="狐火を操って百鬼夜行の弾幕をくぐり抜ける、無料で遊べる和風シューティング。全15夜・第二幕・第三幕・世界ランキング・ふたりで協力・送り合い対戦・スキンが出る狐みくじつき。スマホでもPCでもブラウザですぐ遊べます。">
 <link rel="canonical" href="https://haruki-111.github.io/games/kitsune/">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -329,10 +329,10 @@ if(save.r3v!==2){for(const id of['san1','san2','san3','san4']){if(save.best)dele
 const st3U=()=>!!(save.u3||['nami2','oni2','shura2','mugen2'].some(id=>(save.wave[id]||0)>=6||(save.clear||{})[id]));
 /* 第三幕は今はテスト中：決まった端末だけ（端末IDのSHA-256） */
 const OK3H=['8cab3671ba03dfb25b4eb0bfe9709a6a9d7e9f309048ca0e6b3d5dbdada5361a','9a3cc78ae07ad534ff8b7586c65b31a6f914bf3da37f7ccb141a1df0d053d2d3','d609e71bd533f083ba57803e273cdbc64aaf1507db17824aea4c5946f54ea5c3'];
-let ok3=false;
+let ok3=true;try{document.body.classList.add('ok3')}catch(e){}
 const st3Ok=()=>ok3&&st3U();
 const yaenOk=()=>['san1','san2'].every(id=>(save.wave[id]||0)>=11||(save.clear||{})[id]);
-const RK3=false;/* 第三幕のランキング：調整が終わったら true にもどす */
+const RK3=true;/* 第三幕のランキング：調整が終わったら true にもどす */
 const CLRN=RK3?9:6;
 const ORD=st=>st===3?[0,1,2]:DL(st).map((x,i)=>i);
 const KAN=['','一','二','三','四','五','六','七','八','九','十','十一','十二','十三','十四','十五'];
