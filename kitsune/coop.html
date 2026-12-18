@@ -336,6 +336,7 @@ const st3Ok=()=>ok3&&st3U();
 const yaenOk=()=>['san1','san2'].every(id=>(save.wave[id]||0)>=11||(save.clear||{})[id]);
 const RK3=true;/* 第三幕のランキング：調整が終わったら true にもどす */
 const CLRN=RK3?9:6;
+const SHUF=()=>!/coop|versus/.test(location.pathname)&&G&&!G.tut;
 const ORD=st=>st===3?[0,1,2]:DL(st).map((x,i)=>i);
 /* ふたりプレイは1人用の約2.2倍の難しさ（弾の速さ×1.2、弾の数×1.53） */
 for(const d of DIFFS.concat(DIFFS2)){d.spd*=1.2;d.dens*=1.53}

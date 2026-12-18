@@ -334,6 +334,7 @@ const st3Ok=()=>ok3&&st3U();
 const yaenOk=()=>['san1','san2'].every(id=>(save.wave[id]||0)>=11||(save.clear||{})[id]);
 const RK3=true;/* 第三幕のランキング：調整が終わったら true にもどす */
 const CLRN=RK3?9:6;
+const SHUF=()=>!/coop|versus/.test(location.pathname)&&G&&!G.tut;
 const ORD=st=>st===3?[0,1,2]:DL(st).map((x,i)=>i);
 const KAN=['','一','二','三','四','五','六','七','八','九','十','十一','十二','十三','十四','十五'];
 

@@ -431,6 +431,7 @@ const st3Ok=()=>ok3&&st3U();
 const yaenOk=()=>['san1','san2'].every(id=>(save.wave[id]||0)>=11||(save.clear||{})[id]);
 const RK3=true;/* 第三幕のランキング：調整が終わったら true にもどす */
 const CLRN=RK3?9:6;
+const SHUF=()=>!/coop|versus/.test(location.pathname)&&G&&!G.tut;
 const ORD=st=>st===3?[0,1,2]:DL(st).map((x,i)=>i);
 const KAN=['','一','二','三','四','五','六','七','八','九','十','十一','十二','十三','十四','十五'];
 
@@ -1055,7 +1056,6 @@ const title=()=>{document.body.classList.remove('full');fsExit();mode='title';G=
  <div class="row" style="margin:0 0 12px;flex-wrap:nowrap"><a class="btn" href="coop.html" style="flex:1;display:flex;align-items:center;justify-content:center;min-height:48px;text-decoration:none">ふたりで協力</a><a class="btn" href="versus.html" style="flex:1;display:flex;align-items:center;justify-content:center;min-height:48px;text-decoration:none;background:#7a3fd1">送り合い対戦</a></div>
  <p class="ctl">なぞって移動・攻撃は自動・弾にかすって霊力をためる${save.tut?'（<button data-tut="1" style="min-height:0;padding:0;color:var(--jade);text-decoration:underline;font-size:13px">練習する</button>）':''}<br>PC：矢印/WASD・Shiftで低速・Xで結界・Pで一時停止</p>
  <p class="ctl"><button data-xfer="1" style="min-height:0;padding:0;color:var(--jade);text-decoration:underline;font-size:13px">データの引き継ぎ（機種変更など）</button>　<a href="../about.html" style="color:var(--mute);font-size:13px">このサイトについて</a></p></div>`)};
-const SHUF=()=>!/coop|versus/.test(location.pathname)&&G&&!G.tut;
 const openUp=(re,second)=>{mode='up';if(!re&&!second)G.picksLeft=(G.st>=2&&[4,5,9,10,14].includes(G.wave))?2:1;if(!re)G.second=!!second;setTimeout(()=>{if(G){G.unlock2=0;G.unlock3=0}},0);bombB.classList.remove('on');const P=G.P;
  let pick;if(re&&Array.isArray(G.picks)&&G.picks.length)pick=G.picks.map(id=>UPS().find(u=>u.id===id)).filter(Boolean);else{let pool=UPS().filter(u=>(P.lv[u.id]||0)<u.max&&(!u.ok||u.ok(P)));if(G.shEx){const p2=pool.filter(u=>!G.shEx.includes(u.id));if(p2.length>=3)pool=p2;G.shEx=null}pick=[];while(pick.length<3&&pool.length)pick.push(pool.splice(Math.floor(R()*pool.length),1)[0])}
  G.picks=pick.map(u=>u.id);G.stage='up';saveRun();
