@@ -929,7 +929,7 @@ const draw=()=>{if(OX>1||OY>1)gapFill();cx.setTransform(S,0,0,S,OX,OY);
  txt((G.st===2?'弐・':'')+'第'+KAN[G.wave]+'夜',W-10,22,15,'#f3e9d2','right');
  if(NET&&VS.op){const o=VS.op;txt('相手 '+(NET.pname||''),W-54,40,11,'#b5a690','right');txt('命'+o.l+'・'+fmt(o.s)+'・第'+KAN[cl(o.w||1,1,15)]+'夜',W-54,54,11,o.l<=1?'#ff8a70':'#f3e9d2','right')}
  if(NET&&VS.in>0){const n=Math.min(30,Math.ceil(VS.in));cx.fillStyle='rgba(180,140,255,.18)';cx.fillRect(8,58,n*9+8,12);cx.fillStyle='#b48cff';for(let i=0;i<n;i++){cx.beginPath();cx.arc(16+i*9,64,3.4,0,TAU);cx.fill()}txt('おじゃま '+Math.ceil(VS.in)+(VS.inT>0?'（あと'+VS.inT.toFixed(1)+'秒）':''),12,84,11,'#b48cff')}
- for(let i=0;i<G.P.lives;i++){cx.save();cx.translate(16+i*18,H-34);cx.scale(.55,.55);SPR.fox(cx,G.t);cx.restore()}
+ for(let i=0;i<G.P.lives;i++){cx.save();cx.translate(save.bleft?W-16-i*18:16+i*18,H-34);cx.scale(.55,.55);SPR.fox(cx,G.t);cx.restore()}
  cx.fillStyle='#2a1f2e';cx.fillRect(10,H-14,W-20,5);cx.fillStyle=G.meter>=100?'#58e6c0':'#3fa58a';cx.fillRect(10,H-14,(W-20)*G.meter/100,5);
  txt(G.meter>=100?'結界 準備よし':'霊力',W/2,H-19,11,G.meter>=100?'#58e6c0':'#b5a690','center');
  const B=G.en.find(e=>e.boss);

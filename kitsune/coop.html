@@ -940,7 +940,7 @@ const draw=()=>{if(OX>1||OY>1)gapFill();cx.setTransform(S,0,0,S,OX,OY);
  txt(G.score.toLocaleString(),10,22,18);if(NET&&NET.lag)txt('通信が不安定…',W/2,H*.3,13,'#ff8a70','center');
  const m=mult();if(m>1)txt('連鎖 ×'+m.toFixed(1),10,40,12,'#58e6c0');
  txt((G.st===3?'参・':G.st===2?'弐・':'')+'第'+KAN[G.wave]+'夜',W-10,22,15,'#f3e9d2','right');if(G.st===3)act3Hud();
- for(let i=0;i<G.P.lives;i++){cx.save();cx.translate(16+i*18,H-34);cx.scale(.55,.55);SPR.fox(cx,G.t);cx.restore()}
+ for(let i=0;i<G.P.lives;i++){cx.save();cx.translate(save.bleft?W-16-i*18:16+i*18,H-34);cx.scale(.55,.55);SPR.fox(cx,G.t);cx.restore()}
  cx.fillStyle='#2a1f2e';cx.fillRect(10,H-14,W-20,5);cx.fillStyle=G.meter>=100?'#58e6c0':'#3fa58a';cx.fillRect(10,H-14,(W-20)*G.meter/100,5);
  if(G.P2&&G.P2.on&&G.meter>=100&&!G.over){const near=Math.hypot(G.P.x-G.P2.x,G.P.y-G.P2.y)<48;txt(near?'重なっている！今なら合体結界':'2匹を重ねて結界で合体技',W/2,H-30,11,near?'#f2c14e':'#b5a690','center')}
  txt(G.meter>=100?'結界 準備よし':'霊力',W/2,H-19,11,G.meter>=100?'#58e6c0':'#b5a690','center');
