@@ -1003,11 +1003,19 @@ const drawP=()=>{const P=G.P;if(G.over)return;if(P.inv>0&&Math.floor(G.t*20)%2)c
 
 const txt=(s,x,y,sz,c,al)=>{cx.font=`700 ${sz}px "Zen Kaku Gothic New",sans-serif`;cx.textAlign=al||'left';cx.fillStyle='#0b0710';cx.fillText(s,x+1,y+1);cx.fillStyle=c||'#f3e9d2';cx.fillText(s,x,y)};
 
-const GAPC={k:'',g:null};
+const GAPC={k:'',c:null};
+const gapArt=(r,w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const o=c.getContext('2d');
+ const C={'1':['#170c1d','#07131b'],'2':['#0a2a44','#020b14'],'30':['#0b1632','#22355a'],'31':['#220a26','#40122e'],'32':['#1c1232','#3e2614'],'3t':['#0e0c26','#2c1c3e']}[r]||['#07040a','#07040a'];
+ const g=o.createLinearGradient(0,0,0,h);g.addColorStop(0,C[0]);g.addColorStop(1,C[1]);o.fillStyle=g;o.fillRect(0,0,w,h);
+ let sd=7;const rn=()=>(sd=(sd*16807)%2147483647)/2147483647;const u=Math.max(1,w/400),n=Math.round(w*h/(1800*u*u));
+ if(r==='2'){o.fillStyle='rgba(160,220,255,.05)';for(let i=0;i<6;i++){const x=rn()*w;o.beginPath();o.moveTo(x-14*u,0);o.lineTo(x+14*u,0);o.lineTo(x+70*u,h);o.lineTo(x+20*u,h);o.fill()}
+  o.strokeStyle='rgba(200,240,255,.3)';o.lineWidth=u;for(let i=0;i<n;i++){o.beginPath();o.arc(rn()*w,rn()*h,(1+rn()*2.5)*u,0,Math.PI*2);o.stroke()}}
+ else{o.fillStyle=r==='1'?'#f3e9d2':'#fff';for(let i=0;i<n;i++){o.globalAlpha=.2+rn()*.45;const z=(rn()<.8?1:2)*u;o.fillRect(rn()*w,rn()*h,z,z)}o.globalAlpha=1}
+ o.fillStyle='rgba(0,0,0,.22)';o.fillRect(0,0,w,h);return c};
 const gapFill=()=>{const r=G&&mode!=='title'?(G.st===3?'3'+G.di:G.st===2?'2':'1'):(TS===3?'3t':TS===2?'2':'1');const k=r+cv.width+'x'+cv.height;
- if(GAPC.k!==k){const C={'1':['#100816','#050d13'],'2':['#071e31','#01080e'],'30':['#08101f','#18253f'],'31':['#18071b','#2d0d20'],'32':['#140d23','#2c1b0e'],'3t':['#0a081b','#1f142c']}[r]||['#07040a','#07040a'];
-  const g=cx.createLinearGradient(0,0,0,cv.height);g.addColorStop(0,C[0]);g.addColorStop(1,C[1]);GAPC.k=k;GAPC.g=g}
- cx.setTransform(1,0,0,1,0,0);cx.fillStyle=GAPC.g;const gw=W*S,gh=H*S;if(OX>1){cx.fillRect(0,0,Math.ceil(OX)+1,cv.height);cx.fillRect(Math.floor(OX+gw)-1,0,cv.width,cv.height)}if(OY>1){cx.fillRect(0,0,cv.width,Math.ceil(OY)+1);cx.fillRect(0,Math.floor(OY+gh)-1,cv.width,cv.height)}};
+ if(GAPC.k!==k){GAPC.c=gapArt(r,cv.width,cv.height);GAPC.k=k}
+ cx.setTransform(1,0,0,1,0,0);const c=GAPC.c,gw=W*S,gh=H*S,d=(x,y,w,h)=>{x=Math.max(0,Math.floor(x));y=Math.max(0,Math.floor(y));w=Math.min(cv.width-x,Math.ceil(w));h=Math.min(cv.height-y,Math.ceil(h));if(w>0&&h>0)cx.drawImage(c,x,y,w,h,x,y,w,h)};
+ if(OX>1){d(0,0,OX+1,cv.height);d(OX+gw-1,0,cv.width,cv.height)}if(OY>1){d(0,0,cv.width,OY+1);d(0,OY+gh-1,cv.width,cv.height)}};
 const draw=()=>{if(OX>1||OY>1)gapFill();cx.setTransform(S,0,0,S,OX,OY);
  if(G&&G.shake>0)cx.translate((R()-.5)*8*G.shake,(R()-.5)*8*G.shake);
  const t=G&&mode!=='title'?G.t:bgT;document.body.classList.toggle('sea',mode==='title'&&TS===2);document.body.classList.toggle('moon',mode==='title'&&TS===3);if(G&&G.st===3&&mode!=='title')act3View();{const bg=(G&&G.st===3&&mode!=='title'||mode==='title'&&TS===3?drawBg3:G&&G.st===2&&mode!=='title'?drawBg2:drawBg);bg(t);}
