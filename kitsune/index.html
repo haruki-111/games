@@ -247,10 +247,10 @@ html{scroll-padding-top:12px}
   <p class="note">第二幕は敵の弾が少しだけ速く・多くなるかわりに、新しい加護が7種類加わり、ボスの前後の夜には加護を2つ選べます。スコア倍率は1.5倍です。<span class="a3">第三幕は下の表のとおりです。</span>弾の速さと数は、並を1としたときの倍率です。難しさの目安は「弾の数 × 弾の速さ² × 命の少なさ」から計算した理論上の値です。夜が進むごとに、弾は少しずつ速くなります。</p>
 <div class="a3">
   <table class="tb"><tr><th>第三幕</th><th>月見の参道</th><th>雲上の怪橋</th><th>月宮の宴</th></tr>
-  <tr><td>弾の速さ</td><td>約1.07倍</td><td>約1.12倍</td><td>約1.17倍</td></tr>
-  <tr><td>弾の数</td><td>約1.1倍</td><td>約1.2倍</td><td>約1.3倍</td></tr>
-  <tr><td>命</td><td>3</td><td>3</td><td>3</td></tr>
-  <tr><td>スコア倍率</td><td><b>2倍</b></td><td><b>2倍</b></td><td><b>2倍</b></td></tr>
+  <tr><td>弾の速さ</td><td>約0.85倍</td><td>約0.9倍</td><td>約0.95倍</td></tr>
+  <tr><td>弾の数</td><td>約0.83倍</td><td>約0.89倍</td><td>約0.94倍</td></tr>
+  <tr><td>命</td><td>4</td><td>4</td><td>4</td></tr>
+  <tr><td>スコア倍率</td><td><b>1倍</b></td><td><b>1倍</b></td><td><b>1倍</b></td></tr>
   <tr><td>最後のボス</td><td>雲外鏡</td><td>百々目鬼</td><td>九尾</td></tr></table>
   <div class="box"><b>月見の参道</b>：小さな怪だけが、1つずつゆっくり起きる（6秒）。操作が逆になる怪は出ない。早回し・ゆるり・神風・大写し・狐の嫁入りのほかに、助けてくれる怪もある：満月（霊力が2倍たまる）・流れ星（星を取ると得点と霊力）。</div>
   <div class="box"><b>雲上の怪橋</b>：第一〜四夜は「今夜の怪」が1種類だけ起きる（左右反転→闇夜→天地逆転→神風）。第五夜からはランダム。3秒ごとに「怪」が起き、7秒つづく。怪は9種類：天地逆転（上下がひっくり返り操作も逆）・左右反転・あべこべ（上下左右とも操作が逆。始まると弾が半分消え、あいだは弾が半分・0.75倍の速さ）・闇夜（まわりしか見えない）・早回し（時間が1.35倍）・ゆるり（時間が0.62倍）・神風（狐も弾も横に流される）・回る夜・大写し。怪が起きた瞬間は少しだけ無敵。</div>
@@ -594,7 +594,7 @@ const spawn=e=>{
   if(!save.seen[e.id]){save.seen[e.id]=1;store();drawZukan()}snd(110,1.2,'sawtooth',.05,55);return}
  const d=KD[e.k],hm=1+G.wave*.09,o={k:e.k,hp:d.hp*hm,max:d.hp*hm,sc:d.sc,r:d.r,t:0,cd:.5+R()*.6,s:e.s||1,hf:0};
  const bk={kappa:'wisp',funa:'kasa',kurage:'lantern',ei:'kama'}[e.k]||e.k;
- if(G.st===3){const m=[1,1.05,1.1][G.di]||1;o.hp*=m;o.max*=m}
+ if(G.st===3){const m=[.85,.9,.95][G.di]||.9;o.hp*=m;o.max*=m}
  if(bk==='wisp'){o.x=o.x0=e.x;o.y=-20}
  if(bk==='kasa'){o.x=e.s>0?-20:W+20;o.y=o.y0=e.y}
  if(bk==='lantern'){o.x=e.tx;o.y=-30;o.ty=e.ty}
@@ -602,9 +602,9 @@ const spawn=e=>{
  G.en.push(o);if(G.st===2&&!save.seen[e.k]){save.seen[e.k]=1;store();drawZukan()}if(G.st===3&&!save.seen['s3'+e.k]){save.seen['s3'+e.k]=1;store();drawZukan()}};
 /* ===== 第三幕「月の都へ」 ===== */
 const DIFFS3=[
- {id:'san1',name:'月見の参道',yomi:'ツキミノサンドウ',sub:'ゆるい怪と、助けてくれる月の夜',spd:.88,dens:.8,lives:3,mul:2},
- {id:'san2',name:'雲上の怪橋',yomi:'ウンジョウノカイキョウ',sub:'今夜の怪を覚えて、怪異の夜をくぐれ',spd:.92,dens:.86,lives:3,mul:2},
- {id:'san4',name:'月宮の宴',yomi:'ゲッキュウノウタゲ',sub:'大きな怪が重なる、月の都の宴',spd:.96,dens:.92,lives:3,mul:2}];
+ {id:'san1',name:'月見の参道',yomi:'ツキミノサンドウ',sub:'ゆるい怪と、助けてくれる月の夜',spd:.7,dens:.6,lives:4,mul:1},
+ {id:'san2',name:'雲上の怪橋',yomi:'ウンジョウノカイキョウ',sub:'今夜の怪を覚えて、怪異の夜をくぐれ',spd:.74,dens:.64,lives:4,mul:1},
+ {id:'san4',name:'月宮の宴',yomi:'ゲッキュウノウタゲ',sub:'大きな怪が重なる、月の都の宴',spd:.78,dens:.68,lives:4,mul:1}];
 const UP3=[
  {id:'uts',k:'写',n:'写し身',d:'小さな分身が横について一緒に撃つ（重ねると両側に）',max:2,f:P=>P.uts=(P.uts||0)+1},
  {id:'kae',k:'返',n:'返し火',d:'かすった弾が、ときどき敵を追う狐火になって返る',max:2,f:P=>P.kae=(P.kae||0)+1},

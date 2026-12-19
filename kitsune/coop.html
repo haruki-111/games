@@ -502,7 +502,7 @@ const spawn=e=>{G.eid=(G.eid||0)+1;
   if(!save.seen[e.id]){save.seen[e.id]=1;store();drawZukan()}snd(110,1.2,'sawtooth',.05,55);return}
  const d=KD[e.k],hm=(1+G.wave*.09)*1.5,o={id:G.eid,k:e.k,hp:d.hp*hm,max:d.hp*hm,sc:d.sc,r:d.r,t:0,cd:.5+R()*.6,s:e.s||1,hf:0};
  const bk={kappa:'wisp',funa:'kasa',kurage:'lantern',ei:'kama'}[e.k]||e.k;
- if(G.st===3){const m=[1,1.05,1.1][G.di]||1;o.hp*=m;o.max*=m}
+ if(G.st===3){const m=[.85,.9,.95][G.di]||.9;o.hp*=m;o.max*=m}
  if(bk==='wisp'){o.x=o.x0=e.x;o.y=-20}
  if(bk==='kasa'){o.x=e.s>0?-20:W+20;o.y=o.y0=e.y}
  if(bk==='lantern'){o.x=e.tx;o.y=-30;o.ty=e.ty}
@@ -510,9 +510,9 @@ const spawn=e=>{G.eid=(G.eid||0)+1;
  G.en.push(o);if(G.st===2&&!save.seen[e.k]){save.seen[e.k]=1;store();drawZukan()}if(G.st===3&&!save.seen['s3'+e.k]){save.seen['s3'+e.k]=1;store();drawZukan()}};
 /* ===== 第三幕「月の都へ」 ===== */
 const DIFFS3=[
- {id:'san1',name:'月見の参道',yomi:'ツキミノサンドウ',sub:'ゆるい怪と、助けてくれる月の夜',spd:.88,dens:.8,lives:3,mul:2},
- {id:'san2',name:'雲上の怪橋',yomi:'ウンジョウノカイキョウ',sub:'今夜の怪を覚えて、怪異の夜をくぐれ',spd:.92,dens:.86,lives:3,mul:2},
- {id:'san4',name:'月宮の宴',yomi:'ゲッキュウノウタゲ',sub:'大きな怪が重なる、月の都の宴',spd:.96,dens:.92,lives:3,mul:2}];
+ {id:'san1',name:'月見の参道',yomi:'ツキミノサンドウ',sub:'ゆるい怪と、助けてくれる月の夜',spd:.7,dens:.6,lives:4,mul:1},
+ {id:'san2',name:'雲上の怪橋',yomi:'ウンジョウノカイキョウ',sub:'今夜の怪を覚えて、怪異の夜をくぐれ',spd:.74,dens:.64,lives:4,mul:1},
+ {id:'san4',name:'月宮の宴',yomi:'ゲッキュウノウタゲ',sub:'大きな怪が重なる、月の都の宴',spd:.78,dens:.68,lives:4,mul:1}];
 const UP3=[
  {id:'uts',k:'写',n:'写し身',d:'小さな分身が横について一緒に撃つ（重ねると両側に）',max:2,f:P=>P.uts=(P.uts||0)+1},
  {id:'kae',k:'返',n:'返し火',d:'かすった弾が、ときどき敵を追う狐火になって返る',max:2,f:P=>P.kae=(P.kae||0)+1},
