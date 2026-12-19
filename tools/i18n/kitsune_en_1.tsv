@@ -74,8 +74,8 @@
 難しさの目安	Rough difficulty
 約7	about 7
 約35	about 35
-第二幕は敵の弾が少しだけ速く・多くなるかわりに、新しい加護が7種類加わり、ボスの前後の夜には加護を2つ選べます。スコア倍率は1.5倍です。第三幕は下の表のとおりです。弾の速さと数は、並を1としたときの倍率です。難しさの目安は「弾の数 × 弾の速さ² × 命の少なさ」から計算した理論上の値です。夜が進むごとに、弾は少しずつ速くなります。	In Act II enemy bullets are a little faster and more numerous, but 7 new blessings are added and you pick 2 blessings on the nights around bosses. Score multiplier is 1.5x. Act III is in the table below. Bullet speed and count are relative to Normal. Rough difficulty is a theoretical value from "bullet count × speed² × fewer lives". Bullets get a little faster every night.
-第三幕	Act III
+第二幕は敵の弾が少しだけ速く・多くなるかわりに、新しい加護が7種類加わり、ボスの前後の夜には加護を2つ選べます。スコア倍率は1.5倍です。特別1は下の表のとおりです。弾の速さと数は、並を1としたときの倍率です。難しさの目安は「弾の数 × 弾の速さ² × 命の少なさ」から計算した理論上の値です。夜が進むごとに、弾は少しずつ速くなります。	In Act II enemy bullets are a little faster and more numerous, but 7 new blessings are added and you pick 2 blessings on the nights around bosses. Score multiplier is 1.5x. Special 1 is in the table below. Bullet speed and count are relative to Normal. Rough difficulty is a theoretical value from "bullet count × speed² × fewer lives". Bullets get a little faster every night.
+特別1	Special 1
 雲上の怪橋	Cloud Bridge of Omens
 月見の参道	Moonlit Approach
 月宮の宴	Moon Palace Feast
@@ -132,7 +132,7 @@
 結界のダメージ+50%、無敵+1.2秒	Barrier damage +50%, invincibility +1.2s
 吸霊	Soul Drain
 敵を倒したときの霊力が+3	+3 Spirit per enemy defeated
-第三幕で増える加護	Blessings added in Act III
+特別1で増える加護	Blessings added in Special 1
 写し身	Twin Image
 小さな分身が横について一緒に撃つ（2回目で両側に）	A small clone fires beside you (both sides at level 2)
 返し火	Return Fire
@@ -150,7 +150,7 @@
 霊力が満タンのあいだ、攻撃力 +30%	Attack +30% while Spirit is full
 三日月	Crescent
 ななめ前にもショットが飛ぶ	Also fires diagonally forward
-3枚の中から選びます。最大まで取った加護は出てこなくなります。第二幕と第三幕では、第四・五・九・十・十四夜のあと（ボスの前とボスの夜）に加護を2つ選べます。第三幕では、第一幕・第二幕・第三幕の加護がすべて出てきます。1回のプレイにつき1回だけ、「加護を引き直す」で3枚を別の加護に入れかえられます（ふたりで協力・送り合い対戦ではなし）。	Pick one of three. Maxed blessings stop appearing. In Acts II and III you pick 2 blessings after nights 4, 5, 9, 10 and 14 (before and after bosses). Act III offers blessings from all three acts. Once per run you can use "Reroll blessings" to swap the three cards for others (not in Co-op or Versus).
+3枚の中から選びます。最大まで取った加護は出てこなくなります。第二幕と特別1では、第四・五・九・十・十四夜のあと（ボスの前とボスの夜）に加護を2つ選べます。特別1では、第一幕・第二幕・特別1の加護がすべて出てきます。1回のプレイにつき1回だけ、「加護を引き直す」で3枚を別の加護に入れかえられます（ふたりで協力・送り合い対戦ではなし）。	Pick one of three. Maxed blessings stop appearing. In Acts II and III you pick 2 blessings after nights 4, 5, 9, 10 and 14 (before and after bosses). Special 1 offers blessings from all three acts. Once per run you can use "Reroll blessings" to swap the three cards for others (not in Co-op or Versus).
 ボス	Boss
 段階	Phases
 おもな攻撃	Main attacks
@@ -160,7 +160,7 @@
 そのほか	Other
 タイトル画面の「実績」で、条件を満たすと解除される29個の実績を見られます。「スキン」の画面では、結界の見た目（狐火の輪・桜吹雪・大波・雷・金色の光）も選べます。初めての人は「操作の練習」で30秒の練習ができます。	"Achievements" on the title screen lists achievements you unlock by meeting conditions. On the "Skins" screen you can also pick the Barrier look. First-timers can try the 30-second "Practice".
 第一幕の修羅をクリアするか、無間で第五夜を越えると「第二幕」が解放されます。海の妖怪、新しいボス、新しい加護が登場します。ランキングも第一幕とは別です。	Clear Act I on Asura, or pass Night 5 on Endless, to unlock "Act II". Sea yokai, new bosses and new blessings appear. It has its own ranking.
-第二幕のどれかの難易度で第五夜を越えると「第三幕・月の都へ」が解放されます。月見の参道・雲上の怪橋・月宮の宴の3つの道があり、どれも修羅と無間のあいだの難しさ。空の妖怪、新しいボス（雲外鏡・百々目鬼・九尾）、さらに8種類の加護が登場します。ランキングも道ごとに別です。	Pass Night 5 on any Act II difficulty to unlock "Act III: To the Moon Capital". It has three paths — Cloud Bridge of Omens, Moonlit Approach and Moon Palace Feast — all between Asura and Endless. Sky yokai, new bosses (Ungaikyo, Dodomeki, Nine-Tails) and 8 more blessings appear. Each path has its own ranking.
+第二幕のどれかの難易度で第五夜を越えると「特別1・月の都へ」が解放されます。月見の参道・雲上の怪橋・月宮の宴の3つの道があり、どれも修羅と無間のあいだの難しさ。空の妖怪、新しいボス（雲外鏡・百々目鬼・九尾）、さらに8種類の加護が登場します。ランキングも道ごとに別です。	Pass Night 5 on any Act II difficulty to unlock "Special 1: To the Moon Capital". It has three paths — Cloud Bridge of Omens, Moonlit Approach and Moon Palace Feast — all between Asura and Endless. Sky yokai, new bosses (Ungaikyo, Dodomeki, Nine-Tails) and 8 more blessings appear. Each path has its own ranking.
 並・修羅・無間をそれぞれ初めてクリアすると、狐のスキン（第一幕は金狐・黒狐・九尾、第二幕は海狐・珊瑚狐・竜狐）が手に入ります。タイトル画面の「スキン」で着せ替えられます。見た目だけで、強さは変わりません。	Clearing Normal, Asura and Endless for the first time gives fox skins (Act I: Gold, Black, Nine-Tails; Act II: Sea, Coral, Dragon). Change them under "Skins". Looks only — no effect on strength.
 被弾すると、命が1つ減り、連鎖が切れ、2.4秒無敵になり、まわりの弾が消えます。	When hit you lose a life, your chain resets, you get 2.4s of invincibility and nearby bullets vanish.
 ゲームは自動で保存されます。アプリを閉じても、次はタイトルの「つづきから」で再開できます。	The game saves automatically. Even if you close it, "Continue" on the title resumes your run.
@@ -277,13 +277,13 @@
 霊力	Spirit
 練習	Practice
 — 大妖怪が来る —	— A great yokai approaches —
-第三幕 月の都へ。雲の上の天の道を、空の妖怪たちが待つ	Act III: To the Moon Capital. Sky yokai await on the heavenly road above the clouds
+特別1 月の都へ。雲の上の天の道を、空の妖怪たちが待つ	Special 1: To the Moon Capital. Sky yokai await on the heavenly road above the clouds
 第二幕 竜宮への海路。海の妖怪たちが待つ	Act II: The sea road to the Dragon Palace. Sea yokai await
 百鬼の夜を、十五夜くぐり抜けろ	Survive fifteen nights of the Night Parade
 つづきから	Continue
 新しく始めると、つづきは消えます	Starting a new run erases your saved run
 はじめての人は、操作の練習（30秒）	New here? Practice the controls (30s)
-第三幕はまだ閉ざされている	Act III is still sealed
+特別1はまだ閉ざされている	Special 1 is still sealed
 第二幕のどれかの難易度で	On any Act II difficulty,
 第五夜を越える	pass Night 5
 と解放されます。空の妖怪、新しいボス、さらに8種類の加護が登場します。	to unlock it. Sky yokai, new bosses and 8 more blessings appear.
@@ -317,7 +317,7 @@ PC：矢印/WASD・Shiftで低速・Xで結界・Pで一時停止	PC: Arrows/WAS
 データの引き継ぎ（機種変更など）	Transfer data (new device etc.)
 このサイトについて	About this site
 第二幕が解放された！	Act II unlocked!
-第三幕「月の都へ」が解放された！	Act III "To the Moon Capital" unlocked!
+特別1「月の都へ」が解放された！	Special 1 "To the Moon Capital" unlocked!
 ボスの前後の夜なので、加護を2つ選べる	It's a boss night, so you pick 2 blessings
 1つ目を選ぶ	Pick the first
 2つ目	second

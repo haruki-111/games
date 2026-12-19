@@ -47,7 +47,7 @@ R(" else if(b.dataset.again)newGame(+b.dataset.again,G?G.st:TS);"," else if(b.da
 # step: drop ojama
 R("const step=dt=>{if(G.st===3)dt=act3Pre(dt);G.t+=dt;","const step=dt=>{if(G.st===3)dt=act3Pre(dt);G.t+=dt;if(NET&&!G.over)vsStep(dt);")
 # HUD
-R("txt((G.st===3?'参・':G.st===2?'弐・':'')+'第'+KAN[G.wave]+'夜',W-10,22,15,'#f3e9d2','right');if(G.st===3)act3Hud();","""txt((G.st===2?'弐・':'')+'第'+KAN[G.wave]+'夜',W-10,22,15,'#f3e9d2','right');
+R("txt((G.st===3?'特1・':G.st===2?'弐・':'')+'第'+KAN[G.wave]+'夜',W-10,22,15,'#f3e9d2','right');if(G.st===3)act3Hud();","""txt((G.st===2?'弐・':'')+'第'+KAN[G.wave]+'夜',W-10,22,15,'#f3e9d2','right');
  if(NET&&VS.op){const o=VS.op;txt('相手 '+(NET.pname||''),W-54,40,11,'#b5a690','right');txt('命'+o.l+'・'+fmt(o.s)+'・第'+KAN[cl(o.w||1,1,15)]+'夜',W-54,54,11,o.l<=1?'#ff8a70':'#f3e9d2','right')}
  if(NET&&VS.in>0){const n=Math.min(30,Math.ceil(VS.in));cx.fillStyle='rgba(180,140,255,.18)';cx.fillRect(8,58,n*9+8,12);cx.fillStyle='#b48cff';for(let i=0;i<n;i++){cx.beginPath();cx.arc(16+i*9,64,3.4,0,TAU);cx.fill()}txt('おじゃま '+Math.ceil(VS.in)+(VS.inT>0?'（あと'+VS.inT.toFixed(1)+'秒）':''),12,84,11,'#b48cff')}""")
 
