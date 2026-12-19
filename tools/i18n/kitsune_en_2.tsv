@@ -2,7 +2,7 @@
 {2}・命{3}	{2} · Lives {3}
 {3}・命{4}	{3} · Lives {4}
 第二幕{5}	Act II{5}
-特別1{7}	Special 1{7}
+特別章1{7}	Special 1{7}
 実績 {10}/{11}	Achievements {10}/{11}
 スキン {12}/{13}	Skins {12}/{13}
 狐みくじ（ガチャ）	Fox Omikuji (Gacha)
@@ -44,17 +44,17 @@
 第二幕・第五夜のボス。波の扇、雨、渦潮。	Act II Night 5 boss. Wave fans, rain, whirlpools.
 第二幕・第十夜のボス。うねる蛇の弾と髪。	Act II Night 10 boss. Writhing snake bullets and hair.
 第二幕・第十五夜のボス。雷、花、龍の息、嵐。	Act II Night 15 boss. Thunder, flowers, dragon breath, storm.
-特別1。ふらふら降りてきて、こちらを狙って撃つ。	Special 1. Drifts down and fires aimed shots.
-特別1。ジグザグに降りて、3連射で狙ってくる。	Special 1. Zigzags down and fires 3-shot bursts at you.
-特別1。ひらひら横切り、扇状に撃つ。	Special 1. Flutters across and fires in fans.
-特別1。横切りながら、曲がる弾をまく。	Special 1. Crosses the screen scattering curving shots.
-特別1。居座って輪の弾を広げる。	Special 1. Hovers and spreads rings of bullets.
-特別1。ゆっくりから急に速くなる輪を放つ。	Special 1. Releases rings that start slow and suddenly speed up.
-特別1。斜めに駆け抜け、加速する弾の雨を落とす。	Special 1. Dashes diagonally and drops accelerating bullet rain.
-特別1。すばやく横切り、加速する弾の雨を落とす。	Special 1. Darts across and drops accelerating bullet rain.
-特別1・第五夜のボス。鏡写しのらせんと、三つの鏡。	Special 1 Night 5 boss. Mirrored spirals and three mirrors.
-特別1・第十夜のボス。止まってにらむ目玉の弾。	Special 1 Night 10 boss. Eyeball bullets that stop and glare.
-特別1・第十五夜のボス。九本の尾、追う火、二重の輪。	Special 1 Night 15 boss. Nine tails, homing fire, double rings.
+特別章1。ふらふら降りてきて、こちらを狙って撃つ。	Special Chapter 1. Drifts down and fires aimed shots.
+特別章1。ジグザグに降りて、3連射で狙ってくる。	Special Chapter 1. Zigzags down and fires 3-shot bursts at you.
+特別章1。ひらひら横切り、扇状に撃つ。	Special Chapter 1. Flutters across and fires in fans.
+特別章1。横切りながら、曲がる弾をまく。	Special Chapter 1. Crosses the screen scattering curving shots.
+特別章1。居座って輪の弾を広げる。	Special Chapter 1. Hovers and spreads rings of bullets.
+特別章1。ゆっくりから急に速くなる輪を放つ。	Special Chapter 1. Releases rings that start slow and suddenly speed up.
+特別章1。斜めに駆け抜け、加速する弾の雨を落とす。	Special Chapter 1. Dashes diagonally and drops accelerating bullet rain.
+特別章1。すばやく横切り、加速する弾の雨を落とす。	Special Chapter 1. Darts across and drops accelerating bullet rain.
+特別章1・第五夜のボス。鏡写しのらせんと、三つの鏡。	Special Chapter 1 Night 5 boss. Mirrored spirals and three mirrors.
+特別章1・第十夜のボス。止まってにらむ目玉の弾。	Special Chapter 1 Night 10 boss. Eyeball bullets that stop and glare.
+特別章1・第十五夜のボス。九本の尾、追う火、二重の輪。	Special Chapter 1 Night 15 boss. Nine tails, homing fire, double rings.
 逆回りの2つの渦 → 二重の輪と速い狙い撃ち → 3本ずつの渦が交差する網	Two counter-rotating swirls → double rings and fast aimed shots → a net of crossing triple swirls
 第十夜	Night 10
 止まってから急加速する輪 → すき間が動く氷の壁 → 曲がる弾の渦	Rings that stop then dash → an ice wall with a moving gap → swirls of curving bullets
@@ -72,11 +72,11 @@
 止まってにらむ目玉の輪 → 画面中に目が開く → 回る弾と目玉の輪	Rings of glaring eyeballs → eyes open all over the screen → spinning bullets and eyeball rings
 特1・第十五夜	SP1 · Night 15
 9本の尾の弾と扇 → 追いかける火と輪 → 二重の輪と3方向の連射 → 全部入り	Nine-tail bullets and fans → homing fire and rings → double rings and 3-way bursts → everything at once
-特別1の	Special 1
+特別章1の	Special Chapter 1
 第二幕の	Act II
 {1}{2}にたどり着くとわかる	Reach {1}{2} to find out
 {0}（第二幕）	{0} (Act II)
-{0}（特別1）	{0} (Special 1)
+{0}（特別章1）	{0} (Special Chapter 1)
 練習熱心	Diligent
 操作の練習を終える	Finish the practice
 初陣	First Battle
@@ -156,7 +156,7 @@
 本番へ	Play
 もう一度練習	Practice again
 まだ出会っていない大妖怪。	A great yokai you haven't met.
-特別1で出会う妖怪。	A yokai you meet in Special 1.
+特別章1で出会う妖怪。	A yokai you meet in Special Chapter 1.
 第二幕で出会う妖怪。	A yokai you meet in Act II.
 狐火の輪	Fox-fire Ring
 桜吹雪	Cherry Blizzard
@@ -329,7 +329,7 @@ LINEで送る	Send via LINE
 第{0}夜まで到達	Reached Night {0}
 実績解除：{0}	Achievements: {0}
 {0}（{1}）	{0} ({1})
-特別1の{0}	Special 1 {0}
+特別章1の{0}	Special Chapter 1 {0}
 第二幕の{0}	Act II {0}
 夜{0}つ	{0} nights
 最高 {0}	Best {0}
@@ -356,6 +356,6 @@ LINEで送る	Send via LINE
 全ステージの自己ベストを足した合計	Sum of your best scores on every stage
 総スコア {0}	Total {0}
 クリア {0} / 9	Clears {0} / 9
-特別1のランキングは調整中のためお休みです	Special 1 ranking is paused while we rebalance it
+特別章1のランキングは調整中のためお休みです	Special Chapter 1 ranking is paused while we rebalance it
 全{0}ステージのうち、クリアした数（同じなら総スコア順）	Stages cleared out of {0} (ties broken by total score)
 クリア {0} / {1}	Clears {0} / {1}
