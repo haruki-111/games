@@ -437,7 +437,7 @@ const st3U=()=>!!(save.u3||['nami2','oni2','shura2','mugen2'].some(id=>(save.wav
 const OK3H=['9a3cc78ae07ad534ff8b7586c65b31a6f914bf3da37f7ccb141a1df0d053d2d3','d609e71bd533f083ba57803e273cdbc64aaf1507db17824aea4c5946f54ea5c3'];/* はるの端末だけ */
 let ok3=true;try{document.body.classList.add('ok3')}catch(e){}
 const st3Ok=()=>ok3&&st3U();
-if(save.r4v!==2){for(const id of['nami3','oni3','shura3','mugen3']){if(save.best)delete save.best[id];if(save.wave)delete save.wave[id];if(save.clear)delete save.clear[id]}save.r4v=2;try{const o=JSON.parse(localStorage.getItem('kitsunebi-run-v1')||'null');if(o&&o.st===4)localStorage.removeItem('kitsunebi-run-v1')}catch(e){}store()}
+if(save.r4v!==3){for(const id of['nami3','oni3','shura3','mugen3']){if(save.best)delete save.best[id];if(save.wave)delete save.wave[id];if(save.clear)delete save.clear[id]}save.r4v=3;try{const o=JSON.parse(localStorage.getItem('kitsunebi-run-v1')||'null');if(o&&o.st===4)localStorage.removeItem('kitsunebi-run-v1')}catch(e){}store()}
 const st4Ok=()=>!!(save.u4||['san1','san2','san4'].some(id=>(save.wave[id]||0)>=6||(save.clear||{})[id]));
 const ACTN=st=>st===4?'第三幕':st===3?'特別幕1':st===2?'第二幕':'第一幕';
 const yaenOk=()=>['san1','san2'].every(id=>(save.wave[id]||0)>=11||(save.clear||{})[id]);
