@@ -92,7 +92,7 @@ main{max-width:860px;margin:0 auto;padding:14px 16px 24px}
 .pts button{width:42px;min-height:42px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);font-family:DotGothic16;font-size:16px;color:var(--mute)}
 .pts button.on{color:#fff;border-color:transparent}
 @media(max-width:480px){.srow{grid-template-columns:minmax(0,1fr)}.pts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.pts button{width:auto}}
-.pts button.z.on{background:#6b7c73!important}.pts.c-st button.on{background:#1f9e66}.pts.c-sq button.on{background:#e8582c}.pts.c-ss button.on{background:#2f7fe0}
+.pts button.z.on{background:#6b7c73!important}.pts.c-ax button.on{background:#8b5cf6}.pts.c-st button.on{background:#1f9e66}.pts.c-sq button.on{background:#e8582c}.pts.c-ss button.on{background:#2f7fe0}
 .dot{width:10px;height:10px;border-radius:3px;display:inline-block;flex:none}
 /* date bar */
 .datebar{display:grid;grid-template-columns:44px minmax(0,1fr) 44px auto;gap:6px;align-items:center;margin-bottom:12px}
@@ -264,6 +264,9 @@ function fromTpl(k){const t=TPL[k];return{subs:mk('q',t.subs).map(x=>({desc:'',.
 const DEF={name:'プレイヤー',axis:'成長・経験・楽しさ',main:{name:TPL.student.main,desc:''},stats:clone(STATS),brain:clone(BRAIN),...fromTpl('student')};
 DEF.v=2;
 DEF.titles=[[0,'見習い冒険者'],[5,'駆け出しの冒険者'],[15,'一人前の冒険者'],[30,'熟練の冒険者'],[50,'勇者見習い'],[75,'勇者'],[100,'伝説の勇者'],[150,'人生の覇者'],[200,'生ける伝説']].map(([lv,name],i)=>({id:'t'+i,lv,name}));
+const AXC=['#1f9e66','#2f7fe0','#ff6a3d'];
+function splitAx(t){return String(t||'').split(/[・、,，\/\s]+/).map(x=>x.trim()).filter(Boolean)}
+function rebuildAx(c){c.axes=splitAx(c.axis).map((n,i)=>(c.axes||[]).find(x=>x.name===n)||{id:'a'+nid(),name:n})}
 const SC=['#ff6a3d','#2f7fe0','#e0489b','#d9a21b','#1fb5c9','#8b5cf6'];
 const CAT=[['st','ステータス','#1f9e66'],['sq','サブクエスト','#e8582c'],['ss','サブサブクエスト','#2f7fe0'],['rt','ルーティン','#d9a21b'],['gl','今日の目標','#8b5cf6'],['pg','週・月・年の目標','#c2410c']];
 const MSGS=['完璧じゃなくていい。昨日より1ミリ前へ。','+1だって立派な経験値。','休んだ日も冒険の一部。また今日から。','楽しんだ人が、いちばん強くなる。','小さな選択を自分で決める。それがオーラになる。','記録し忘れた日は、あとから付ければいい。','今日の「やってみた」が、未来の実績になる。'];
@@ -276,6 +279,7 @@ const C=()=>{const c=Object.assign(clone(DEF),docs.cfg||{});
  if(docs.cfg&&!(docs.cfg.v>=2)){
   c.v=2}
  if(!Array.isArray(c.titles)||!c.titles.length)c.titles=clone(DEF.titles);
+ if(!Array.isArray(c.axes))c.axes=splitAx(c.axis).map((n,i)=>({id:'a'+(i+1),name:n}));
  if(c.main&&/^人生の軸[:：]/.test(c.main.desc||'')){if(!(docs.cfg&&docs.cfg.axis))c.axis=c.main.desc.replace(/^人生の軸[:：]\s*/,'');c.main={...c.main,desc:''}}
  return c};
 let cfg=C();
@@ -295,7 +299,7 @@ async function flush(k){
  catch(e){setSync('保存エラー(端末には保存済み)')}
  finally{pending.delete(k)}
 }
-function saveCfg(){put('cfg',cfg)}
+function saveCfg(){if(Array.isArray(cfg.axes))cfg.axis=cfg.axes.map(x=>x.name).join('・');put('cfg',cfg)}
 
 /* ---- calc ---- */
 const dayDoc=s=>docs['d-'+s]||{};
@@ -320,6 +324,8 @@ function syncPG(key){const D=clone(docs[key]||{}),t=asL(D.goal),m=asL(D.goalM),d
 function listField(sc,k,l,ph){const a=getArr(sc,k),rows=a.length?a:[''],gm=k==='goal'?getArr(sc,'goalM'):[],gn=k==='goal'?getArr(sc,'goalN'):[];
  return `<div class="lbl">${l}</div><div class="lf">${rows.map((v,i)=>`<div class="lfi"><span class="lfn">${i+1}</span><textarea rows="1" data-ls="${sc}" data-k="${k}" data-i="${i}" placeholder="${esc(ph||'')}">${esc(v)}</textarea>${rows.length>1||v?`<button class="x" data-act="lsDel" data-ls="${sc}" data-k="${k}" data-i="${i}" aria-label="削除">×</button>`:'<span></span>'}${k==='goal'?`<div class="gmr"><span class="sub">達成度</span>${GM.map(x=>`<button class="gmb ${gm[i]===x?'on':''}" data-act="gm" data-ls="${sc}" data-i="${i}" data-v="${x}" aria-label="+${x}">+${x}</button>`).join('')}<input class="gni" data-gn="${sc}" data-i="${i}" value="${esc(gn[i]||'')}" placeholder="どうだった?(なくてもOK)"></div>`:''}</div>`).join('')}<button class="lfadd" data-act="lsAdd" data-ls="${sc}" data-k="${k}">+ もう1つ書く</button></div>`}
 const autosize=t=>{t.style.height='auto';t.style.height=Math.max(44,t.scrollHeight+2)+'px'};
+const axDay=s=>{const a=dayDoc(s).ax||{};return Object.fromEntries(cfg.axes.map(x=>[x.id,Math.max(0,Math.min(3,+a[x.id]||0))]))};
+const axCard=(ds,home)=>{const a=dayDoc(ds).ax||{},t=sum(cfg.axes.map(x=>Math.min(3,+a[x.id]||0)));return `<section class="card"><h2>人生の軸<small>${t}/${cfg.axes.length*3}</small></h2><div class="sub">今日、人生の軸を大切にできた?(経験値には入りません)</div>${scoreRows('ax',cfg.axes,()=>'',ds)}</section>`};
 const dayKeys=()=>Object.keys(docs).filter(k=>k.startsWith('d-')).map(k=>k.slice(2)).sort();
 function totalXP(){return sum(dayKeys().map(s=>dayPts(dayDoc(s)).all))}
 function lvInfo(xp){let lv=0,rem=xp;for(;;){const c=30+10*Math.floor(lv/50);if(rem>=c){rem-=c;lv++}else return{lv,rem,cost:c,need:c-rem}}}
@@ -422,7 +428,7 @@ function setupV(){
  <p class="sub" style="text-align:center">記録はこのスマホ（ブラウザ）の中にだけ保存され、ほかの人には見えません。機種変更などで消えないように、ときどきクエスト画面の「バックアップをコピー」で保存しておきましょう。</p>`}
 function wzRead(){wz.goals=$('#wzGoals').value;wz.st=$('#wzSt').value;wz.axis=$('#wzAxis').value;wz.name=$('#wzName').value;wz.main=$('#wzMain').value;wz.subs=$('#wzSubs').value;wz.ss=$('#wzSS').value}
 function wzGo(){wzRead();const lines=t=>t.split('\n').map(x=>x.trim()).filter(Boolean);
- const c=clone(cfg);c.name=wz.name.trim()||'プレイヤー';c.axis=wz.axis.trim();c.main={name:wz.main.trim()||'昨日より楽しく成長する',desc:c.main.desc||''};
+ const c=clone(cfg);c.name=wz.name.trim()||'プレイヤー';c.axis=wz.axis.trim();rebuildAx(c);c.main={name:wz.main.trim()||'昨日より楽しく成長する',desc:c.main.desc||''};
  const mkR=(g,p)=>{const old=forceSetup&&docs.cfg?cfg[g]:[];return wz[g].map((n,i)=>{const o=old.find(x=>x.name===n);if(o)return{...o,brain:o.brain||n==='頭の訓練'||undefined};const r=rItem(p,n,i);if(forceSetup)r.id=p+nid();return r})};
  c.am=mkR('am','r');c.pm=mkR('pm','p');
  const old=forceSetup?cfg.subs:[];c.subs=lines(wz.subs).map((n,i)=>old.find(x=>x.name===n)||{id:forceSetup?'q'+nid():'q'+(i+1),name:n,desc:''});
@@ -491,6 +497,7 @@ function home(){
    <div class="lbl" style="margin-top:0">今日${tg.length?` · 達成度 ${gStat(tg).ok}/${gStat(tg).max}`:''}</div>${tg.length?gli(tg):'<p class="sub" style="margin:0">まだありません。</p>'}<button class="btn sm" style="margin-top:6px" data-act="goDay" data-v="${t}">${tg.length?'編集':'今日の目標を書く'}</button>
    <div class="lbl">今週${wg.length?` · 達成度 ${gStat(wg).ok}/${gStat(wg).max}`:''}</div>${wg.length?gli(wg):'<p class="sub" style="margin:0">今週どんな冒険にする?目標を決めてみよう。</p>'}<button class="btn sm" style="margin-top:6px" data-act="goWeek">${wg.length?'振り返り・編集':'今週の目標を書く'}</button></section>
   ${todoHome(t)}
+  ${cfg.axes.length?axCard(t):''}
   <section class="card"><h2>サブクエスト<small>今日 ${p.sq}/${m.sq}</small></h2><div class="sub">意識できたら、ここからポイントを付けられます</div>${scoreRows('sq',cfg.subs,s=>esc(s.desc),t)}</section>
  </div>
  <div class="grid2">
@@ -510,7 +517,7 @@ function home(){
 function placeHero(){const p=document.getElementById('trail'),me=document.getElementById('me');if(!p||!me)return;const L=lvInfo(totalXP());const len=p.getTotalLength();const f=((L.lv%10)+L.rem/L.cost)/10;const q=p.getPointAtLength(len*f);me.setAttribute('transform',`translate(${q.x},${q.y})`)}
 
 /* ---- TODAY ---- */
-function scoreRows(cat,list,sub,ds=cur){const d=dayDoc(ds)[cat]||{};return list.map((it,i)=>`<div class="srow"><div><div class="nm">${cat==='st'?`<i class="dot" style="background:${SC[i%6]}"></i> `:''}${esc(it.name)}</div>${sub(it)?`<div class="ds">${sub(it)}</div>`:''}</div><div class="pts c-${cat}">${[0,1,2,3].map(v=>` <button data-act="score" data-d="${ds}" data-cat="${cat}" data-id="${it.id}" data-v="${v}" class="${d[it.id]===v?'on':''}${v?'':' z'}" aria-label="+${v}">+${v}</button>`).join('')}</div></div>`).join('')}
+function scoreRows(cat,list,sub,ds=cur){const d=dayDoc(ds)[cat]||{};return list.map((it,i)=>`<div class="srow"><div><div class="nm">${cat==='st'?`<i class="dot" style="background:${SC[i%6]}"></i> `:cat==='ax'?`<i class="dot" style="background:${AXC[i%3]}"></i> `:''}${esc(it.name)}</div>${sub(it)?`<div class="ds">${sub(it)}</div>`:''}</div><div class="pts c-${cat}">${[0,1,2,3].map(v=>` <button data-act="score" data-d="${ds}" data-cat="${cat}" data-id="${it.id}" data-v="${v}" class="${d[it.id]===v?'on':''}${v?'':' z'}" aria-label="+${v}">+${v}</button>`).join('')}</div></div>`).join('')}
 function todayV(){
  const d=dayDoc(cur),p=dayPts(d),m=maxes();const todos=d.todos||[];const dy=d.diary||{};
  const brainR=[...cfg.am,...cfg.pm].find(r=>r.brain);
@@ -518,6 +525,7 @@ function todayV(){
  <div class="datebar"><button class="nav" data-act="day" data-v="-1" aria-label="前の日">‹</button><input type="date" id="dpick" value="${cur}" max="${today()}"><button class="nav" data-act="day" data-v="1" aria-label="次の日">›</button><button class="btn sm" data-act="goToday">今日</button></div>
  <section class="card"><div class="daytot"><span class="big" style="color:var(--acc)">+${p.all}</span><span class="sub">${fmtD(cur)} の獲得 / 最大 ${m.st+m.sq+m.ss+m.rt+p.glMax+p.pg}</span></div>${catBars(p)}
   <p class="sub" style="margin:10px 0 0">伸びなかった +0 / 少し成長 +1 / まあまあ成長 +2 / 大きく成長 +3。もう一度押すと取り消し。</p></section>
+ ${cfg.axes.length?axCard(cur):''}
  <section class="card"><h2>ルーティン<small>${p.rt}/${m.rt}</small></h2>${routineChips(cur)}
   ${brainR&&brainOpen?`<div class="brainp"><div class="row" style="justify-content:space-between"><b>頭の訓練</b><span class="sub">1つ以上でルーティン達成</span></div><div class="chips" style="margin-top:8px">${cfg.brain.map(b=>{const on=!!(d.br||{})[b.id];return `<button class="chip ${on?'on':''}" data-act="br" data-id="${b.id}"><span class="box">${on?'✓':''}</span>${esc(b.name)}</button>`}).join('')}</div></div>`:''}
  </section>
@@ -551,13 +559,13 @@ function goalsCard(){
    `<p class="sub" style="margin-top:0">今いちばん叶えたい、はっきりした目標を書こう。</p><div class="chips">${['TOEIC 700点','筋トレを3か月続ける','本を月2冊読む'].map(x=>`<button class="chip mini" data-act="gEd" data-v="" data-t="${x}">+ ${x}</button>`).join('')}</div>`}
   <button class="btn sm" style="margin-top:10px" data-act="gEd" data-v="">+ 目標を追加</button></section>`}
 /* ---- QUEST mgmt ---- */
-const LISTS={subs:['サブクエスト','意識すること',[['name','名前'],['desc','メモ','ta']]],subsubs:['サブサブクエスト','具体的な取り組み',[['name','名前'],['goal','目標','ta'],['action','行動','ta']]],stats:['ステータス','伸ばしたい能力',[['name','名前'],['desc','内容','ta']]],am:['朝ルーティン','1つ1点',[['name','名前']]],pm:['夜ルーティン','1つ1点',[['name','名前']]],brain:['頭の訓練','「頭」ルーティンの中身',[['name','名前']]],titles:['称号','到達レベルで変わる',[['lv','到達レベル','number'],['name','称号']]]};
+const LISTS={subs:['サブクエスト','意識すること',[['name','名前'],['desc','メモ','ta']]],subsubs:['サブサブクエスト','具体的な取り組み',[['name','名前'],['goal','目標','ta'],['action','行動','ta']]],stats:['ステータス','伸ばしたい能力',[['name','名前'],['desc','内容','ta']]],am:['朝ルーティン','1つ1点',[['name','名前']]],pm:['夜ルーティン','1つ1点',[['name','名前']]],brain:['頭の訓練','「頭」ルーティンの中身',[['name','名前']]],titles:['称号','到達レベルで変わる',[['lv','到達レベル','number'],['name','称号']]],axes:['人生の軸','毎日+0〜+3(経験値には入らない)',[['name','名前']]]};
 function questV(){
  const li=(key)=>{const[t,s]=LISTS[key];if(key==='titles')cfg.titles=sortedT();return `<section class="card"><h2>${t}<small>${s}</small></h2>${cfg[key].map((it,i)=>`<div class="li"><div><div>${key==='titles'?`<span class="prio">Lv${+it.lv||0}〜</span>`:`<span class="prio">${i+1}</span>`}<b>${esc(it.name)}</b>${key==='titles'&&titleOf(lvInfo(totalXP()).lv)===it.name?' <span class="badge k1">現在</span>':''}${it.brain?' <span class="sub">(頭の訓練つき)</span>':''}</div>${it.desc?`<div class="sub">${esc(it.desc)}</div>`:''}${it.goal?`<div class="sub">目標:${esc(it.goal)}</div>`:''}${it.action?`<div class="sub">行動:${esc(it.action)}</div>`:''}</div><div class="ops">${key==='titles'?'':`<button data-act="mv" data-l="${key}" data-i="${i}" data-v="-1" aria-label="上へ">▲</button><button data-act="mv" data-l="${key}" data-i="${i}" data-v="1" aria-label="下へ">▼</button>`}<button data-act="ed" data-l="${key}" data-i="${i}" aria-label="編集">✎</button><button data-act="rm" data-l="${key}" data-i="${i}" aria-label="削除">✕</button></div></div>`).join('')}<button class="btn sm" style="margin-top:8px" data-act="ed" data-l="${key}" data-i="-1">+ 追加</button></section>`};
  return `
  <section class="card" style="border-color:var(--acc)"><h2>メインクエスト</h2><div class="row"><div style="flex:1"><div style="font-size:18px;font-weight:700">${esc(cfg.main.name)}</div>${cfg.axis?`<div class="sub">人生の軸:${esc(cfg.axis)}</div>`:''}${cfg.main.desc?`<div class="sub">${esc(cfg.main.desc)}</div>`:''}</div><button class="btn sm" data-act="edMain">編集</button></div>
   <div class="row" style="margin-top:10px"><span class="sub">プレイヤー名:${esc(cfg.name)}</span><button class="btn sm" data-act="edName">変更</button></div></section>
- ${['subs','subsubs','stats','am','pm',...(hasBrain()?['brain']:[]),'titles'].map(li).join('')}
+ ${['axes','subs','subsubs','stats','am','pm',...(hasBrain()?['brain']:[]),'titles'].map(li).join('')}
  <p class="sub">▲▼で優先順位を変えられます。項目を削除しても、過去に獲得したポイントは経験値に残ります。</p>
  <section class="card"><h2>表示の設定</h2><div class="row"><span style="flex:1">ホームに今日の名言を表示する</span><button class="btn sm ${cfg.hideQ?'':'pri'}" data-act="qHide">${cfg.hideQ?'オフ':'オン'}</button></div>
   <button class="btn sm" style="margin-top:8px" data-act="quotes">名言の一覧・自分の言葉 ›</button></section>
@@ -618,7 +626,8 @@ function reviewV(){
  return `<div class="seg" style="margin-bottom:12px">${[['w','週'],['m','月'],['y','年']].map(([k,l])=>`<button class="${rvMode===k?'on':''}" data-act="rvMode" data-v="${k}">${l}</button>`).join('')}</div>
  <div class="datebar" style="grid-template-columns:44px minmax(0,1fr) 44px auto"><button class="nav" data-act="rv" data-v="-1" aria-label="前">‹</button><div class="px" style="text-align:center;font-size:18px">${P.label}</div><button class="nav" data-act="rv" data-v="1" aria-label="次">›</button><button class="btn sm" data-act="rvNow">今</button></div>
  ${picker()}
- <section class="card"><h2>この${nm}の冒険</h2><div class="kpis"><div class="kpi"><b>${tot}</b><span>獲得XP</span></div><div class="kpi"><b>${act}</b><span>記録した日</span></div><div class="kpi"><b>${rr}%</b><span>ルーティン達成率</span></div><div class="kpi"><b>${best?best.v:0}</b><span>ベストデー${best?' '+fmtD(best.s):''}</span></div>${(()=>{const pg=gStat(goalPairs(R)),dg=gStat(days.flatMap(s=>goalPairs(dayDoc(s).diary||{})));return `<div class="kpi"><b>${pg.ok}<small style="font-size:14px">/${pg.max}</small></b><span>この${nm}の目標 達成度</span></div><div class="kpi"><b>${dg.max?Math.round(dg.ok/dg.max*100):0}%</b><span>毎日の目標の達成度(${dg.ok}/${dg.max}pt)</span></div>`})()}</div></section>
+ <section class="card"><h2>この${nm}の冒険</h2><div class="kpis"><div class="kpi"><b>${tot}</b><span>獲得XP</span></div><div class="kpi"><b>${act}</b><span>記録した日</span></div><div class="kpi"><b>${rr}%</b><span>ルーティン達成率</span></div><div class="kpi"><b>${best?best.v:0}</b><span>ベストデー${best?' '+fmtD(best.s):''}</span></div>${(()=>{const pg=gStat(goalPairs(R)),dg=gStat(days.flatMap(s=>goalPairs(dayDoc(s).diary||{})));return `<div class="kpi"><b>${pg.ok}<small style="font-size:14px">/${pg.max}</small></b><span>この${nm}の目標 達成度</span></div><div class="kpi"><b>${dg.max?Math.round(dg.ok/dg.max*100):0}%</b><span>毎日の目標の達成度(${dg.ok}/${dg.max}pt)</span></div>`})()}</div>
+  ${cfg.axes.length?`<div class="lbl">人生の軸(この${nm}の合計)</div><div class="kpis">${cfg.axes.map((x,i)=>`<div class="kpi"><b style="color:${AXC[i%3]}">${sum(days.map(s=>axDay(s)[x.id]))}</b><span>${esc(x.name)}</span></div>`).join('')}</div>`:''}</section>
  <section class="card"><h2>${nm}の目標と振り返り</h2>
   ${[['goal','目標'],['effort','頑張ったこと'],['mem','思い出'],['reflect','反省点']].map(([k,l])=>listField('p',k,l)).join('')}
  </section>
@@ -655,13 +664,15 @@ function graphV(){
  const mm=months.slice(-24).map(m=>{const o={m,st:0,sq:0,ss:0,rt:0,gl:0,pg:0,all:0};for(const s of ks)if(s.startsWith(m)){const p=dayPts(dayDoc(s));for(const k in o)if(k!=='m')o[k]+=p[k]}return o});
  const mMx=Math.max(1,...mm.map(o=>o.all));
  const L=lvInfo(totalXP()),M=maxes();
- charts=[{id:'cxp',series:[{name:'累計XP',color:'#ff6a3d',vals:cum}]},{id:'cst',series:stSeries},{id:'clv',series:[{name:'Lv',color:'#d9a21b',vals:lvS}],step:1},{id:'crt',series:[{name:'達成率',color:'#d9a21b',vals:rtRate}],max:100,suf:'%'},{id:'csq',series:sqS},{id:'css',series:ssS}];
+ const axS=cfg.axes.map((x,i)=>{let v=sum(ks.filter(s=>s<start).map(s=>axDay(s)[x.id]));return{name:x.name,color:AXC[i%3],vals:days.map(d=>v+=axDay(d)[x.id])}});
+ charts=[{id:'cax',series:axS},{id:'cxp',series:[{name:'累計XP',color:'#ff6a3d',vals:cum}]},{id:'cst',series:stSeries},{id:'clv',series:[{name:'Lv',color:'#d9a21b',vals:lvS}],step:1},{id:'crt',series:[{name:'達成率',color:'#d9a21b',vals:rtRate}],max:100,suf:'%'},{id:'csq',series:sqS},{id:'css',series:ssS}];
  return `<div class="seg" style="margin-bottom:12px">${[[7,'7日'],[30,'30日'],[90,'90日'],[365,'1年'],[0,'全期間']].map(([k,l])=>`<button class="${grRange===k?'on':''}" data-act="gr" data-v="${k}">${l}</button>`).join('')}</div>
  <section class="card"><h2>毎日の獲得ポイント<small>合計 ${sum(pts.map(p=>p.all))} XP</small></h2>
   <div class="bars">${pts.map((p,i)=>`<div class="col" title="${fmtD(days[i])} ${p.all}pt">${CAT.map(cc=>`<i style="height:${p[cc[0]]/mx*100}%;background:${cc[2]}"></i>`).join('')}</div>`).join('')}</div>
   <div class="axis"><span>${xl(0)}</span><span>最大 ${mx}pt/日</span><span>${xl(n-1)}</span></div>
   <div class="legend">${CAT.map((cc,i)=>`<span><i class="dot" style="background:${cc[2]}"></i>${cc[1]} ${catT[i]}</span>`).join('')}</div></section>
  <div class="grid2">
+ ${axS.length?`<section class="card"><h2>人生の軸の推移<small>累計</small></h2><div id="cax"></div><div class="legend">${axS.map(x=>`<span><i class="dot" style="background:${x.color}"></i>${esc(x.name)} ${x.vals[n-1]||0}(この期間 ${sum(days.map(d=>axDay(d)[cfg.axes[axS.indexOf(x)].id]))})</span>`).join('')}</div><p class="sub" style="margin:6px 0 0">経験値・レベルには含まれません。</p></section>`:''}
  <section class="card"><h2>累計経験値<small>Lv ${lvInfo(cum[n-1]||0).lv}</small></h2><div id="cxp"></div></section>
  <section class="card"><h2>ステータスの成長<small>累計</small></h2><div id="cst"></div><div class="legend">${stSeries.map(s=>`<span><i class="dot" style="background:${s.color}"></i>${esc(s.name)} ${s.vals[n-1]||0}</span>`).join('')}</div></section>
  <section class="card"><h2>レベルアップ履歴<small>全${hist.length}回</small></h2><div id="clv"></div>
@@ -686,7 +697,7 @@ function graphV(){
   <div class="tl"><b style="font-size:15px">今日の目標</b><span>その日の目標の数 × 最大+3</span><span class="px">日による</span></div>
   <div class="tl"><b style="font-size:15px">週・月・年の目標</b><span>達成度を付けた日に加算</span><span class="px">+0〜+3</span></div>
   <div class="tl"><b style="font-size:15px">1日最大</b><span>合計(目標なしの場合)</span><span class="px" style="color:var(--acc);font-size:20px">${M.st+M.sq+M.ss+M.rt}pt</span></div>
-  <p class="sub">レベルはLv1〜50が30pt、Lv51〜100が40pt…と50レベルごとに+10pt(Lv50=1500pt、Lv100=3500pt)。累計XPとレベルは表示のたびに全記録から計算し直すので、過去の記録を直してもすぐ正しく反映されます。現在:累計 ${totalXP()}XP → Lv${L.lv}(次まで${L.need}pt)。</p></section>`}
+  <p class="sub">レベルはLv1〜50が30pt、Lv51〜100が40pt…と50レベルごとに+10pt(Lv50=1500pt、Lv100=3500pt)。人生の軸のポイントは経験値に含めず、別で記録しています。累計XPとレベルは表示のたびに全記録から計算し直すので、過去の記録を直してもすぐ正しく反映されます。現在:累計 ${totalXP()}XP → Lv${L.lv}(次まで${L.need}pt)。</p></section>`}
 function drawCharts(){
  for(const ch of charts){const el=document.getElementById(ch.id);if(!el)continue;const W=Math.max(240,el.clientWidth),H=170,pl=34,pr=8,pt=10,pb=18;
   const all=ch.series.flatMap(s=>s.vals);const mn=0,mx=ch.max||Math.max(1,...all);const n=ch.series[0].vals.length;
@@ -783,7 +794,7 @@ function helpV(){
  <section class="hero" style="min-height:200px">${sceneSVG()}<div class="in" style="min-height:200px"><div class="ttl">HOW TO PLAY</div><h2 class="px" style="font-size:clamp(30px,8vw,44px);line-height:1.15">使い方</h2>
   <p style="margin:0;font-size:14.5px;max-width:30em">LIFE QUESTは、自分の人生をRPGとして遊ぶ自己成長ゲームです。「昨日よりちょっと成長できた」をポイントにして、レベルを上げていきます。大切なのは完璧さではなく、成長・経験・楽しさを実感することです。</p></div></section>
  <section class="card"><h2>冒険のしくみ</h2>
-  ${step('軸','人生の軸','大切にしたい価値観(例:成長・経験・楽しさ)。迷ったときの判断基準として、ホームにいつも表示されます。')}
+  ${step('軸','人生の軸','大切にしたい価値観(例:成長・経験・楽しさ)。ホームにいつも表示され、毎日それぞれ+0〜+3で振り返れます(経験値には入りません)。')}
   ${step('★','メインクエスト','いちばん大きな目標。「どんな人になりたいか」。ホームの山の頂上にある旗です。')}
   ${step('目','今の目標','TOEIC 700点のような、はっきりした目標。期限と進み具合を付けられ、達成すると自分の実績に記録されます。')}
   ${step('1','サブクエスト','毎日意識したい心がけ。意識して行動できたらポイントを付けます。')}
@@ -864,7 +875,7 @@ document.addEventListener('click',e=>{
  case 'mv':{const arr=cfg[L],j=I+(+v);if(j<0||j>=arr.length)return;[arr[I],arr[j]]=[arr[j],arr[I]];saveCfg();render();return}
  case 'rm':ask(`「${cfg[L][I].name}」を削除しますか?過去のポイントは経験値に残ります。`,()=>{cfg[L].splice(I,1);saveCfg()});return;
  case 'ed':{const [t,,fs]=LISTS[L];const it=I>=0?cfg[L][I]:{};modal(t+(I>=0?'を編集':'を追加'),fs.map(([k,l,ty])=>({k,l,t:ty,v:it[k]})),o=>{if(!o.name)return false;if(L==='titles')o.lv=Math.max(0,Math.round(+o.lv)||0);if(I>=0)Object.assign(cfg[L][I],o);else cfg[L].push({id:L[0]+nid(),...o});if(L==='titles')cfg.titles=sortedT();saveCfg()});return}
- case 'edMain':modal('メインクエストと人生の軸',[{k:'name',l:'メインクエスト',v:cfg.main.name},{k:'axis',l:'人生の軸(例:成長・経験・楽しさ)',v:cfg.axis},{k:'desc',l:'メモ',t:'ta',v:cfg.main.desc}],o=>{if(!o.name)return false;cfg.main={name:o.name,desc:o.desc};cfg.axis=o.axis;saveCfg()});return;
+ case 'edMain':modal('メインクエストと人生の軸',[{k:'name',l:'メインクエスト',v:cfg.main.name},{k:'axis',l:'人生の軸(例:成長・経験・楽しさ)',v:cfg.axis},{k:'desc',l:'メモ',t:'ta',v:cfg.main.desc}],o=>{if(!o.name)return false;cfg.main={name:o.name,desc:o.desc};cfg.axis=o.axis;rebuildAx(cfg);saveCfg()});return;
  case 'edName':modal('プレイヤー名',[{k:'name',l:'名前',v:cfg.name}],o=>{cfg.name=o.name||'プレイヤー';saveCfg()});return;
  case 'bookTab':bookTab=v;render();return;
  case 'entEd':{const pre=bookTab+'-';const k=v||pre+nid();const it=docs[k]||{};
