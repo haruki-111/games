@@ -50,7 +50,7 @@ s=s[:a]+'''const hit=()=>{const P=G.P;if(P.shield>0){P.shield--;P.inv=1.5;G.eb=G
 const remoteHit=(x,y)=>{const P=G.P;G.chain=0;G.noMiss=false;G.eb=G.eb.filter(b=>Math.hypot(b.x-x,b.y-y)>130);NET.ev.push(['cn',x,y]);fx(x,y,'#ffffff',24,140);snd(160,.4,'square',.05,40);
  P.lives--;if(P.lives<=0&&!G.over){G.over=1.4;bombB.classList.remove('on')}};'''+s[b:]
 # step
-R("const step=dt=>{if(G.st===3)dt=act3Pre(dt);G.t+=dt;","const step=dt=>{if(G.st===3)dt=act3Pre(dt);G.t+=dt;if(G.P2){const Q=G.P2;if(Q.tx!=null){Q.x+=(Q.tx-Q.x)*Math.min(1,dt*14);Q.y+=(Q.ty-Q.y)*Math.min(1,dt*14)}}")
+R("const step=dt=>{if(G.st>=3)dt=act3Pre(dt);G.t+=dt;","const step=dt=>{if(G.st>=3)dt=act3Pre(dt);G.t+=dt;if(G.P2){const Q=G.P2;if(Q.tx!=null){Q.x+=(Q.tx-Q.x)*Math.min(1,dt*14);Q.y+=(Q.ty-Q.y)*Math.min(1,dt*14)}}")
 R(" G.qt+=dt;while(G.q.length&&G.q[0].t<=G.qt)spawn(G.q.shift());"," if(!NET||NET.role==='host'){G.qt+=dt;while(G.q.length&&G.q[0].t<=G.qt)spawn(G.q.shift())}")
 R(" for(const e of G.en){upEnemy(e,dt)}",""" if(NET&&G.P2&&G.P2.on&&!G.over){const Q=G.P2;Q.cd-=dt;if(Q.cd<=0){Q.cd=Q.rate||.11;const n=Q.shot||1;for(let i=0;i<n;i++){const o=i-(n-1)/2;G.pb.push({x:Q.x+o*7,y:Q.y-12,vx:o*38,vy:-560,d:Q.dmg||1,h:0,p2:1,pc:Q.pierce||0,cr:Q.crit||0})}}
   if(Q.home>0){Q.hcd-=dt;if(Q.hcd<=0){Q.hcd=.5/(1+.35*(Q.home-1));for(const s of[-1,1])G.pb.push({x:Q.x+s*10,y:Q.y,vx:s*150,vy:-120,d:(Q.dmg||1)*1.6,h:1,l:2,p2:1,cr:Q.crit||0})}}}
@@ -80,8 +80,8 @@ R(" else if(b.dataset.again)newGame(+b.dataset.again,G?G.st:TS);",""" else if(b.
  else if(b.dataset.cdsel)chooseDiff();""")
 R("const end=win=>{clearRun();","const end=win=>{if(NET){coopEnd(win);return}clearRun();")
 R("const pause=re=>{","const pause=re=>{if(NET)return;")
-R("const newGame=(d,st,tut)=>{au();if(!tut)clearRun();document.body.classList.add('full');fsEnter();st=st===3?3:st===2?2:1;const D=DL(st)[d];",
-  "const newGame=(d,st,tut)=>{au();if(!tut)clearRun();document.body.classList.add('full');fsEnter();st=st===3?3:st===2?2:1;const D=DL(st)[d];G=null;")
+R("const newGame=(d,st,tut)=>{au();if(!tut)clearRun();document.body.classList.add('full');fsEnter();st=st===4?4:st===3?3:st===2?2:1;const D=DL(st)[d];",
+  "const newGame=(d,st,tut)=>{au();if(!tut)clearRun();document.body.classList.add('full');fsEnter();st=st===4?4:st===3?3:st===2?2:1;const D=DL(st)[d];G=null;")
 R("  P:{x:W/2,y:H-90,r:2.6,lives:D.lives,inv:2,shot:1,rate:.11,dmg:1,home:0,mg:D.mg||1,gr:1,cd:0,hcd:0,lv:{}}};\n nextWave()};",
   "  P:{x:W/2,y:H-90,r:2.6,lives:D.lives,inv:2,shot:1,rate:.11,dmg:1,home:0,mg:D.mg||1,gr:1,cd:0,hcd:0,lv:{}}};\n if(NET){G.P.x=W/2-40;G.P.lives=D.lives+1;G.P2={on:1,x:W/2+40,y:H-90,tx:W/2+40,ty:H-90,r:2.6,shot:1,rate:.11,dmg:1,home:0,mg:D.mg||1,gr:1,cd:0,hcd:0,lv:{}};NET.started=true;NET.last=performance.now()}\n nextWave()};")
 
