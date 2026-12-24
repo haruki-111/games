@@ -129,6 +129,9 @@ main{max-width:760px;margin:0 auto;padding:14px 16px 24px}
 .md i{width:60px;height:60px;border-radius:50%;display:grid;place-content:center;text-align:center;font-style:normal;font-family:DotGothic16;font-size:18px;line-height:1;background:var(--panel2);border:2px dashed var(--line)}
 .md i small{font-family:"Zen Kaku Gothic New";font-size:10px}
 .md.on{opacity:1;color:var(--ink)}.md.on i{background:radial-gradient(circle at 35% 30%,#ffe9a8,#f2c14e 55%,#b9861a);border:0;color:#5a3d00}
+.seg3{display:flex;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:3px;gap:3px;margin-bottom:12px}
+.seg3 button{flex:1;border-radius:9px;min-height:36px;font-size:13.5px;color:var(--mute)}.seg3 button.on{background:var(--panel);color:var(--ink);font-weight:700;box-shadow:0 1px 3px #0002}
+.axis.mon{justify-content:space-around;gap:4px}.axis.mon span{flex:1;text-align:center}
 .ex{display:grid;grid-template-columns:minmax(0,1fr) 9.5em 40px;gap:6px;margin-bottom:6px}
 .ex input{padding:8px 10px}
 </style>
@@ -209,7 +212,7 @@ function toast(h){const t=$('#toast');t.innerHTML=h;t.classList.remove('hidden')
 const nextExam=()=>cfg.exams.filter(e=>e.date&&e.date>=today()).sort((a,b)=>a.date.localeCompare(b.date))[0];
 
 /* state */
-let tab='today',cur=today(),range=14;
+let tab='today',cur=today(),range=14,wkLim=8,recLim=30;
 const TABS=[['today','きょう','M4 12l5 5L20 6'],['log','きろく','M4 20V10M10 20V4M16 20v-7M22 20H2'],['set','せってい','M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z']];
 function render(){
  $('#nav').innerHTML=TABS.map(t=>`<button data-act="tab" data-v="${t[0]}" class="${tab===t[0]?'on':''}"><svg viewBox="0 0 24 24"><path d="${t[2]}"/></svg>${t[1]}</button>`).join('');
@@ -285,7 +288,7 @@ function mockSec(){const L=mocks();
   <p class="sub">${Object.entries(m.subj||{}).filter(([,x])=>x.s||x.d).map(([n,x])=>`${esc(n)} ${x.s?esc(x.s)+(x.m?'/'+esc(x.m):''):''}${x.d?`(${esc(x.d)})`:''}`).join(' · ')}</p>${m.note?`<p>${esc(m.note)}</p>`:''}</div>`).join('')}</section>`}
 /* LOG */
 function logV(){
- const t=today(),ks=dayKeys(),days=[];for(let i=range-1;i>=0;i--)days.push(addDays(t,-i));
+ const t=today(),ks=dayKeys(),days=[];for(let i=(range==='m'?14:range)-1;i>=0;i--)days.push(addDays(t,-i));const yd=s=>(s.slice(0,4)!==t.slice(0,4)?s.slice(0,4)+'/':'')+fmtD(s);
  const mins=days.map(s=>+dayDoc(s).min||0),mx=Math.max(cfg.target,...mins,60);
  const tot=sum(ks.map(s=>dayDoc(s).min)),wk=(()=>{const off=diffDays(wkStart(t),t);let a=0;for(let i=0;i<=off;i++)a+=+dayDoc(addDays(t,-i)).min||0;return a})();
  const mo=sum(ks.filter(s=>s.startsWith(t.slice(0,7))).map(s=>dayDoc(s).min));
@@ -293,8 +296,8 @@ function logV(){
  const subj={};ks.filter(s=>s>=addDays(t,-29)).forEach(s=>{for(const k in dayDoc(s).subj||{})if(dayDoc(s).subj[k])subj[k]=(subj[k]||0)+1});
  const sMx=Math.max(1,...Object.values(subj));
  const h14=[...Array(14)].map((_,i)=>addDays(t,i-13));
- const rec=ks.filter(s=>{const d=dayDoc(s);return d.min||d.s3||d.note||d.goal}).reverse().slice(0,30);
- const pastW=Object.keys(docs).filter(k=>k.startsWith('w-')&&k.slice(2)<wkStart(t)&&(docs[k].good||docs[k].change)).map(k=>k.slice(2)).sort().reverse().slice(0,8);
+ const recAll=ks.filter(s=>{const d=dayDoc(s);return d.min||d.s3||d.note||d.goal||d.minOK}).reverse(),rec=recAll.slice(0,recLim);
+ const pastW=Object.keys(docs).filter(k=>k.startsWith('w-')&&k.slice(2)<wkStart(t)&&(docs[k].good||docs[k].change)).map(k=>k.slice(2)).sort().reverse(),pastWs=pastW.slice(0,wkLim);
  const off=diffDays(wkStart(t),t),pw=wkStart(addDays(t,-7)),lastWk=sum([...Array(off+1)].map((_,i)=>dayDoc(addDays(pw,i)).min));
  const dom=parse(t).getDate(),pm=new Date(parse(t).getFullYear(),parse(t).getMonth()-1,1),pmDays=new Date(pm.getFullYear(),pm.getMonth()+1,0).getDate(),lastMo=sum([...Array(Math.min(dom,pmDays))].map((_,i)=>dayDoc(ymd(new Date(pm.getFullYear(),pm.getMonth(),i+1))).min));
  const avgS=(a,b)=>{const v=[...Array(7)].map((_,i)=>dayDoc(addDays(t,-(a+i))).s3).filter(Boolean);return v.length?sum(v)/v.length:null},sN=avgS(0),sP=avgS(7);
@@ -313,16 +316,17 @@ function logV(){
   <div class="kpi"><b>${hh(wk)}</b><span>今週(目標 ${hh(cfg.target*7)})</span></div>
   <div class="kpi"><b>${hh(mo)}</b><span>今月</span></div>
   <div class="kpi"><b>${last7.length?(sum(last7)/last7.length).toFixed(1):'–'}</b><span>総合の満足度(直近7日の平均)</span></div></div></section>
- <section class="card"><h2>毎日の勉強時間<small><button class="btn sm" data-act="rg">${range===14?'30日':'14日'}にする</button></small></h2>
-  <div class="bars">${days.map((s,i)=>`<div class="col ${s===t?'today':''}" title="${fmtD(s)} ${hm(mins[i])}">${range===14&&mins[i]?`<em>${hh(mins[i])}</em>`:''}<i style="height:${mins[i]/mx*100}%"></i></div>`).join('')}<div class="tgt" style="bottom:${cfg.target/mx*100}%"><span>目標 ${hh(cfg.target)}</span></div></div>
-  <div class="axis"><span>${fmtD(days[0])}</span><span>${fmtD(t)}</span></div></section>
+ <section class="card"><h2>${range==='m'?'月ごとの勉強時間':'毎日の勉強時間'}</h2><div class="seg3">${[[14,'14日'],[30,'30日'],['m','月ごと']].map(([v,l])=>`<button class="${range===v?'on':''}" data-act="rg" data-v="${v}">${l}</button>`).join('')}</div>
+  ${range==='m'?(()=>{const ms=[];let m=new Date(parse((ks[0]||t)).getFullYear(),parse((ks[0]||t)).getMonth(),1);const end=new Date(parse(t).getFullYear(),parse(t).getMonth(),1);while(m<=end){ms.push(ymd(m).slice(0,7));m.setMonth(m.getMonth()+1)}const L=ms.slice(-12),v=L.map(x=>sum(ks.filter(s=>s.startsWith(x)).map(s=>dayDoc(s).min))),mm=Math.max(60,...v);
+   return `<div class="bars">${L.map((x,i)=>`<div class="col ${x===t.slice(0,7)?'today':''}" title="${x} ${hm(v[i])}">${v[i]?`<em>${hh(v[i])}</em>`:''}<i style="height:${v[i]/mm*100}%"></i></div>`).join('')}</div><div class="axis mon">${L.map(x=>`<span>${+x.slice(5)}月</span>`).join('')}</div><p class="sub" style="margin:6px 0 0">${L[0].slice(0,4)}年${+L[0].slice(5)}月〜${L[L.length-1].slice(0,4)}年${+L[L.length-1].slice(5)}月${ms.length>12?'(直近12か月)':''}</p>`})():`<div class="bars">${days.map((s,i)=>`<div class="col ${s===t?'today':''}" title="${fmtD(s)} ${hm(mins[i])}">${range===14&&mins[i]?`<em>${hh(mins[i])}</em>`:''}<i style="height:${mins[i]/mx*100}%"></i></div>`).join('')}<div class="tgt" style="bottom:${cfg.target/mx*100}%"><span>目標 ${hh(cfg.target)}</span></div></div>
+  <div class="axis"><span>${fmtD(days[0])}</span><span>${fmtD(t)}</span></div>`}</section>
  <section class="card"><h2>満足度<small>直近14日 · 右が今日</small></h2><div class="heat">${SAT.map(([k,l])=>`<span>${l.replace('の満足度','')}</span><div class="cells">${h14.map(s=>`<i class="${dayDoc(s)[k]?'v'+dayDoc(s)[k]:''}" title="${fmtD(s)} ${dayDoc(s)[k]||'-'}"></i>`).join('')}</div>`).join('')}</div>
   <p class="sub" style="margin:8px 0 0">灰=1 黄=2 緑=3〜4 橙=5。空いているのは未記録の日です。</p></section>
  <section class="card"><h2>やった科目<small>直近30日の日数</small></h2>${Object.keys(subj).length?Object.entries(subj).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="hb"><span>${esc(k)}</span><div class="meter"><i style="width:${v/sMx*100}%"></i></div><em>${v}日</em></div>`).join(''):'<p class="sub" style="margin:0">夜のふりかえりで「やった科目」を選ぶと出てきます。</p>'}</section>
  ${weekCard(wkStart(t),false)}
- ${pastW.length?`<section class="card"><h2>前の週のふりかえり</h2>${pastW.map(m=>{const W=docs['w-'+m];return `<div class="ent"><div class="h"><b>${fmtD(m)}〜の週</b></div>${W.good?`<p><b>よかった:</b>${esc(W.good)}</p>`:''}${W.change?`<p><b>変える:</b>${esc(W.change)}</p>`:''}</div>`}).join('')}</section>`:''}
+ ${pastW.length?`<section class="card"><h2>前の週のふりかえり<small>${pastW.length}週分</small></h2>${pastWs.map(m=>{const W=docs['w-'+m];return `<div class="ent"><div class="h"><b>${yd(m)}〜の週</b></div>${W.good?`<p><b>よかった:</b>${esc(W.good)}</p>`:''}${W.change?`<p><b>変える:</b>${esc(W.change)}</p>`:''}</div>`}).join('')}${pastW.length>wkLim?`<button class="btn sm" style="margin-top:8px" data-act="moreW">もっと見る(残り${pastW.length-wkLim}週)</button>`:''}</section>`:''}
  ${mockSec()}
- <section class="card"><h2>これまでの記録<small>${rec.length}日分</small></h2>${rec.length?rec.map(s=>{const d=dayDoc(s);return `<div class="ent"><div class="h"><b>${fmtD(s)}</b><span class="pill">${hm(d.min||0)}</span>${d.minOK?'<span class="pill" style="border-color:var(--grow);color:var(--grow)">最低ライン✓</span>':''}${SAT.map(([k,l])=>d[k]?`<span class="pill">${l.replace('の満足度','')} ${d[k]}</span>`:'').join('')}<button class="btn sm" style="margin-left:auto" data-act="open" data-v="${s}">開く</button></div>${d.goal?`<p class="sub">目標:${esc(d.goal)}</p>`:''}${d.note?`<p>${esc(d.note)}</p>`:''}</div>`}).join(''):'<p class="sub" style="margin:0">夜にふりかえりを付けると、ここに並びます。</p>'}</section>`}
+ <section class="card"><h2>これまでの記録<small>${recAll.length}日分</small></h2>${rec.length?rec.map(s=>{const d=dayDoc(s);return `<div class="ent"><div class="h"><b>${yd(s)}</b><span class="pill">${hm(d.min||0)}</span>${d.minOK?'<span class="pill" style="border-color:var(--grow);color:var(--grow)">最低ライン✓</span>':''}${SAT.map(([k,l])=>d[k]?`<span class="pill">${l.replace('の満足度','')} ${d[k]}</span>`:'').join('')}<button class="btn sm" style="margin-left:auto" data-act="open" data-v="${s}">開く</button></div>${d.goal?`<p class="sub">目標:${esc(d.goal)}</p>`:''}${d.note?`<p>${esc(d.note)}</p>`:''}</div>`}).join(''):'<p class="sub" style="margin:0">夜にふりかえりを付けると、ここに並びます。</p>'}${recAll.length>recLim?`<button class="btn sm" style="margin-top:8px" data-act="moreR">もっと見る(残り${recAll.length-recLim}日)</button>`:''}</section>`}
 
 /* SETTINGS */
 function setV(){
@@ -362,7 +366,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  case 'day':{const n=addDays(cur,+v);if(n<=today()){cur=n;render()}return}
  case 'goToday':cur=today();render();return;
  case 'open':cur=v;tab='today';render();scrollTo(0,0);return;
- case 'rg':range=range===14?30:14;render();return;
+ case 'rg':range=v==='m'?'m':+v;{const y=scrollY;render();scrollTo(0,y)}return;
+ case 'moreW':wkLim+=8;{const y=scrollY;render();scrollTo(0,y)}return;
+ case 'moreR':recLim+=30;{const y=scrollY;render();scrollTo(0,y)}return;
  case 'tm':{const k=b.dataset.k,base0=k==='target'?cfg.target:k==='tmin'?(dayDoc(cur).tmin??cfg.target):(+dayDoc(cur).min||0);setTime(k,base0+(+v));const y=scrollY;render();scrollTo(0,y);return}
  case 'tmIn':{const k=b.dataset.k,cv=k==='target'?cfg.target:k==='tmin'?(dayDoc(cur).tmin??cfg.target):(+dayDoc(cur).min||0);
   sheet(`<h3>時間を入力</h3><form id="tmF"><div class="row" style="flex-wrap:nowrap"><input id="tmH" type="number" inputmode="numeric" min="0" max="24" value="${Math.floor(cv/60)}" aria-label="時間"><span>時間</span><input id="tmM" type="number" inputmode="numeric" min="0" max="59" step="5" value="${cv%60}" aria-label="分"><span>分</span></div><div class="acts"><button type="button" class="btn" data-act="mClose">キャンセル</button><button class="btn pri">決定</button></div></form>`);
