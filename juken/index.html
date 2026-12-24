@@ -9,6 +9,10 @@
 <meta property="og:title" content="合格クエスト">
 <meta property="og:description" content="朝に作戦、夜にふりかえり。大学受験生のための勉強記録アプリ。">
 <meta property="og:type" content="website">
+<meta property="og:image" content="https://haruki-111.github.io/games/juken/thumb.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:url" content="https://haruki-111.github.io/games/juken/">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
 <style>
@@ -242,13 +246,20 @@ function todayV(){
  const t=today(),d=dayDoc(cur),X=dayXP(d),L=lvInfo(totalXP()),e=nextExam(),plan=d.plan||[],tgt=d.tmin??cfg.target;
  const hr=new Date().getHours(),NA=+cfg.nightAt||15,isNight=cur!==t||hr>=NA||hr<DS();
  const doneN=plan.filter(x=>x.done).length;
+ const lastEx=cfg.exams.filter(x=>x.date&&x.date<t).map(x=>x.date).sort().pop(),done=!e&&!!lastEx;
+ const fin=done?(()=>{const ks=dayKeys().filter(s=>s<=lastEx),st=ks.filter(s=>(+dayDoc(s).min||0)>0);const bm={};st.forEach(s=>{bm[s.slice(0,7)]=(bm[s.slice(0,7)]||0)+(+dayDoc(s).min||0)});const best=Object.entries(bm).sort((a,b)=>b[1]-a[1])[0];
+  return{tot:sum(ks.map(s=>dayDoc(s).min)),days:st.length,first:st[0],best,mock:Object.keys(docs).filter(k=>k.startsWith('mock-')).length,md:MEDALS.filter(h=>medals()[h]).length}})():null;
  const recDays=dayKeys().length,bkDue=db!==null&&!base&&recDays>=5&&(!cfg.bkSnooze||cfg.bkSnooze<=t)&&(!cfg.lastBk||diffDays(cfg.lastBk,t)>=14);
  return `${bkDue?`<section class="card" style="border-color:#d9a21b"><h2>そろそろバックアップを</h2><p style="margin:0 0 10px">記録はこのスマホの中だけにあります。${cfg.lastBk?`前回のバックアップから${diffDays(cfg.lastBk,t)}日たちました。`:'まだ一度もバックアップしていません。'}コピーしてメモアプリなどに貼っておくと、機種変更でも安心です。</p><div class="row"><button class="btn pri" data-act="exp">バックアップをコピー</button><button class="btn sm" data-act="bkLater">3日後に</button></div></section>`:''}${cfg.exams.length||cfg.school?'':`<section class="card" style="border-color:var(--grow)"><h2>はじめに</h2><p style="margin:0 0 10px">志望校と試験日を入れると、試験までのカウントダウンが出ます。あとからでも大丈夫です。</p><div class="row"><button class="btn pri" data-act="tab" data-v="set">設定する</button><button class="btn" data-act="imp">前の記録を復元</button></div></section>`}
  <section class="hero">${scene()}<div class="in">
   <div class="ttl">${esc(cfg.school||'合格への道')}</div>
-  ${e&&diffDays(t,e.date)===0?`<div class="cdname">${esc(e.name||'試験')}</div><div class="cd"><b style="font-size:clamp(44px,12vw,64px)">今日が本番!</b></div><div class="cdname">ここまで積み重ねた${hh(sum(dayKeys().map(s=>dayDoc(s).min)))}が味方です。いってらっしゃい。</div>`:e?`<div class="cdname">${esc(e.name||'試験')}まで</div><div class="cd"><span>あと</span><b>${diffDays(t,e.date)}</b><span>日</span></div><div class="cdname">${esc(e.date.replace(/-/g,'/'))}</div>`:`<div class="cd"><b style="font-size:40px">一歩ずつ</b></div><div class="cdname">試験日を設定するとカウントダウンが出ます</div>`}
+  ${e&&diffDays(t,e.date)===0?`<div class="cdname">${esc(e.name||'試験')}</div><div class="cd"><b style="font-size:clamp(44px,12vw,64px)">今日が本番!</b></div><div class="cdname">ここまで積み重ねた${hh(sum(dayKeys().map(s=>dayDoc(s).min)))}が味方です。いってらっしゃい。</div>`:e?`<div class="cdname">${esc(e.name||'試験')}まで</div><div class="cd"><span>あと</span><b>${diffDays(t,e.date)}</b><span>日</span></div><div class="cdname">${esc(e.date.replace(/-/g,'/'))}</div>`:done?`<div class="cdname">すべての試験が終わりました</div><div class="cd"><b style="font-size:clamp(40px,11vw,60px)">受験おつかれさま!</b></div><div class="cdname">合計 ${hh(fin.tot)} · ${fin.days}日間の積み重ね</div>`:`<div class="cd"><b style="font-size:40px">一歩ずつ</b></div><div class="cdname">試験日を設定するとカウントダウンが出ます</div>`}
   <div class="lvrow"><div class="t"><span>${esc(cfg.name||'あなた')} · <b>Lv ${L.lv}</b> ${esc(titleOf(L.lv))}</span><span>次のLvまで ${L.need}XP</span></div><div class="xpbar"><i style="width:${L.rem/L.cost*100}%"></i></div></div>
  </div></section>
+ ${done?`<section class="card" style="border-color:var(--gold)"><h2>受験期のまとめ</h2><div class="kpis">
+  <div class="kpi"><b>${hh(fin.tot)}</b><span>合計の勉強時間</span></div><div class="kpi"><b>${fin.days}日</b><span>勉強した日</span></div>
+  <div class="kpi"><b>${fin.best?+fin.best[0].slice(5)+'月':'–'}</b><span>いちばん頑張った月${fin.best?'('+hh(fin.best[1])+')':''}</span></div><div class="kpi"><b>${fin.md}個</b><span>メダル · 模試 ${fin.mock}回</span></div></div>
+  <p style="margin:12px 0 0">${fin.first?fmtD(fin.first)+'から始めた冒険、本当によく頑張りました。':''}結果がどうであっても、ここまで積み重ねた時間はあなたの力です。次の試験日を入れれば、またカウントダウンが始まります。</p></section>`:''}
  <div class="datebar"><button class="nav" data-act="day" data-v="-1" aria-label="前の日">‹</button><input type="date" id="dpick" value="${cur}" max="${t}"><button class="nav" data-act="day" data-v="1" aria-label="次の日">›</button><button class="btn sm" data-act="goToday">今日</button></div>
  <section class="card"><div class="gain"><b>+${X.all}</b><span class="sub">XP · ${fmtD(cur)}(勉強時間 ${X.time} / 満足度 ${X.sat})</span></div><p class="sub" style="margin:6px 0 0">${esc(MSGS[parse(cur).getDate()%MSGS.length])}</p></section>
  ${cur===t&&(parse(t).getDay()+1)%7===WS()?weekCard(wkStart(t),true):''}
