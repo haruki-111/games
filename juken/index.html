@@ -156,7 +156,7 @@ const diffDays=(a,b)=>Math.round((parse(b)-parse(a))/864e5);
 const hm=m=>{m=Math.max(0,Math.round(+m||0));const h=Math.floor(m/60),r=m%60;return h?(r?`${h}時間${r}分`:`${h}時間`):`${r}分`};
 const hh=m=>(Math.round((+m||0)/6)/10)+'h';
 
-const DEF={v:1,name:'',school:'',exams:[],target:360,subjects:['英語','数学','国語','理科','社会']};
+const DEF={v:1,weekStart:1,name:'',school:'',exams:[],target:360,subjects:['英語','数学','国語','理科','社会']};
 const SAT=[['s1','勉強時間の満足度','今日はどれだけ勉強時間を取れた?'],['s2','進捗の満足度','やりたいことはどれだけ進んだ?'],['s3','総合の満足度','今日いちにちを振り返って']];
 const SL=['','低い','いまいち','ふつう','よい','最高'];
 const TITLES=[[0,'受験見習い'],[3,'駆け出し受験生'],[10,'努力の受験生'],[25,'鉄の受験生'],[45,'合格の挑戦者'],[70,'合格請負人'],[100,'受験の覇者']];
@@ -224,7 +224,7 @@ function todayV(){
  </div></section>
  <div class="datebar"><button class="nav" data-act="day" data-v="-1" aria-label="前の日">‹</button><input type="date" id="dpick" value="${cur}" max="${t}"><button class="nav" data-act="day" data-v="1" aria-label="次の日">›</button><button class="btn sm" data-act="goToday">今日</button></div>
  <section class="card"><div class="gain"><b>+${X.all}</b><span class="sub">XP · ${fmtD(cur)}(勉強時間 ${X.time} / 満足度 ${X.sat})</span></div><p class="sub" style="margin:6px 0 0">${esc(MSGS[parse(cur).getDate()%MSGS.length])}</p></section>
- ${cur===t&&parse(t).getDay()===0?weekCard(wkStart(t),true):''}
+ ${cur===t&&(parse(t).getDay()+1)%7===WS()?weekCard(wkStart(t),true):''}
  ${[['m',morning(d,plan,tgt,doneN,!isNight)],['n',night(d,plan,tgt,doneN,isNight)]].sort((a,b)=>isNight?(a[0]==='n'?-1:1):0).map(x=>x[1]).join('')}`}
 function morning(d,plan,tgt,doneN,now){
  return `<section class="card phase ${now?'now':''}"><h2>朝 · 今日の作戦 ${now?'<span class="tag">いま</span>':''}<small>1分でOK</small></h2>
@@ -243,7 +243,8 @@ function night(d,plan,tgt,doneN,now){
  <div class="lbl">ひとこと(明日の自分へ)</div><textarea data-f="note" placeholder="うまくいったこと、明日直したいこと">${esc(d.note||'')}</textarea></section>`}
 
 /* WEEK */
-const wkStart=s=>{const d=parse(s);d.setDate(d.getDate()-(d.getDay()+6)%7);return ymd(d)};
+const WS=()=>{const w=+cfg.weekStart;return w>=0&&w<=6?w:1};
+const wkStart=s=>{const d=parse(s);d.setDate(d.getDate()-(d.getDay()-WS()+7)%7);return ymd(d)};
 function weekCard(mon,hl){const W=docs['w-'+mon]||{},ds=[...Array(7)].map((_,i)=>addDays(mon,i)).filter(s=>s<=today());
  const m=sum(ds.map(s=>dayDoc(s).min)),avg=k=>{const v=ds.map(s=>dayDoc(s)[k]).filter(Boolean);return v.length?(sum(v)/v.length).toFixed(1):'–'};
  return `<section class="card ${hl?'phase now':''}"><h2>週のふりかえり${hl?' <span class="tag" style="font-family:\'Zen Kaku Gothic New\';font-size:12px;font-weight:700;background:var(--acc);color:#fff;border-radius:999px;padding:2px 8px">今週</span>':''}<small>${fmtD(mon)}〜${fmtD(addDays(mon,6))}</small></h2>
@@ -268,14 +269,14 @@ function mockSec(){const L=mocks();
 function logV(){
  const t=today(),ks=dayKeys(),days=[];for(let i=range-1;i>=0;i--)days.push(addDays(t,-i));
  const mins=days.map(s=>+dayDoc(s).min||0),mx=Math.max(cfg.target,...mins,60);
- const tot=sum(ks.map(s=>dayDoc(s).min)),wk=(()=>{const d=parse(t),off=(d.getDay()+6)%7;let a=0;for(let i=0;i<=off;i++)a+=+dayDoc(addDays(t,-i)).min||0;return a})();
+ const tot=sum(ks.map(s=>dayDoc(s).min)),wk=(()=>{const off=diffDays(wkStart(t),t);let a=0;for(let i=0;i<=off;i++)a+=+dayDoc(addDays(t,-i)).min||0;return a})();
  const mo=sum(ks.filter(s=>s.startsWith(t.slice(0,7))).map(s=>dayDoc(s).min));
  const last7=[...Array(7)].map((_,i)=>dayDoc(addDays(t,-i)).s3).filter(Boolean);
  const subj={};ks.filter(s=>s>=addDays(t,-29)).forEach(s=>{for(const k in dayDoc(s).subj||{})if(dayDoc(s).subj[k])subj[k]=(subj[k]||0)+1});
  const sMx=Math.max(1,...Object.values(subj));
  const h14=[...Array(14)].map((_,i)=>addDays(t,i-13));
  const rec=ks.filter(s=>{const d=dayDoc(s);return d.min||d.s3||d.note||d.goal}).reverse().slice(0,30);
- const pastW=[...Array(8)].map((_,i)=>addDays(wkStart(t),-7*(i+1))).filter(m=>docs['w-'+m]&&(docs['w-'+m].good||docs['w-'+m].change));
+ const pastW=Object.keys(docs).filter(k=>k.startsWith('w-')&&k.slice(2)<wkStart(t)&&(docs[k].good||docs[k].change)).map(k=>k.slice(2)).sort().reverse().slice(0,8);
  return `<section class="card"><h2>勉強時間のまとめ</h2><div class="kpis">
   <div class="kpi"><b>${hh(tot)}</b><span>これまでの合計</span></div>
   <div class="kpi"><b>${hh(wk)}</b><span>今週(目標 ${hh(cfg.target*7)})</span></div>
@@ -300,6 +301,7 @@ function setV(){
  <section class="card"><h2>試験日<small>いちばん近い日をカウントダウン</small></h2>
  ${cfg.exams.map((x,i)=>`<div class="ex"><input data-ex="name" data-i="${i}" value="${esc(x.name)}" placeholder="試験の名前"><input type="date" data-ex="date" data-i="${i}" value="${esc(x.date)}"><button class="x" data-act="exDel" data-i="${i}" aria-label="削除">×</button></div>`).join('')}
  <button class="btn sm" data-act="exAdd">+ 試験を追加</button><p class="sub" style="margin:8px 0 0">例:共通テスト、第一志望の個別試験など。日付は受験票や大学の発表で確認してください。</p></section>
+ <section class="card"><h2>週の始まり</h2><div class="chips">${[...WD].map((w,i)=>`<button class="chip ${WS()===i?'on':''}" data-act="ws" data-v="${i}" aria-label="${w}曜日">${w}</button>`).join('')}</div><p class="sub" style="margin:8px 0 0">今週の勉強時間や週のふりかえりは、この曜日から数えます。週の最後の日に、きょう画面にふりかえりが出ます。</p></section>
  <section class="card"><h2>1日の目標勉強時間</h2>${timeBox('target',cfg.target,'1日の目標')}<p class="sub" style="margin:8px 0 0">毎朝の目標時間の初期値になります。</p></section>
  <section class="card"><h2>科目</h2><input data-c="subjects" value="${esc(cfg.subjects.join('、'))}" placeholder="英語、数学、国語"><p class="sub" style="margin:8px 0 0">「、」で区切って入力。夜の「やった科目」に並びます。</p></section>
  <section class="card"><h2>XPのしくみ</h2><p style="margin:0">勉強1時間で1XP(1時間未満は切り捨て)、3つの満足度の数字がそのままXP(1日最大15XP)。30XPごとにレベルが上がります(Lv50からは40XPごと)。</p></section>
@@ -338,6 +340,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  case 'pt':updDay(cur,d=>{const x=(d.plan||[]).find(p=>p.id===id);if(x)x.done=!x.done});{const y=scrollY;render();scrollTo(0,y)}return;
  case 'pd':updDay(cur,d=>{d.plan=(d.plan||[]).filter(p=>p.id!==id)});{const y=scrollY;render();scrollTo(0,y)}return;
  case 'carry':{const y0=(dayDoc(addDays(cur,-1)).plan||[]).filter(x=>!x.done);updDay(cur,d=>{d.plan=d.plan||[];for(const x of y0)if(!d.plan.some(p=>p.t===x.t))d.plan.push({id:nid(),t:x.t,done:false})});render();return}
+ case 'ws':cfg.weekStart=+v;saveCfg();render();toast(WD[+v]+'曜日始まりにしました');return;
  case 'exAdd':cfg.exams.push({id:nid(),name:'',date:''});saveCfg();render();return;
  case 'exDel':cfg.exams.splice(I,1);saveCfg();render();return;
  case 'mClose':close();return;
