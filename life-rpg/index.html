@@ -205,7 +205,7 @@ button.kpi{border:0;font:inherit;color:inherit;cursor:pointer}
 .gmk{display:inline-block;min-width:2em;font-family:DotGothic16;font-weight:400;color:var(--grow)}.gmk.m0{color:var(--mute)}
 .scs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:6px}
 .sc{display:flex;align-items:center;justify-content:space-between;gap:6px;text-align:left;border:1px solid var(--line);background:var(--panel2);border-radius:12px;padding:6px 12px;font-size:14px;min-height:46px}
-.sc b{font-family:DotGothic16;font-weight:400;font-size:17px}
+.sc b{font-family:DotGothic16;font-weight:400;font-size:17px;white-space:nowrap}.sc b small{font-size:11px;margin-left:2px;opacity:.85}
 .sc.on{background:var(--c);border-color:var(--c);color:#fff;font-weight:700}
 .phase{border-left:5px solid var(--line)}.phase.now{border-left-color:var(--acc)}
 .tag{font-family:"Zen Kaku Gothic New";font-size:12px;font-weight:700;background:var(--acc);color:#fff;border-radius:999px;padding:2px 8px}
@@ -312,7 +312,9 @@ function saveCfg(){if(Array.isArray(cfg.axes))cfg.axis=cfg.axes.map(x=>x.name).j
 const dayDoc=s=>docs['d-'+s]||{};
 function updDay(s,fn){const d=clone(dayDoc(s));fn(d);put('d-'+s,d)}
 const pv=o=>sum(Object.values(o||{}).map(v=>Math.max(0,Math.min(3,Math.round(+v)||0))));
-function dayPts(d){const G=goalPairs(d.diary||{});const o={st:pv(d.st),sq:pv(d.sq),ss:pv(d.ss),rt:Object.values(d.rt||{}).filter(Boolean).length,gl:sum(G.map(x=>Math.max(0,Math.min(3,+x.m||0)))),glMax:G.length*3,pg:sum(Object.values(d.pg||{}).map(v=>Math.max(0,+v||0)))};o.all=o.st+o.sq+o.ss+o.rt+o.gl+o.pg;return o}
+const MAPC=(d,cat)=>{const o={...(d[cat]||{})};const w=d['w'+cat]||{};for(const k in w)o[k]=(o[k]||0)+3*Math.max(0,Math.min(3,+w[k]||0));return o};
+const CM=(d,cat)=>cat==='st'||cat==='ss'?MAPC(d,cat):(d[cat]||{});
+function dayPts(d){const G=goalPairs(d.diary||{});const o={st:pv(d.st)+3*pv(d.wst),sq:pv(d.sq),ss:pv(d.ss)+3*pv(d.wss),rt:Object.values(d.rt||{}).filter(Boolean).length,gl:sum(G.map(x=>Math.max(0,Math.min(3,+x.m||0)))),glMax:G.length*3,pg:sum(Object.values(d.pg||{}).map(v=>Math.max(0,+v||0)))};o.all=o.st+o.sq+o.ss+o.rt+o.gl+o.pg;return o}
 const asL=v=>Array.isArray(v)?v.map(x=>String(x??'')):(String(v??'').trim()?[String(v)]:[]);
 const txtL=v=>asL(v).filter(x=>x.trim());
 const hasT=v=>txtL(v).length>0;
@@ -339,7 +341,7 @@ function lvInfo(xp){let lv=0,rem=xp;for(;;){const c=30+10*Math.floor(lv/50);if(r
 const sortedT=()=>[...cfg.titles].sort((a,b)=>a.lv-b.lv);
 const titleOf=lv=>{const t=sortedT();return (t.filter(x=>lv>=x.lv).pop()||t[0]||{name:'冒険者'}).name};
 function lvHistory(){const out=[];let xp=0,lv=0;for(const s of dayKeys()){xp+=dayPts(dayDoc(s)).all;const n=lvInfo(xp).lv;while(lv<n){lv++;out.push({lv,date:s})}}return out}
-function statTotals(){const o={};for(const s of dayKeys()){const st=dayDoc(s).st||{};for(const k in st)o[k]=(o[k]||0)+st[k]}return o}
+function statTotals(){const o={};for(const s of dayKeys()){const st=MAPC(dayDoc(s),'st');for(const k in st)o[k]=(o[k]||0)+st[k]}return o}
 const maxes=()=>({st:cfg.stats.length*3,sq:cfg.subs.length*3,ss:cfg.subsubs.length*3,rt:cfg.am.length+cfg.pm.length});
 const hasBrain=()=>[...cfg.am,...cfg.pm].some(r=>r.brain);
 const BADGES=[
@@ -375,7 +377,7 @@ function badges(){
   nth:n=>act[n-1]||false,
   nthDiary:n=>{const a=ks.filter(s=>{const x=dayDoc(s).diary||{};return DF.some(([k])=>hasT(x[k]))});return a[n-1]||false},
   brainAll:()=>{const seen=new Set();for(const s of ks){for(const k in dayDoc(s).br||{})seen.add(k);if(cfg.brain.length&&cfg.brain.every(b=>seen.has(b.id)))return s}return false},
-  balance:n=>{const t={};for(const s of ks){const st=dayDoc(s).st||{};for(const k in st)t[k]=(t[k]||0)+(+st[k]||0);if(cfg.stats.length&&cfg.stats.every(x=>(t[x.id]||0)>=n))return s}return false},
+  balance:n=>{const t={};for(const s of ks){const st=MAPC(dayDoc(s),'st');for(const k in st)t[k]=(t[k]||0)+(+st[k]||0);if(cfg.stats.length&&cfg.stats.every(x=>(t[x.id]||0)>=n))return s}return false},
   lv:n=>{const h=lvHistory().find(x=>x.lv===n);return h?h.date:false},
   cnt:(pre,f)=>Object.keys(docs).filter(k=>k.startsWith(pre)&&(!f||f(docs[k]))).length,
   todos:sum(ks.map(s=>(dayDoc(s).todos||[]).filter(t=>t.done).length))};
@@ -527,13 +529,13 @@ function placeHero(){const p=document.getElementById('trail'),me=document.getEle
 const SIMPLE=()=>cfg.simple!==false;
 let wkOpen=null;
 document.addEventListener('toggle',e=>{if(e.target.id==='wkd')wkOpen=e.target.open},true);
-const SCC={st:'#1f9e66',sq:'#e8582c',ss:'#2f7fe0',ax:'#8b5cf6'};
-function chipScore(cat,list,ds){const d=dayDoc(ds)[cat]||{};
- return `<div class="scs">${list.map(it=>{const v=d[it.id];const on=v!==undefined;return `<button class="sc ${on?'on':''}" style="${on?`--c:${SCC[cat]}`:''}" data-act="cyc" data-cat="${cat}" data-id="${it.id}" data-d="${ds}"><span>${esc(it.name)}</span><b>${on?'+'+v:''}</b></button>`}).join('')}</div>`}
+const SCC={st:'#1f9e66',sq:'#e8582c',ss:'#2f7fe0',ax:'#8b5cf6',wst:'#1f9e66',wss:'#2f7fe0'};
+function chipScore(cat0,list,ds){const cat=cat0==='st'||cat0==='ss'?'w'+cat0:cat0,x3=cat!==cat0;const d=dayDoc(ds)[cat]||{};
+ return `<div class="scs">${list.map(it=>{const v=d[it.id];const on=v!==undefined;return `<button class="sc ${on?'on':''}" style="${on?`--c:${SCC[cat]}`:''}" data-act="cyc" data-cat="${cat}" data-id="${it.id}" data-d="${ds}"><span>${esc(it.name)}</span><b>${on?'+'+v+(x3?'<small>×3</small>':''):''}</b></button>`}).join('')}</div>`}
 function rtList(list,ds){const d=dayDoc(ds);return `<div class="chips">${list.map(r=>{const on=!!(d.rt||{})[r.id];return `<button class="chip ${on?'on':''} ${r.brain?'brain':''}" data-act="${r.brain?'brainOpen':'rt'}" data-id="${r.id}"><span class="box">${on?'✓':''}</span>${esc(r.name)}${r.brain?' ▾':''}</button>`}).join('')}</div>`}
 function simpleToday(){
  const t=today(),d=dayDoc(cur),p=dayPts(d),m=maxes(),todos=d.todos||[],hr=new Date().getHours(),night=cur!==t||hr>=15;
- const brainR=[...cfg.am,...cfg.pm].find(r=>r.brain),weekly=parse(cur).getDay()===0||Object.keys(d.st||{}).length||Object.keys(d.ss||{}).length;
+ const brainR=[...cfg.am,...cfg.pm].find(r=>r.brain),weekly=parse(cur).getDay()===0||Object.keys(d.wst||{}).length||Object.keys(d.wss||{}).length;
  const old=['effort','mem'].filter(k=>hasT((d.diary||{})[k]));
  const BP=brainR&&brainOpen?`<div class="brainp"><b>頭の訓練</b><span class="sub"> どれか1つで1点</span><div class="chips" style="margin-top:8px">${cfg.brain.map(b=>{const on=!!(d.br||{})[b.id];return `<button class="chip ${on?'on':''}" data-act="br" data-id="${b.id}"><span class="box">${on?'✓':''}</span>${esc(b.name)}</button>`}).join('')}</div></div>`:'';
  const BRAINP=cfg.am.some(r=>r.brain)?BP:'';
@@ -550,7 +552,7 @@ function simpleToday(){
   <div class="lbl">サブクエスト <span>${p.sq}/${m.sq}</span></div>${chipScore('sq',cfg.subs,cur)}
   ${cfg.pm.length?`<div class="lbl">夜のルーティン <span>${cfg.pm.filter(r=>(d.rt||{})[r.id]).length}/${cfg.pm.length}</span></div>${rtList(cfg.pm,cur)}${cfg.pm.some(r=>r.brain)?BP:''}`:''}
   <details class="wk" id="wkd" ${(wkOpen===null?weekly:wkOpen)?'open':''}><summary>週に1回:ステータスとサブサブクエスト${parse(cur).getDay()===0?' <span class="tag">今日</span>':''}</summary>
-   <p class="sub" style="margin:0 0 6px">日曜日に、この1週間で伸びたと思うところを付けます。</p>
+   <p class="sub" style="margin:0 0 6px">日曜日に、この1週間で伸びたと思うところを付けます。1週間分なので、ポイントは3倍(+2なら6pt)。</p>
    <div class="lbl" style="margin-top:4px">ステータス</div>${chipScore('st',cfg.stats,cur)}
    <div class="lbl">サブサブクエスト</div>${chipScore('ss',cfg.subsubs,cur)}</details>
   ${listField('d','event','今日のひとこと','どんな1日だった?')}
@@ -569,6 +571,15 @@ function simpleHome(){
  return `${hero}${hs}
  <section class="card"><div class="daytot"><span class="big" style="color:var(--acc)">+${p.all}</span><span class="sub">今日の獲得ポイント</span><button class="btn pri" style="margin-left:auto" data-act="tab" data-v="today">記録する</button></div></section>
  ${goalsCard()}${td}${quoteCard()}`}
+function simpleCalc(){const M=maxes(),d1=M.sq+M.rt,wk=(cfg.stats.length+cfg.subsubs.length)*9,L=lvInfo(totalXP());
+ const r=(a,b,c,x)=>`<div class="tl"><b style="font-size:15px">${a}</b><span>${b}</span><span class="px"${x?' style="color:var(--acc);font-size:20px"':''}>${c}</span></div>`;
+ return `<section class="card" style="margin-top:14px"><h2>ポイント計算の確認<small>シンプル表示</small></h2>
+  <div class="lbl" style="margin-top:0">毎日</div>
+  ${r('サブクエスト',cfg.subs.length+'項目 × 最大+3',M.sq+'pt')}${r('ルーティン',(cfg.am.length+cfg.pm.length)+'項目 × 1',M.rt+'pt')}${r('今日の目標','目標の数 × 最大+3','日による')}${r('1日の最大','目標なしの場合',d1+'pt',1)}
+  <div class="lbl">週に1回(日曜日など)</div>
+  ${r('ステータス',cfg.stats.length+'項目 × 最大+3 × 3倍',cfg.stats.length*9+'pt')}${r('サブサブ',cfg.subsubs.length+'項目 × 最大+3 × 3倍',cfg.subsubs.length*9+'pt')}${r('週1回の最大','合計',wk+'pt',1)}
+  <div class="lbl">1週間でならすと</div>${r('1週間の最大','毎日×7 + 週1回',(d1*7+wk)+'pt',1)}
+  <p class="sub">${typeof cfg.axes!=='undefined'&&cfg.axes.length?'人生の軸のポイントは経験値に入りません。':''}週・月・年の目標のポイントは、付けた日に加わります。レベルはLv1〜50が30ptごと、Lv51〜100が40ptごと(Lv50=1500pt、Lv100=3500pt)。くわしい表示で付けたポイントもそのまま数えます。現在:累計 ${totalXP()}XP → Lv${L.lv}(次まで${L.need}pt)。</p></section>`}
 /* ---- TODAY ---- */
 function scoreRows(cat,list,sub,ds=cur){const d=dayDoc(ds)[cat]||{};return list.map((it,i)=>`<div class="srow"><div><div class="nm">${cat==='st'?`<i class="dot" style="background:${SC[i%6]}"></i> `:cat==='ax'?`<i class="dot" style="background:${AXC[i%3]}"></i> `:''}${esc(it.name)}</div>${sub(it)?`<div class="ds">${sub(it)}</div>`:''}</div><div class="pts c-${cat}">${[0,1,2,3].map(v=>` <button data-act="score" data-d="${ds}" data-cat="${cat}" data-id="${it.id}" data-v="${v}" class="${d[it.id]===v?'on':''}${v?'':' z'}" aria-label="+${v}">+${v}</button>`).join('')}</div></div>`).join('')}
 function todayV(){
@@ -698,17 +709,17 @@ function graphV(){
  // cumulative xp before start
  const before=sum(ks.filter(s=>s<start).map(s=>dayPts(dayDoc(s)).all));
  let c=before;const cum=pts.map(p=>c+=p.all);
- const stBefore={};for(const s of ks.filter(s=>s<start)){const st=dayDoc(s).st||{};for(const k in st)stBefore[k]=(stBefore[k]||0)+st[k]}
- const stSeries=cfg.stats.map((s,i)=>{let v=stBefore[s.id]||0;return{name:s.name,color:SC[i%6],vals:days.map(d=>v+=((dayDoc(d).st||{})[s.id]||0))}});
+ const stBefore={};for(const s of ks.filter(s=>s<start)){const st=MAPC(dayDoc(s),'st');for(const k in st)stBefore[k]=(stBefore[k]||0)+st[k]}
+ const stSeries=cfg.stats.map((s,i)=>{let v=stBefore[s.id]||0;return{name:s.name,color:SC[i%6],vals:days.map(d=>v+=(MAPC(dayDoc(d),'st')[s.id]||0))}});
  const n=days.length;
  const rtAll=[...cfg.am,...cfg.pm];const rtCnt=rtAll.map(r=>days.filter(s=>(dayDoc(s).rt||{})[r.id]).length);
  const brCnt=cfg.brain.map(b=>days.filter(s=>(dayDoc(s).br||{})[b.id]).length);const brMx=Math.max(1,...brCnt);
- const qs=(cat,list)=>list.map(q=>({n:q.name,v:sum(days.map(s=>(dayDoc(s)[cat]||{})[q.id]||0))}));
+ const qs=(cat,list)=>list.map(q=>({n:q.name,v:sum(days.map(s=>CM(dayDoc(s),cat)[q.id]||0))}));
  const sq=qs('sq',cfg.subs),ss=qs('ss',cfg.subsubs);const qMx=Math.max(1,...sq.map(x=>x.v),...ss.map(x=>x.v));
  const catT=CAT.map(cc=>sum(pts.map(p=>p[cc[0]])));
  const hb=(l,v,mx,col,suf='')=>`<div class="hb"><span>${esc(l)}</span><div class="meter"><i style="width:${mx?v/mx*100:0}%;background:${col}"></i></div><em>${v}${suf}</em></div>`;
  const xl=i=>n>1?fmtD(days[i]).replace(/\(.\)/,''):'';
- const cumQ=(cat,list)=>list.map((q,i)=>{let v=sum(ks.filter(s=>s<start).map(s=>(dayDoc(s)[cat]||{})[q.id]||0));return{name:q.name,color:SC[i%6],vals:days.map(d=>v+=((dayDoc(d)[cat]||{})[q.id]||0))}});
+ const cumQ=(cat,list)=>list.map((q,i)=>{let v=sum(ks.filter(s=>s<start).map(s=>CM(dayDoc(s),cat)[q.id]||0));return{name:q.name,color:SC[i%6],vals:days.map(d=>v+=(CM(dayDoc(d),cat)[q.id]||0))}});
  const sqS=cumQ('sq',cfg.subs),ssS=cumQ('ss',cfg.subsubs);
  const rtMax=Math.max(1,rtAll.length);const rtRate=days.map((d,i)=>{const w=pts.slice(Math.max(0,i-6),i+1);return Math.round(sum(w.map(p=>Math.min(p.rt,rtMax)))/(w.length*rtMax)*100)});
  const hist=lvHistory();const lvS=days.map((d,i)=>lvInfo(cum[i]).lv);
@@ -743,7 +754,7 @@ function graphV(){
  <section class="card"><h2>サブサブクエストの成長<small>累計</small></h2><div id="css"></div><div class="legend">${ssS.map(x=>`<span><i class="dot" style="background:${x.color}"></i>${esc(x.name)} ${x.vals[n-1]||0}</span>`).join('')}</div>
   <div class="lbl">この期間の獲得pt</div>${ss.map(x=>hb(x.n,x.v,qMx,'#2f7fe0')).join('')}</section>
  </div>
- <section class="card" style="margin-top:14px"><h2>ポイント計算の確認</h2>
+ ${SIMPLE()?simpleCalc():''}<section class="card" style="margin-top:14px;${SIMPLE()?'display:none':''}"><h2>ポイント計算の確認</h2>
   <div class="tl"><b style="font-size:15px">ステ</b><span>${cfg.stats.length}項目 × 最大+3</span><span class="px">${M.st}pt</span></div>
   <div class="tl"><b style="font-size:15px">サブ</b><span>${cfg.subs.length}項目 × 最大+3</span><span class="px">${M.sq}pt</span></div>
   <div class="tl"><b style="font-size:15px">サブサブ</b><span>${cfg.subsubs.length}項目 × 最大+3</span><span class="px">${M.ss}pt</span></div>
