@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>狐火夜行（きつねびやこう）｜和風弾幕シューティング</title>
 <meta name="description" content="狐火を操って百鬼夜行の弾幕をくぐり抜ける、無料で遊べる和風シューティング。全15夜・第二幕・特別幕1・世界ランキング・ふたりで協力・送り合い対戦・スキンが出る狐みくじつき。スマホでもPCでもブラウザですぐ遊べます。">
-<link rel="canonical" href="https://accountabc999.github.io/games/kitsune/">
+<link rel="canonical" href="https://haruki-111.github.io/games/kitsune/">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -15,7 +15,7 @@
 <meta name="theme-color" content="#120d14">
 <meta property="og:title" content="狐火夜行">
 <meta property="og:description" content="狐火を操って百鬼夜行の弾幕をくぐり抜ける和風シューティング。全15夜、世界ランキングつき。">
-<meta property="og:image" content="https://accountabc999.github.io/games/kitsune/thumb.png">
+<meta property="og:image" content="https://haruki-111.github.io/games/kitsune/thumb.png">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="claude:search" content="狐火夜行は、狐の火の玉を操って百鬼夜行の弾幕をくぐり抜ける縦スクロールの弾幕シューティングゲーム。指でなぞって動かし、弾にかすって霊力をため、結界で弾を消す。全15夜、5夜ごとにボス妖怪、夜を越えるたびに加護を選んで強くなるローグライト要素つき。難易度ごとに、遊んだ人どうしで競えるスコアランキングがある。千本鳥居の夜空を舞台にした和風の東方系シューティング。">
@@ -1735,7 +1735,7 @@ const xLoad=()=>{const o=xIn($('xi').value);if(!o){$('xm').textContent='コー�
 const xApply=()=>{if(!xPend)return;try{localStorage.setItem(KEY,JSON.stringify(xPend));localStorage.removeItem('kitsunebi-run-v1')}catch(e){}location.reload()};
 /* ---------- 結果をシェア ---------- */
 let SHR=null,shFile=null,shUrlObj=null;
-const SHBASE='https://accountabc999.github.io/games/kitsune/';
+const SHBASE='https://haruki-111.github.io/games/kitsune/';
 const shInfo=(S,wn)=>{const lbl=(S.st===2?'第二幕・':'')+S.dn,url=SHBASE+(S.m==='coop'?'coop.html':S.m==='vs'?'versus.html':'');let mode,res,txt;
  if(S.m==='solo'){mode=lbl;res=S.win?'第十五夜クリア！':'第'+KAN[S.wv]+'夜まで到達';txt=`狐火夜行 ${lbl}で${res} ${fmt(S.sc)}点`}
  else if(S.m==='coop'){mode='ふたりで協力・'+lbl;res=S.win?'第五夜クリア！':'第'+KAN[S.wv]+'夜まで到達';txt=`狐火夜行 ${wn&&S.pt?S.pt+'とふたりで':'ふたりで'}${lbl}に挑戦、${res} ${fmt(S.sc)}点`}
@@ -1752,7 +1752,7 @@ const shDraw=async(S,wn)=>{try{await Promise.all([document.fonts.load('80px "Del
  g.font='58px '+DG;g.fillStyle=S.win?'#58e6c0':'#ff8a6a';g.fillText(I.res,640,340,520);
  g.font='76px '+DG;g.fillStyle='#f2c14e';g.fillText(fmt(S.sc)+'点',640,432,520);
  if(wn&&S.me){g.font='700 32px '+ZK;g.fillStyle='#f3e9d2';g.fillText(S.m==='coop'&&S.pt?S.me+' ＆ '+S.pt:S.me,644,492,520)}
- const d=new Date();g.font='26px '+ZK;g.fillStyle='#8f8270';g.fillText(d.getFullYear()+'/'+(d.getMonth()+1)+'/'+d.getDate(),644,560);g.textAlign='right';g.fillText('accountabc999.github.io/games/kitsune',1160,600);
+ const d=new Date();g.font='26px '+ZK;g.fillStyle='#8f8270';g.fillText(d.getFullYear()+'/'+(d.getMonth()+1)+'/'+d.getDate(),644,560);g.textAlign='right';g.fillText('haruki-111.github.io/games/kitsune',1160,600);
  return{c,I}};
 const shRender=async()=>{const m=$('shm');if(!m)return;const wn=$('shn').checked,{c,I}=await shDraw(SHR,wn);m._I=I;
  const blob=await new Promise(r=>c.toBlob(r,'image/png'));if(!blob)return;shFile=new File([blob],'kitsunebi-kekka.png',{type:'image/png'});if(shUrlObj)URL.revokeObjectURL(shUrlObj);shUrlObj=URL.createObjectURL(blob);$('shi').src=shUrlObj;$('shgo').disabled=false};
