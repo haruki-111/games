@@ -32,6 +32,7 @@ textarea{min-height:76px;resize:vertical}
 #top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);padding:calc(8px + env(safe-area-inset-top)) 16px 8px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line)}
 #top h1{font-size:20px;flex:1;white-space:nowrap}
 #sync{font-size:11.5px;color:var(--mute);text-align:right;line-height:1.3}
+#helpBtn{width:36px;height:36px;min-height:36px;border-radius:50%;border:1px solid var(--line);background:var(--panel);font-family:DotGothic16;font-size:18px;color:var(--grow);flex:none}
 #lvChip{font-family:DotGothic16,monospace;background:var(--hero);color:var(--gold);border-radius:999px;padding:4px 12px;font-size:15px;white-space:nowrap}
 main{max-width:760px;margin:0 auto;padding:14px 16px 24px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
@@ -45,7 +46,7 @@ main{max-width:760px;margin:0 auto;padding:14px 16px 24px}
 .btn.sm{min-height:38px;padding:0 10px;font-size:14px}
 .btn.warn{color:#e5484d}
 </style>
-<header id="top"><h1>合格クエスト</h1><span id="sync">読み込み中…</span><span id="lvChip">Lv –</span></header>
+<header id="top"><h1>合格クエスト</h1><span id="sync">読み込み中…</span><button id="helpBtn" data-act="help" aria-label="使い方">?</button><span id="lvChip">Lv –</span></header>
 
 <style>
 .hero{position:relative;border-radius:20px;overflow:hidden;background:var(--hero);color:#eaf5ee;margin-bottom:14px}
@@ -133,6 +134,10 @@ main{max-width:760px;margin:0 auto;padding:14px 16px 24px}
 .seg3 button{flex:1;border-radius:9px;min-height:36px;font-size:13.5px;color:var(--mute)}.seg3 button.on{background:var(--panel);color:var(--ink);font-weight:700;box-shadow:0 1px 3px #0002}
 .axis.mon{justify-content:space-around;gap:4px}.axis.mon span{flex:1;text-align:center}
 .wkm{border:0;padding:0;margin:0}
+.hs{display:grid;grid-template-columns:40px minmax(0,1fr);gap:10px;padding:9px 0;border-top:1px solid var(--line)}.hs:first-of-type{border-top:0}
+.hn{width:36px;height:36px;border-radius:10px;background:var(--hero);color:var(--gold);display:grid;place-items:center;font-family:DotGothic16;font-size:15px}
+.msg{font-size:14.5px;padding:10px 12px;border-radius:12px;background:var(--panel2);border-left:4px solid var(--grow);margin:10px 0 0}
+.faq{border-top:1px solid var(--line)}.faq summary{cursor:pointer;min-height:42px;display:flex;align-items:center;font-weight:700}.faq p{margin:0 0 10px;font-size:14px;color:var(--mute)}
 .ex{display:grid;grid-template-columns:minmax(0,1fr) 9.5em 40px;gap:6px;margin-bottom:6px}
 .ex input{padding:8px 10px}
 </style>
@@ -164,7 +169,8 @@ const pad=n=>String(n).padStart(2,'0');
 const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const parse=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c||1)};
 const addDays=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return ymd(d)};
-const today=()=>ymd(new Date());
+const DS=()=>{const v=+(typeof cfg!=='undefined'&&cfg?cfg.dayStart:4);return v>=0&&v<=6?v:4};
+const today=()=>{const d=new Date();d.setHours(d.getHours()-DS());return ymd(d)};
 const WD='日月火水木金土';
 const fmtD=s=>{const d=parse(s);return (d.getMonth()+1)+'/'+d.getDate()+'('+WD[d.getDay()]+')'};
 const clone=o=>JSON.parse(JSON.stringify(o));
@@ -173,7 +179,7 @@ const diffDays=(a,b)=>Math.round((parse(b)-parse(a))/864e5);
 const hm=m=>{m=Math.max(0,Math.round(+m||0));const h=Math.floor(m/60),r=m%60;return h?(r?`${h}時間${r}分`:`${h}時間`):`${r}分`};
 const hh=m=>(Math.round((+m||0)/6)/10)+'h';
 
-const DEF={v:1,weekStart:1,minLine:'',name:'',school:'',exams:[],target:360,subjects:['英語','数学','国語','理科','社会']};
+const DEF={v:1,dayStart:4,nightAt:15,weekStart:1,minLine:'',name:'',school:'',exams:[],target:360,subjects:['英語','数学','国語','理科','社会']};
 const SAT=[['s1','勉強時間の満足度','今日はどれだけ勉強時間を取れた?'],['s2','進捗の満足度','やりたいことはどれだけ進んだ?'],['s3','総合の満足度','今日いちにちを振り返って']];
 const SL=['','低い','いまいち','ふつう','よい','最高'];
 const TITLES=[[0,'受験見習い'],[3,'駆け出し受験生'],[10,'努力の受験生'],[25,'鉄の受験生'],[45,'合格の挑戦者'],[70,'合格請負人'],[100,'受験の覇者']];
@@ -213,12 +219,12 @@ function toast(h){const t=$('#toast');t.innerHTML=h;t.classList.remove('hidden')
 const nextExam=()=>cfg.exams.filter(e=>e.date&&e.date>=today()).sort((a,b)=>a.date.localeCompare(b.date))[0];
 
 /* state */
-let tab='today',cur=today(),range=14,wkLim=8,recLim=30;
+let prevTab='today',tab='today',cur=today(),range=14,wkLim=8,recLim=30;
 const TABS=[['today','きょう','M4 12l5 5L20 6'],['log','きろく','M4 20V10M10 20V4M16 20v-7M22 20H2'],['set','せってい','M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z']];
 function render(){
  $('#nav').innerHTML=TABS.map(t=>`<button data-act="tab" data-v="${t[0]}" class="${tab===t[0]?'on':''}"><svg viewBox="0 0 24 24"><path d="${t[2]}"/></svg>${t[1]}</button>`).join('');
  $('#lvChip').textContent='Lv '+lvInfo(totalXP()).lv;
- $('#main').innerHTML={today:todayV,log:logV,set:setV}[tab]();
+ $('#main').innerHTML={today:todayV,log:logV,set:setV,help:helpV}[tab]();
  if(tab==='today')placeMe();
 }
 
@@ -234,12 +240,13 @@ function placeMe(){const p=document.getElementById('trail'),me=document.getEleme
 function timeBox(k,v,lbl){return `<div class="time"><span class="v">${hm(v)}</span><button class="btn sm" data-act="tm" data-k="${k}" data-v="-30">−30分</button><button class="btn sm" data-act="tm" data-k="${k}" data-v="30">+30分</button><button class="btn sm" data-act="tm" data-k="${k}" data-v="60">+1時間</button><button class="btn sm" data-act="tmIn" data-k="${k}" aria-label="${lbl}を直接入力">入力</button></div>`}
 function todayV(){
  const t=today(),d=dayDoc(cur),X=dayXP(d),L=lvInfo(totalXP()),e=nextExam(),plan=d.plan||[],tgt=d.tmin??cfg.target;
- const hr=new Date().getHours(),isNight=cur!==t||hr>=15;
+ const hr=new Date().getHours(),NA=+cfg.nightAt||15,isNight=cur!==t||hr>=NA||hr<DS();
  const doneN=plan.filter(x=>x.done).length;
- return `${cfg.exams.length||cfg.school?'':`<section class="card" style="border-color:var(--grow)"><h2>はじめに</h2><p style="margin:0 0 10px">志望校と試験日を入れると、試験までのカウントダウンが出ます。あとからでも大丈夫です。</p><div class="row"><button class="btn pri" data-act="tab" data-v="set">設定する</button><button class="btn" data-act="imp">前の記録を復元</button></div></section>`}
+ const recDays=dayKeys().length,bkDue=db!==null&&!base&&recDays>=5&&(!cfg.bkSnooze||cfg.bkSnooze<=t)&&(!cfg.lastBk||diffDays(cfg.lastBk,t)>=14);
+ return `${bkDue?`<section class="card" style="border-color:#d9a21b"><h2>そろそろバックアップを</h2><p style="margin:0 0 10px">記録はこのスマホの中だけにあります。${cfg.lastBk?`前回のバックアップから${diffDays(cfg.lastBk,t)}日たちました。`:'まだ一度もバックアップしていません。'}コピーしてメモアプリなどに貼っておくと、機種変更でも安心です。</p><div class="row"><button class="btn pri" data-act="exp">バックアップをコピー</button><button class="btn sm" data-act="bkLater">3日後に</button></div></section>`:''}${cfg.exams.length||cfg.school?'':`<section class="card" style="border-color:var(--grow)"><h2>はじめに</h2><p style="margin:0 0 10px">志望校と試験日を入れると、試験までのカウントダウンが出ます。あとからでも大丈夫です。</p><div class="row"><button class="btn pri" data-act="tab" data-v="set">設定する</button><button class="btn" data-act="imp">前の記録を復元</button></div></section>`}
  <section class="hero">${scene()}<div class="in">
   <div class="ttl">${esc(cfg.school||'合格への道')}</div>
-  ${e?`<div class="cdname">${esc(e.name||'試験')}まで</div><div class="cd"><span>あと</span><b>${diffDays(t,e.date)}</b><span>日</span></div><div class="cdname">${esc(e.date.replace(/-/g,'/'))}</div>`:`<div class="cd"><b style="font-size:40px">一歩ずつ</b></div><div class="cdname">試験日を設定するとカウントダウンが出ます</div>`}
+  ${e&&diffDays(t,e.date)===0?`<div class="cdname">${esc(e.name||'試験')}</div><div class="cd"><b style="font-size:clamp(44px,12vw,64px)">今日が本番!</b></div><div class="cdname">ここまで積み重ねた${hh(sum(dayKeys().map(s=>dayDoc(s).min)))}が味方です。いってらっしゃい。</div>`:e?`<div class="cdname">${esc(e.name||'試験')}まで</div><div class="cd"><span>あと</span><b>${diffDays(t,e.date)}</b><span>日</span></div><div class="cdname">${esc(e.date.replace(/-/g,'/'))}</div>`:`<div class="cd"><b style="font-size:40px">一歩ずつ</b></div><div class="cdname">試験日を設定するとカウントダウンが出ます</div>`}
   <div class="lvrow"><div class="t"><span>${esc(cfg.name||'あなた')} · <b>Lv ${L.lv}</b> ${esc(titleOf(L.lv))}</span><span>次のLvまで ${L.need}XP</span></div><div class="xpbar"><i style="width:${L.rem/L.cost*100}%"></i></div></div>
  </div></section>
  <div class="datebar"><button class="nav" data-act="day" data-v="-1" aria-label="前の日">‹</button><input type="date" id="dpick" value="${cur}" max="${t}"><button class="nav" data-act="day" data-v="1" aria-label="次の日">›</button><button class="btn sm" data-act="goToday">今日</button></div>
@@ -339,14 +346,35 @@ function setV(){
  ${cfg.exams.map((x,i)=>`<div class="ex"><input data-ex="name" data-i="${i}" value="${esc(x.name)}" placeholder="試験の名前"><input type="date" data-ex="date" data-i="${i}" value="${esc(x.date)}"><button class="x" data-act="exDel" data-i="${i}" aria-label="削除">×</button></div>`).join('')}
  <button class="btn sm" data-act="exAdd">+ 試験を追加</button><p class="sub" style="margin:8px 0 0">例:共通テスト、第一志望の個別試験など。日付は受験票や大学の発表で確認してください。</p></section>
  <section class="card"><h2>しんどい日の最低ライン</h2><input data-c="minLine" value="${esc(cfg.minLine)}" placeholder="例:英単語10個だけ"><p class="sub" style="margin:8px 0 0">どんなに疲れた日でもこれだけはやる、という小さな目標。朝のカードに表示され、夜にクリアしたかを記録できます。</p></section>
+ <section class="card"><h2>1日の区切り</h2><div class="chips">${[0,2,3,4,5,6].map(h=>`<button class="chip ${DS()===h?'on':''}" data-act="dsSet" data-v="${h}">${h}時</button>`).join('')}</div><p class="sub" style="margin:8px 0 0">この時刻より前に付けた記録は、前の日の分になります。夜中に勉強や記録をする人は4時がおすすめ。</p>
+  <div class="lbl">夜のカードに切り替える時刻</div><div class="chips">${[12,15,17,18,19,20,21].map(h=>`<button class="chip ${(+cfg.nightAt||15)===h?'on':''}" data-act="naSet" data-v="${h}">${h}時</button>`).join('')}</div><p class="sub" style="margin:8px 0 0">この時刻から、きょう画面で夜のふりかえりが上に来ます。</p></section>
  <section class="card"><h2>週の始まり</h2><div class="chips">${[...WD].map((w,i)=>`<button class="chip ${WS()===i?'on':''}" data-act="ws" data-v="${i}" aria-label="${w}曜日">${w}</button>`).join('')}</div><p class="sub" style="margin:8px 0 0">今週の勉強時間や週のふりかえりは、この曜日から数えます。週の最後の日に、きょう画面にふりかえりが出ます。</p></section>
  <section class="card"><h2>1日の目標勉強時間</h2>${timeBox('target',cfg.target,'1日の目標')}<p class="sub" style="margin:8px 0 0">毎朝の目標時間の初期値になります。</p></section>
  <section class="card"><h2>科目</h2><input data-c="subjects" value="${esc(cfg.subjects.join('、'))}" placeholder="英語、数学、国語"><p class="sub" style="margin:8px 0 0">「、」で区切って入力。夜の「やった科目」に並びます。</p></section>
+ <button class="btn" style="width:100%;margin-bottom:14px" data-act="help">使い方を見る</button>
  <section class="card"><h2>XPのしくみ</h2><p style="margin:0">勉強1時間で1XP(1時間未満は切り捨て)、3つの満足度の数字がそのままXP(1日最大15XP)。30XPごとにレベルが上がります(Lv50からは40XPごと)。</p></section>
  <section class="card"><h2>データ</h2><p class="sub" style="margin-top:0">記録はこのスマホ(ブラウザ)の中にだけ保存され、ほかの人には見えません。機種変更やブラウザのデータ削除で消えてしまうので、ときどき「バックアップをコピー」してメモアプリなどに保存しておきましょう。別のスマホに移すときも、このバックアップを使います。</p>
  <div class="row"><button class="btn" data-act="exp">バックアップをコピー</button><button class="btn" data-act="imp">バックアップから復元</button></div></section>`}
 
 const confirmDel={on:false};
+/* HELP */
+function helpV(){const st=(n,t,d)=>`<div class="hs"><span class="hn">${n}</span><div><b>${t}</b><div class="sub">${d}</div></div></div>`;
+ return `<div class="row" style="margin-bottom:12px"><button class="btn sm" data-act="back">‹ 戻る</button></div>
+ <section class="card"><h2>使い方</h2><p style="margin:0">合格クエストは、朝と夜に少し触るだけの受験勉強の記録アプリです。毎日の積み重ねを、レベルとグラフで見えるようにします。</p></section>
+ <section class="card"><h2>1日の流れ</h2>
+  ${st('朝','今日の作戦(1分)','今日の目標をひとこと、目標の勉強時間、今日やることを決めます。しんどい日の最低ラインもここに出ます。')}
+  ${st('夜','今日のふりかえり(2分)','勉強した時間、やった科目、3つの満足度(時間・進捗・総合)を1〜5で付け、明日の自分へひとこと。')}
+  ${st('週','週のふりかえり','週の最後の日に、よかったことと来週変えることを書きます。きろく画面からいつでも書けます。')}
+  <p class="msg">付け忘れても大丈夫。日付を切り替えれば、前の日の分もあとから付けられます。</p></section>
+ <section class="card"><h2>XPとレベル</h2><p style="margin:0">勉強1時間で1XP、3つの満足度の数字がそのままXPになります(1日最大15XP)。30XPごとにレベルが上がり、称号が変わります。</p></section>
+ <section class="card"><h2>モチベーションの仕組み</h2>
+  ${st('◎','累計時間のメダル','合計10・30・50・100時間…に届くとメダルがもらえます。')}
+  ${st('比','前の自分と比べる','今週・今月・満足度を、先週や先月の自分と比べます。')}
+  ${st('最','しんどい日の最低ライン','どんな日もこれだけはやる、という小さな目標。クリアすれば「ゼロの日」になりません。')}
+  ${st('模','模試の記録','点数・偏差値・判定を残し、偏差値の推移をグラフで見られます。')}</section>
+ <section class="card"><h2>よくある質問</h2>
+  ${[['夜中0時を過ぎてから記録したら?','朝4時(せっていで変更できます)より前の記録は、前の日の分になります。'],['満足度はどう付ければいい?','直感でOK。低い日も正直に付けると、調子の波が見えてきます。'],['記録はほかの人に見える?','見えません。記録はあなただけのものです。'],['記録が消えないか心配','せってい画面の「バックアップをコピー」で、ときどきメモアプリなどに保存しておきましょう。']].map(([q,a])=>`<details class="faq"><summary>${q}</summary><p>${a}</p></details>`).join('')}</section>
+ <button class="btn pri" style="width:100%;min-height:50px" data-act="tab" data-v="today">今日を記録する</button>`}
 /* modal */
 function sheet(h){$('#sheet').innerHTML=h;$('#modal').classList.remove('hidden')}
 const close=()=>$('#modal').classList.add('hidden');
@@ -383,6 +411,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  case 'pd':updDay(cur,d=>{d.plan=(d.plan||[]).filter(p=>p.id!==id)});{const y=scrollY;render();scrollTo(0,y)}return;
  case 'carry':{const y0=(dayDoc(addDays(cur,-1)).plan||[]).filter(x=>!x.done);updDay(cur,d=>{d.plan=d.plan||[];for(const x of y0)if(!d.plan.some(p=>p.t===x.t))d.plan.push({id:nid(),t:x.t,done:false})});render();return}
  case 'minok':updDay(cur,d=>{d.minOK=!d.minOK});{const y=scrollY;render();scrollTo(0,y)}if(dayDoc(cur).minOK)toast('ゼロの日じゃない!<small>小さな一歩も前進です</small>');return;
+ case 'dsSet':cfg.dayStart=+v;saveCfg();cur=today();render();return;
+ case 'naSet':cfg.nightAt=+v;saveCfg();render();return;
+ case 'help':prevTab=tab==='help'?prevTab:tab;tab='help';render();scrollTo(0,0);return;
+ case 'back':tab=prevTab||'today';render();scrollTo(0,0);return;
  case 'ws':cfg.weekStart=+v;saveCfg();render();toast(WD[+v]+'曜日始まりにしました');return;
  case 'exAdd':cfg.exams.push({id:nid(),name:'',date:''});saveCfg();render();return;
  case 'exDel':cfg.exams.splice(I,1);saveCfg();render();return;
@@ -402,7 +434,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
    put(k,{date:$('#mk_date').value,name:$('#mk_name').value.trim(),subj,dev:$('#mk_dev').value.trim(),judge,note:$('#mk_note').value,c:m.c||Date.now()});close();render();toast('模試を記録しました')};return}
  case 'mkJ':return;
  case 'mkDel':{if(!confirmDel.on){confirmDel.on=true;b.textContent='本当に削除';setTimeout(()=>confirmDel.on=false,3000);return}delete docs[v];saveLocal();queue(v);confirmDel.on=false;close();render();return}
- case 'exp':{const txt=JSON.stringify(docs);sheet(`<h3>バックアップ</h3><p class="sub">このテキストをメモアプリなどに保存してください。</p><textarea readonly style="min-height:160px">${esc(txt)}</textarea><div class="acts"><button class="btn pri" data-act="mClose">閉じる</button></div>`);try{navigator.clipboard.writeText(txt).then(()=>toast('コピーしました'),()=>{})}catch(err){}return}
+ case 'bkLater':cfg.bkSnooze=addDays(today(),3);saveCfg();render();return;
+ case 'exp':{cfg.lastBk=today();delete cfg.bkSnooze;saveCfg();const txt=JSON.stringify(docs);sheet(`<h3>バックアップ</h3><p class="sub">このテキストをメモアプリなどに保存してください。</p><textarea readonly style="min-height:160px">${esc(txt)}</textarea><div class="acts"><button class="btn pri" data-act="mClose">閉じる</button></div>`);try{navigator.clipboard.writeText(txt).then(()=>toast('コピーしました'),()=>{})}catch(err){}return}
  case 'imp':sheet(`<h3>バックアップから復元</h3><p class="sub">今のデータは上書きされます。</p><textarea id="impT" style="min-height:160px"></textarea><div class="acts"><button class="btn" data-act="mClose">キャンセル</button><button class="btn pri" data-act="impGo">復元</button></div>`);return;
  case 'impGo':{try{const d=JSON.parse($('#impT').value);if(!d||typeof d!=='object')throw 0;for(const k of Object.keys(docs))if(!(k in d)){delete docs[k];queue(k)}for(const k in d)put(k,d[k]);close();render();toast('復元しました')}catch(err){toast('読み込めませんでした')}return}
  }});
@@ -410,7 +443,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
 /* boot */
 lastLv=lvInfo(totalXP()).lv;lastMd=MEDALS.filter(h=>medals()[h]).length;render();setSync('この端末に保存');
 (async()=>{
- if(!window.claude||!claude.use){db=false;pending.clear();return}
+ if(!window.claude||!claude.use){db=false;pending.clear();render();return}
  try{const u=await claude.use('user'),d=await claude.use('db');if(!u||!d){db=false;pending.clear();setSync('このブラウザにだけ保存');return}
   db=d;base='data/users/'+(await u.id());let first=true;const tm=setTimeout(()=>setSync('オフライン(端末に保存中)'),10000);
   db.collection(base).onSnapshot(snap=>{clearTimeout(tm);const fc=snap.metadata&&snap.metadata.fromCache;
