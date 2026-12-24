@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8"><meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>合格クエスト</title>
+<meta name="claude:search" content="大学受験生のための、朝と夜に少し触るだけの勉強記録アプリ。朝に今日の目標とやることを決め、夜に勉強時間と、時間・進捗・総合の3つの満足度を付ける。試験日までのカウントダウン、レベル、勉強時間と満足度のグラフがある。RPG風の受験勉強トラッカー。">
+<meta name="description" content="大学受験生のための、朝と夜に少し触るだけの勉強記録アプリ。勉強時間と満足度を記録して、試験日までのカウントダウンと成長グラフで合格まで走りきろう。">
+<meta property="og:title" content="合格クエスト">
+<meta property="og:description" content="朝に作戦、夜にふりかえり。大学受験生のための勉強記録アプリ。">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef3ef,#0b1611);--panel:light-dark(#fff,#13221b);--panel2:light-dark(#f4f8f5,#192c23);--ink:light-dark(#0f2219,#e5f1ea);--mute:light-dark(#57695f,#8ea597);--line:light-dark(#d6e2da,#24392f);--grow:light-dark(#17844f,#3fdc97);--acc:#ff6a3d;--gold:#f2c14e;--hero:#0d2119}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+h1,h2,.px{font-family:"DotGothic16","Zen Kaku Gothic New",monospace;font-weight:400;margin:0}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;min-height:44px}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+input,textarea{font-size:16px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%}
+textarea{min-height:76px;resize:vertical}
+.hidden{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);padding:calc(8px + env(safe-area-inset-top)) 16px 8px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line)}
+#top h1{font-size:20px;flex:1;white-space:nowrap}
+#sync{font-size:11.5px;color:var(--mute);text-align:right;line-height:1.3}
+#lvChip{font-family:DotGothic16,monospace;background:var(--hero);color:var(--gold);border-radius:999px;padding:4px 12px;font-size:15px;white-space:nowrap}
+main{max-width:760px;margin:0 auto;padding:14px 16px 24px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+.card h2{font-size:19px;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.card h2 small{font-family:"Zen Kaku Gothic New";font-size:13px;color:var(--mute);margin-left:auto}
+.sub{font-size:13px;color:var(--mute)}
+.lbl{font-size:13px;color:var(--mute);margin:14px 0 6px}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.btn{white-space:nowrap;flex:none;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:0 14px;font-size:15px}
+.btn.pri{background:var(--grow);color:light-dark(#fff,#062014);border-color:transparent;font-weight:700}
+.btn.sm{min-height:38px;padding:0 10px;font-size:14px}
+.btn.warn{color:#e5484d}
+</style>
+<header id="top"><h1>合格クエスト</h1><span id="sync">読み込み中…</span><span id="lvChip">Lv –</span></header>
+
+<style>
+.hero{position:relative;border-radius:20px;overflow:hidden;background:var(--hero);color:#eaf5ee;margin-bottom:14px}
+.hero svg.scene{position:absolute;inset:0;width:100%;height:100%}
+.hero .in{position:relative;padding:16px 18px;display:grid;gap:4px;min-height:250px;align-content:start}
+.hero .ttl{font-family:DotGothic16;color:var(--gold);font-size:14px}
+.cd{font-family:DotGothic16;line-height:1;text-shadow:0 3px 0 #0007}
+.cd b{font-size:clamp(64px,18vw,96px);font-weight:400;color:#fff}
+.cd span{font-size:18px;color:#9fe3c0;margin:0 4px}
+.cdname{font-size:15px;opacity:.9}
+.lvrow{margin-top:auto;background:#06140ecc;border:1px solid #ffffff22;border-radius:12px;padding:10px 12px;display:grid;gap:6px}
+.lvrow .t{display:flex;justify-content:space-between;gap:8px;font-size:13.5px;flex-wrap:wrap}
+.lvrow .t b{font-family:DotGothic16;font-weight:400;color:var(--gold);font-size:17px}
+.xpbar{height:12px;background:#ffffff1c;border-radius:999px;overflow:hidden}
+.xpbar i{display:block;height:100%;background:linear-gradient(90deg,#ff6a3d,#ffb36b);border-radius:999px}
+.datebar{display:grid;grid-template-columns:44px minmax(0,1fr) 44px auto;gap:6px;align-items:center;margin-bottom:12px}
+.datebar .nav{background:var(--panel);border:1px solid var(--line);border-radius:10px;font-size:20px}
+.phase{border-left:5px solid var(--line)}
+.phase.now{border-left-color:var(--acc)}
+.phase h2 .tag{font-family:"Zen Kaku Gothic New";font-size:12px;font-weight:700;background:var(--acc);color:#fff;border-radius:999px;padding:2px 8px}
+.time{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.time .v{font-family:DotGothic16;font-size:30px;min-width:4.6em}
+.todo{display:grid;grid-template-columns:44px minmax(0,1fr) 40px;align-items:center;border-top:1px solid var(--line)}
+.todo .ck{width:26px;height:26px;min-height:0;border-radius:8px;border:2px solid var(--mute);margin:auto;display:grid;place-items:center;font-size:14px;color:#fff}
+.todo.done .ck{background:var(--grow);border-color:var(--grow)}
+.todo.done span{text-decoration:line-through;color:var(--mute)}
+.x{color:var(--mute);font-size:20px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--panel2);border-radius:999px;padding:0 14px;font-size:14px;min-height:40px}
+.chip.on{background:var(--grow);border-color:var(--grow);color:light-dark(#fff,#062014);font-weight:700}
+.sat{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.sat button{border:1px solid var(--line);background:var(--panel2);border-radius:10px;min-height:48px;font-family:DotGothic16;font-size:18px;color:var(--mute);display:grid;place-items:center;line-height:1.1}
+.sat button small{font-family:"Zen Kaku Gothic New";font-size:10.5px}
+.sat button.on{color:#fff;border-color:transparent}
+.sat button.on.v1{background:#8a958f}.sat button.on.v2{background:#c9a227}.sat button.on.v3{background:#4a9c74}.sat button.on.v4{background:#1f8a5b}.sat button.on.v5{background:#ff6a3d}
+.gain{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.gain b{font-family:DotGothic16;font-weight:400;font-size:34px;color:var(--acc)}
+</style>
+<main id="main"><div class="card">読み込み中…</div></main>
+
+<style>
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.kpi{background:var(--panel2);border-radius:12px;padding:10px 12px}
+.kpi b{display:block;font-family:DotGothic16;font-weight:400;font-size:26px}
+.kpi span{font-size:12.5px;color:var(--mute)}
+.bars{position:relative;display:flex;align-items:flex-end;gap:4px;height:160px;border-bottom:1px solid var(--line)}
+.bars .col{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%}
+.bars .col i{display:block;width:100%;background:var(--grow);border-radius:4px 4px 0 0;min-height:2px}
+.bars .col.today i{background:var(--acc)}
+.bars .col em{font-style:normal;font-size:10.5px;color:var(--mute);margin-bottom:2px}
+.tgt{position:absolute;left:0;right:0;border-top:2px dashed var(--acc);pointer-events:none}
+.tgt span{position:absolute;right:0;top:-18px;font-size:11px;color:var(--acc);background:var(--panel);padding:0 4px}
+.axis{display:flex;justify-content:space-between;font-size:11.5px;color:var(--mute);margin-top:4px}
+.heat{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:6px 8px;align-items:center;font-size:13px}
+.heat .cells{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:3px}
+.heat .cells i{aspect-ratio:1;border-radius:4px;background:var(--panel2);border:1px solid var(--line)}
+.heat .cells i.v1{background:#8a958f;border-color:transparent}.heat .cells i.v2{background:#c9a227;border-color:transparent}.heat .cells i.v3{background:#4a9c74;border-color:transparent}.heat .cells i.v4{background:#1f8a5b;border-color:transparent}.heat .cells i.v5{background:#ff6a3d;border-color:transparent}
+.hb{display:grid;grid-template-columns:5em minmax(0,1fr) 3.5em;gap:8px;align-items:center;font-size:13.5px;margin:6px 0}
+.meter{height:12px;background:var(--panel2);border-radius:999px;overflow:hidden;border:1px solid var(--line)}
+.meter i{display:block;height:100%;background:var(--grow);border-radius:999px}
+.hb em{font-style:normal;text-align:right;font-family:DotGothic16}
+.ent{padding:10px 0;border-top:1px solid var(--line)}
+.ent:first-of-type{border-top:0}
+.ent .h{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.ent .h b{font-family:DotGothic16;font-weight:400}
+.ent p{margin:4px 0 0;font-size:14px;white-space:pre-wrap}
+.pill{font-size:12px;border-radius:999px;padding:1px 8px;background:var(--panel2);border:1px solid var(--line)}
+.mkh,.mkr{display:grid;grid-template-columns:4.5em repeat(3,minmax(0,1fr));gap:6px;align-items:center;margin-bottom:6px;font-size:13px}
+.mkh span{color:var(--mute);font-size:12px;text-align:center}.mkr input{padding:8px;text-align:center}
+.jd{gap:4px}.jd .chip{padding:0 10px;min-height:40px}
+.ex{display:grid;grid-template-columns:minmax(0,1fr) 9.5em 40px;gap:6px;margin-bottom:6px}
+.ex input{padding:8px 10px}
+</style>
+
+<style>
+#nav{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--panel);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom)}
+#nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11.5px;color:var(--mute);min-height:60px}
+#nav button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#nav button.on{color:var(--grow);font-weight:700}
+#modal{position:fixed;inset:0;z-index:10;background:#0008;display:grid;place-items:end center}
+#modal .sheet{background:var(--panel);width:min(560px,100%);max-height:88vh;overflow:auto;border-radius:20px 20px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom))}
+@media(min-width:600px){#modal{place-items:center}#modal .sheet{border-radius:20px}}
+#modal h3{font-family:DotGothic16;font-weight:400;font-size:20px;margin:0 0 12px}
+#modal .acts{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
+#toast{position:fixed;left:50%;top:22%;transform:translateX(-50%);z-index:20;width:max-content;max-width:86vw;background:var(--hero);color:var(--gold);border:2px solid var(--gold);border-radius:16px;padding:14px 22px;font-family:DotGothic16;font-size:22px;text-align:center;box-shadow:0 10px 40px #0007;animation:pop .4s}
+#toast small{display:block;color:#eaf5ee;font-size:14px;font-family:"Zen Kaku Gothic New"}
+@keyframes pop{from{transform:translate(-50%,20px) scale(.8);opacity:0}}
+</style>
+<nav id="nav"></nav>
+<div id="modal" class="hidden"><div class="sheet" id="sheet"></div></div>
+<div id="toast" class="hidden"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c||1)};
+const addDays=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return ymd(d)};
+const today=()=>ymd(new Date());
+const WD='日月火水木金土';
+const fmtD=s=>{const d=parse(s);return (d.getMonth()+1)+'/'+d.getDate()+'('+WD[d.getDay()]+')'};
+const clone=o=>JSON.parse(JSON.stringify(o));
+const sum=a=>a.reduce((x,y)=>x+(+y||0),0);
+const diffDays=(a,b)=>Math.round((parse(b)-parse(a))/864e5);
+const hm=m=>{m=Math.max(0,Math.round(+m||0));const h=Math.floor(m/60),r=m%60;return h?(r?`${h}時間${r}分`:`${h}時間`):`${r}分`};
+const hh=m=>(Math.round((+m||0)/6)/10)+'h';
+
+const DEF={v:1,name:'',school:'',exams:[],target:360,subjects:['英語','数学','国語','理科','社会']};
+const SAT=[['s1','勉強時間の満足度','今日はどれだけ勉強時間を取れた?'],['s2','進捗の満足度','やりたいことはどれだけ進んだ?'],['s3','総合の満足度','今日いちにちを振り返って']];
+const SL=['','低い','いまいち','ふつう','よい','最高'];
+const TITLES=[[0,'受験見習い'],[3,'駆け出し受験生'],[10,'努力の受験生'],[25,'鉄の受験生'],[45,'合格の挑戦者'],[70,'合格請負人'],[100,'受験の覇者']];
+const MSGS=['完璧な1日じゃなくていい。昨日より少し前へ。','休んだ日も、また今日から。','10分でも積み重ねは裏切らない。','満足度が低い日こそ、記録した自分をほめよう。','焦りは、今日の1問に変えよう。','計画どおりにいかなくても、修正すれば勝ち。'];
+
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch(e){}
+const KEY='gokaku-v1';
+let docs={};try{docs=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){docs={}}
+const C=()=>{const c=Object.assign(clone(DEF),docs.cfg||{});if(!Array.isArray(c.exams))c.exams=[];if(!Array.isArray(c.subjects))c.subjects=clone(DEF.subjects);return c};
+let cfg=C();
+
+/* persistence */
+let db=null,base=null;const pending=new Set(),timers={};
+const setSync=t=>{$('#sync').textContent=t};
+function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(docs))}catch(e){}}
+function put(k,v){docs[k]=clone(v);if(k==='cfg')cfg=C();saveLocal();queue(k);checkLevel()}
+function queue(k){pending.add(k);clearTimeout(timers[k]);timers[k]=setTimeout(()=>flush(k),600)}
+async function flush(k){if(!base){if(db===false)pending.delete(k);return}
+ try{setSync('保存中…');const r=db.doc(base+'/'+k);if(docs[k]===undefined)await r.delete();else await r.set(docs[k]);setSync('クラウドに保存済み')}
+ catch(e){setSync('保存エラー(端末には保存済み)')}finally{pending.delete(k)}}
+const saveCfg=()=>put('cfg',cfg);
+const dayDoc=s=>docs['d-'+s]||{};
+function updDay(s,fn){const d=clone(dayDoc(s));fn(d);put('d-'+s,d)}
+const dayKeys=()=>Object.keys(docs).filter(k=>k.startsWith('d-')).map(k=>k.slice(2)).sort();
+
+/* points */
+function dayXP(d){const o={time:Math.floor(Math.max(0,+d.min||0)/60),sat:sum(['s1','s2','s3'].map(k=>Math.max(0,Math.min(5,+d[k]||0))))};o.all=o.time+o.sat;return o}
+const totalXP=()=>sum(dayKeys().map(s=>dayXP(dayDoc(s)).all));
+function lvInfo(xp){let lv=0,rem=xp;for(;;){const c=30+10*Math.floor(lv/50);if(rem>=c){rem-=c;lv++}else return{lv,rem,cost:c,need:c-rem}}}
+const titleOf=lv=>TITLES.filter(t=>lv>=t[0]).pop()[1];
+let lastLv=null;
+function checkLevel(){const l=lvInfo(totalXP()).lv;if(lastLv!==null&&l>lastLv)toast('LEVEL UP!<br>Lv '+l+'<small>'+esc(titleOf(l))+'</small>');lastLv=l}
+function toast(h){const t=$('#toast');t.innerHTML=h;t.classList.remove('hidden');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.add('hidden'),2600)}
+const nextExam=()=>cfg.exams.filter(e=>e.date&&e.date>=today()).sort((a,b)=>a.date.localeCompare(b.date))[0];
+
+/* state */
+let tab='today',cur=today(),range=14;
+const TABS=[['today','きょう','M4 12l5 5L20 6'],['log','きろく','M4 20V10M10 20V4M16 20v-7M22 20H2'],['set','せってい','M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z']];
+function render(){
+ $('#nav').innerHTML=TABS.map(t=>`<button data-act="tab" data-v="${t[0]}" class="${tab===t[0]?'on':''}"><svg viewBox="0 0 24 24"><path d="${t[2]}"/></svg>${t[1]}</button>`).join('');
+ $('#lvChip').textContent='Lv '+lvInfo(totalXP()).lv;
+ $('#main').innerHTML={today:todayV,log:logV,set:setV}[tab]();
+ if(tab==='today')placeMe();
+}
+
+/* TODAY */
+function scene(){return `<svg class="scene" viewBox="0 0 400 260" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a1a2a"/><stop offset=".7" stop-color="#14402f"/><stop offset="1" stop-color="#1d5a3d"/></linearGradient></defs>
+ <rect width="400" height="260" fill="url(#sky)"/>${[[30,20],[90,46],[150,14],[220,38],[60,80],[380,70]].map(([x,y])=>`<rect x="${x}" y="${y}" width="2" height="2" fill="#cfe9dc" opacity=".7"/>`).join('')}
+ <polygon points="170,260 300,80 430,260" fill="#1b4a36"/><polygon points="-20,260 90,150 220,260" fill="#173f2e"/><path d="M0 260 Q120 200 200 226 T400 216 V260Z" fill="#0f2c20"/>
+ <rect x="282" y="58" width="36" height="24" fill="#2b5d47" stroke="#f2c14e" stroke-width="1.5"/><polygon points="278,58 300,44 322,58" fill="#ff6a3d"/><rect x="296" y="68" width="8" height="14" fill="#0d2119"/>
+ <path id="trail" d="M40 252 C120 234 170 226 210 200 S260 160 252 140 S286 104 300 84" fill="none" stroke="#f2c14e" stroke-width="2.5" stroke-dasharray="5 6" opacity=".75"/>
+ <g id="me" transform="translate(40,252)"><circle r="7" fill="#ff6a3d" stroke="#fff" stroke-width="2"/></g></svg>`}
+function placeMe(){const p=document.getElementById('trail'),me=document.getElementById('me');if(!p||!me)return;const e=nextExam(),ks=dayKeys();if(!e)return;
+ const st=ks[0]&&ks[0]<today()?ks[0]:today();const all=Math.max(1,diffDays(st,e.date)),f=Math.min(1,Math.max(.03,diffDays(st,today())/all));const q=p.getPointAtLength(p.getTotalLength()*f);me.setAttribute('transform',`translate(${q.x},${q.y})`)}
+function timeBox(k,v,lbl){return `<div class="time"><span class="v">${hm(v)}</span><button class="btn sm" data-act="tm" data-k="${k}" data-v="-30">−30分</button><button class="btn sm" data-act="tm" data-k="${k}" data-v="30">+30分</button><button class="btn sm" data-act="tm" data-k="${k}" data-v="60">+1時間</button><button class="btn sm" data-act="tmIn" data-k="${k}" aria-label="${lbl}を直接入力">入力</button></div>`}
+function todayV(){
+ const t=today(),d=dayDoc(cur),X=dayXP(d),L=lvInfo(totalXP()),e=nextExam(),plan=d.plan||[],tgt=d.tmin??cfg.target;
+ const hr=new Date().getHours(),isNight=cur!==t||hr>=15;
+ const doneN=plan.filter(x=>x.done).length;
+ return `${cfg.exams.length||cfg.school?'':`<section class="card" style="border-color:var(--grow)"><h2>はじめに</h2><p style="margin:0 0 10px">志望校と試験日を入れると、試験までのカウントダウンが出ます。あとからでも大丈夫です。</p><div class="row"><button class="btn pri" data-act="tab" data-v="set">設定する</button><button class="btn" data-act="imp">前の記録を復元</button></div></section>`}
+ <section class="hero">${scene()}<div class="in">
+  <div class="ttl">${esc(cfg.school||'合格への道')}</div>
+  ${e?`<div class="cdname">${esc(e.name||'試験')}まで</div><div class="cd"><span>あと</span><b>${diffDays(t,e.date)}</b><span>日</span></div><div class="cdname">${esc(e.date.replace(/-/g,'/'))}</div>`:`<div class="cd"><b style="font-size:40px">一歩ずつ</b></div><div class="cdname">試験日を設定するとカウントダウンが出ます</div>`}
+  <div class="lvrow"><div class="t"><span>${esc(cfg.name||'あなた')} · <b>Lv ${L.lv}</b> ${esc(titleOf(L.lv))}</span><span>次のLvまで ${L.need}XP</span></div><div class="xpbar"><i style="width:${L.rem/L.cost*100}%"></i></div></div>
+ </div></section>
+ <div class="datebar"><button class="nav" data-act="day" data-v="-1" aria-label="前の日">‹</button><input type="date" id="dpick" value="${cur}" max="${t}"><button class="nav" data-act="day" data-v="1" aria-label="次の日">›</button><button class="btn sm" data-act="goToday">今日</button></div>
+ <section class="card"><div class="gain"><b>+${X.all}</b><span class="sub">XP · ${fmtD(cur)}(勉強時間 ${X.time} / 満足度 ${X.sat})</span></div><p class="sub" style="margin:6px 0 0">${esc(MSGS[parse(cur).getDate()%MSGS.length])}</p></section>
+ ${cur===t&&parse(t).getDay()===0?weekCard(wkStart(t),true):''}
+ ${[['m',morning(d,plan,tgt,doneN,!isNight)],['n',night(d,plan,tgt,doneN,isNight)]].sort((a,b)=>isNight?(a[0]==='n'?-1:1):0).map(x=>x[1]).join('')}`}
+function morning(d,plan,tgt,doneN,now){
+ return `<section class="card phase ${now?'now':''}"><h2>朝 · 今日の作戦 ${now?'<span class="tag">いま</span>':''}<small>1分でOK</small></h2>
+ <div class="lbl" style="margin-top:0">今日の目標(ひとこと)</div><input data-f="goal" value="${esc(d.goal||'')}" placeholder="例:英単語100個、数学の過去問1年分">
+ <div class="lbl">目標の勉強時間</div>${timeBox('tmin',tgt,'目標時間')}
+ <div class="lbl">今日やること <span>${plan.length?`(${doneN}/${plan.length} 完了)`:''}</span></div>
+ <form class="row" id="planF" style="flex-wrap:nowrap"><input id="planIn" placeholder="例:英語長文2題" autocomplete="off"><button class="btn pri">追加</button></form>
+ <div style="margin-top:6px">${plan.map(x=>`<div class="todo ${x.done?'done':''}"><button class="ck" data-act="pt" data-id="${x.id}" aria-label="完了">${x.done?'✓':''}</button><span>${esc(x.t)}</span><button class="x" data-act="pd" data-id="${x.id}" aria-label="削除">×</button></div>`).join('')}</div>
+ ${(dayDoc(addDays(cur,-1)).plan||[]).some(x=>!x.done&&!plan.some(y=>y.t===x.t))?'<button class="btn sm" style="margin-top:8px" data-act="carry">前日の残りを持ってくる</button>':''}</section>`}
+function night(d,plan,tgt,doneN,now){
+ return `<section class="card phase ${now?'now':''}"><h2>夜 · 今日のふりかえり ${now?'<span class="tag">いま</span>':''}<small>2分でOK</small></h2>
+ <div class="lbl" style="margin-top:0">勉強した時間 <span>(目標 ${hm(tgt)}${d.min?` · ${Math.round((d.min||0)/Math.max(1,tgt)*100)}%`:''})</span></div>${timeBox('min',d.min||0,'勉強時間')}
+ <div class="lbl">やった科目</div><div class="chips">${cfg.subjects.map(s=>`<button class="chip ${(d.subj||{})[s]?'on':''}" data-act="sj" data-v="${esc(s)}">${esc(s)}</button>`).join('')}</div>
+ ${plan.length?`<div class="lbl">やること ${doneN}/${plan.length} 完了 <span>(朝のリストでチェック)</span></div>`:''}
+ ${SAT.map(([k,l,h])=>`<div class="lbl">${l} <span>— ${h}</span></div><div class="sat">${[1,2,3,4,5].map(v=>`<button class="v${v} ${d[k]===v?'on':''}" data-act="sat" data-k="${k}" data-v="${v}" aria-label="${l} ${v}">${v}<small>${SL[v]}</small></button>`).join('')}</div>`).join('')}
+ <div class="lbl">ひとこと(明日の自分へ)</div><textarea data-f="note" placeholder="うまくいったこと、明日直したいこと">${esc(d.note||'')}</textarea></section>`}
+
+/* WEEK */
+const wkStart=s=>{const d=parse(s);d.setDate(d.getDate()-(d.getDay()+6)%7);return ymd(d)};
+function weekCard(mon,hl){const W=docs['w-'+mon]||{},ds=[...Array(7)].map((_,i)=>addDays(mon,i)).filter(s=>s<=today());
+ const m=sum(ds.map(s=>dayDoc(s).min)),avg=k=>{const v=ds.map(s=>dayDoc(s)[k]).filter(Boolean);return v.length?(sum(v)/v.length).toFixed(1):'–'};
+ return `<section class="card ${hl?'phase now':''}"><h2>週のふりかえり${hl?' <span class="tag" style="font-family:\'Zen Kaku Gothic New\';font-size:12px;font-weight:700;background:var(--acc);color:#fff;border-radius:999px;padding:2px 8px">今週</span>':''}<small>${fmtD(mon)}〜${fmtD(addDays(mon,6))}</small></h2>
+ <div class="kpis"><div class="kpi"><b>${hh(m)}</b><span>勉強時間(目標 ${hh(cfg.target*7)})</span></div>${SAT.map(([k,l])=>`<div class="kpi"><b>${avg(k)}</b><span>${l.replace('の満足度','')}の平均</span></div>`).join('')}</div>
+ <div class="lbl">今週よかったこと</div><textarea data-w="good" data-mon="${mon}" placeholder="続けたいこと、うまくいったこと">${esc(W.good||'')}</textarea>
+ <div class="lbl">来週変えること</div><textarea data-w="change" data-mon="${mon}" placeholder="時間の使い方、科目のバランスなど">${esc(W.change||'')}</textarea></section>`}
+/* MOCK */
+const JD=['','A','B','C','D','E'];
+const mocks=()=>Object.keys(docs).filter(k=>k.startsWith('mock-')).map(k=>({k,...docs[k]})).sort((a,b)=>(a.date||'').localeCompare(b.date||''));
+function mockChart(L){const pts=L.filter(m=>+m.dev);if(pts.length<2)return '';const W=340,H=150,pl=30,pr=10,pt=12,pb=22;
+ const vs=pts.map(m=>+m.dev),lo=Math.floor(Math.min(...vs,45)/5)*5,hi=Math.ceil(Math.max(...vs,60)/5)*5;
+ const X=i=>pl+i/(pts.length-1)*(W-pl-pr),Y=v=>pt+(1-(v-lo)/(hi-lo))*(H-pt-pb);
+ let g='';for(let v=lo;v<=hi;v+=5)g+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${pl-5}" y="${Y(v)+4}" text-anchor="end" font-size="10" fill="var(--mute)">${v}</text>`;
+ return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;display:block">${g}<polyline fill="none" stroke="var(--acc)" stroke-width="2.5" points="${pts.map((m,i)=>X(i)+','+Y(+m.dev)).join(' ')}"/>${pts.map((m,i)=>`<circle cx="${X(i)}" cy="${Y(+m.dev)}" r="4" fill="var(--acc)"/><text x="${X(i)}" y="${H-6}" text-anchor="${i===0?'start':i===pts.length-1?'end':'middle'}" font-size="10" fill="var(--mute)">${esc((m.date||'').slice(5).replace('-','/'))}</text>`).join('')}</svg>`}
+function mockSec(){const L=mocks();
+ return `<section class="card"><h2>模試の記録<small>${L.length}回</small></h2>
+ ${mockChart(L)?`<div class="lbl" style="margin-top:0">総合偏差値の推移</div>${mockChart(L)}`:''}
+ <button class="btn pri" data-act="mkEd" data-v="" style="margin-top:10px">+ 模試を記録</button>
+ ${L.slice().reverse().map(m=>`<div class="ent"><div class="h"><b>${esc((m.date||'').replace(/-/g,'/'))}</b><span style="font-weight:700">${esc(m.name||'模試')}</span>${m.judge?`<span class="pill" style="border-color:var(--acc);color:var(--acc)">${esc(m.judge)}判定</span>`:''}${m.dev?`<span class="pill">総合 ${esc(m.dev)}</span>`:''}<button class="btn sm" style="margin-left:auto" data-act="mkEd" data-v="${m.k}">編集</button></div>
+  <p class="sub">${Object.entries(m.subj||{}).filter(([,x])=>x.s||x.d).map(([n,x])=>`${esc(n)} ${x.s?esc(x.s)+(x.m?'/'+esc(x.m):''):''}${x.d?`(${esc(x.d)})`:''}`).join(' · ')}</p>${m.note?`<p>${esc(m.note)}</p>`:''}</div>`).join('')}</section>`}
+/* LOG */
+function logV(){
+ const t=today(),ks=dayKeys(),days=[];for(let i=range-1;i>=0;i--)days.push(addDays(t,-i));
+ const mins=days.map(s=>+dayDoc(s).min||0),mx=Math.max(cfg.target,...mins,60);
+ const tot=sum(ks.map(s=>dayDoc(s).min)),wk=(()=>{const d=parse(t),off=(d.getDay()+6)%7;let a=0;for(let i=0;i<=off;i++)a+=+dayDoc(addDays(t,-i)).min||0;return a})();
+ const mo=sum(ks.filter(s=>s.startsWith(t.slice(0,7))).map(s=>dayDoc(s).min));
+ const last7=[...Array(7)].map((_,i)=>dayDoc(addDays(t,-i)).s3).filter(Boolean);
+ const subj={};ks.filter(s=>s>=addDays(t,-29)).forEach(s=>{for(const k in dayDoc(s).subj||{})if(dayDoc(s).subj[k])subj[k]=(subj[k]||0)+1});
+ const sMx=Math.max(1,...Object.values(subj));
+ const h14=[...Array(14)].map((_,i)=>addDays(t,i-13));
+ const rec=ks.filter(s=>{const d=dayDoc(s);return d.min||d.s3||d.note||d.goal}).reverse().slice(0,30);
+ const pastW=[...Array(8)].map((_,i)=>addDays(wkStart(t),-7*(i+1))).filter(m=>docs['w-'+m]&&(docs['w-'+m].good||docs['w-'+m].change));
+ return `<section class="card"><h2>勉強時間のまとめ</h2><div class="kpis">
+  <div class="kpi"><b>${hh(tot)}</b><span>これまでの合計</span></div>
+  <div class="kpi"><b>${hh(wk)}</b><span>今週(目標 ${hh(cfg.target*7)})</span></div>
+  <div class="kpi"><b>${hh(mo)}</b><span>今月</span></div>
+  <div class="kpi"><b>${last7.length?(sum(last7)/last7.length).toFixed(1):'–'}</b><span>総合の満足度(直近7日の平均)</span></div></div></section>
+ <section class="card"><h2>毎日の勉強時間<small><button class="btn sm" data-act="rg">${range===14?'30日':'14日'}にする</button></small></h2>
+  <div class="bars">${days.map((s,i)=>`<div class="col ${s===t?'today':''}" title="${fmtD(s)} ${hm(mins[i])}">${range===14&&mins[i]?`<em>${hh(mins[i])}</em>`:''}<i style="height:${mins[i]/mx*100}%"></i></div>`).join('')}<div class="tgt" style="bottom:${cfg.target/mx*100}%"><span>目標 ${hh(cfg.target)}</span></div></div>
+  <div class="axis"><span>${fmtD(days[0])}</span><span>${fmtD(t)}</span></div></section>
+ <section class="card"><h2>満足度<small>直近14日 · 右が今日</small></h2><div class="heat">${SAT.map(([k,l])=>`<span>${l.replace('の満足度','')}</span><div class="cells">${h14.map(s=>`<i class="${dayDoc(s)[k]?'v'+dayDoc(s)[k]:''}" title="${fmtD(s)} ${dayDoc(s)[k]||'-'}"></i>`).join('')}</div>`).join('')}</div>
+  <p class="sub" style="margin:8px 0 0">灰=1 黄=2 緑=3〜4 橙=5。空いているのは未記録の日です。</p></section>
+ <section class="card"><h2>やった科目<small>直近30日の日数</small></h2>${Object.keys(subj).length?Object.entries(subj).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="hb"><span>${esc(k)}</span><div class="meter"><i style="width:${v/sMx*100}%"></i></div><em>${v}日</em></div>`).join(''):'<p class="sub" style="margin:0">夜のふりかえりで「やった科目」を選ぶと出てきます。</p>'}</section>
+ ${weekCard(wkStart(t),false)}
+ ${pastW.length?`<section class="card"><h2>前の週のふりかえり</h2>${pastW.map(m=>{const W=docs['w-'+m];return `<div class="ent"><div class="h"><b>${fmtD(m)}〜の週</b></div>${W.good?`<p><b>よかった:</b>${esc(W.good)}</p>`:''}${W.change?`<p><b>変える:</b>${esc(W.change)}</p>`:''}</div>`}).join('')}</section>`:''}
+ ${mockSec()}
+ <section class="card"><h2>これまでの記録<small>${rec.length}日分</small></h2>${rec.length?rec.map(s=>{const d=dayDoc(s);return `<div class="ent"><div class="h"><b>${fmtD(s)}</b><span class="pill">${hm(d.min||0)}</span>${SAT.map(([k,l])=>d[k]?`<span class="pill">${l.replace('の満足度','')} ${d[k]}</span>`:'').join('')}<button class="btn sm" style="margin-left:auto" data-act="open" data-v="${s}">開く</button></div>${d.goal?`<p class="sub">目標:${esc(d.goal)}</p>`:''}${d.note?`<p>${esc(d.note)}</p>`:''}</div>`}).join(''):'<p class="sub" style="margin:0">夜にふりかえりを付けると、ここに並びます。</p>'}</section>`}
+
+/* SETTINGS */
+function setV(){
+ return `<section class="card"><h2>あなたのこと</h2>
+ <div class="lbl" style="margin-top:0">名前(ニックネーム)</div><input data-c="name" value="${esc(cfg.name)}" placeholder="例:はる">
+ <div class="lbl">志望校</div><input data-c="school" value="${esc(cfg.school)}" placeholder="例:◯◯大学 経済学部"></section>
+ <section class="card"><h2>試験日<small>いちばん近い日をカウントダウン</small></h2>
+ ${cfg.exams.map((x,i)=>`<div class="ex"><input data-ex="name" data-i="${i}" value="${esc(x.name)}" placeholder="試験の名前"><input type="date" data-ex="date" data-i="${i}" value="${esc(x.date)}"><button class="x" data-act="exDel" data-i="${i}" aria-label="削除">×</button></div>`).join('')}
+ <button class="btn sm" data-act="exAdd">+ 試験を追加</button><p class="sub" style="margin:8px 0 0">例:共通テスト、第一志望の個別試験など。日付は受験票や大学の発表で確認してください。</p></section>
+ <section class="card"><h2>1日の目標勉強時間</h2>${timeBox('target',cfg.target,'1日の目標')}<p class="sub" style="margin:8px 0 0">毎朝の目標時間の初期値になります。</p></section>
+ <section class="card"><h2>科目</h2><input data-c="subjects" value="${esc(cfg.subjects.join('、'))}" placeholder="英語、数学、国語"><p class="sub" style="margin:8px 0 0">「、」で区切って入力。夜の「やった科目」に並びます。</p></section>
+ <section class="card"><h2>XPのしくみ</h2><p style="margin:0">勉強1時間で1XP(1時間未満は切り捨て)、3つの満足度の数字がそのままXP(1日最大15XP)。30XPごとにレベルが上がります(Lv50からは40XPごと)。</p></section>
+ <section class="card"><h2>データ</h2><p class="sub" style="margin-top:0">記録はこのスマホ(ブラウザ)の中にだけ保存され、ほかの人には見えません。機種変更やブラウザのデータ削除で消えてしまうので、ときどき「バックアップをコピー」してメモアプリなどに保存しておきましょう。別のスマホに移すときも、このバックアップを使います。</p>
+ <div class="row"><button class="btn" data-act="exp">バックアップをコピー</button><button class="btn" data-act="imp">バックアップから復元</button></div></section>`}
+
+const confirmDel={on:false};
+/* modal */
+function sheet(h){$('#sheet').innerHTML=h;$('#modal').classList.remove('hidden')}
+const close=()=>$('#modal').classList.add('hidden');
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal')close()});
+
+/* events */
+document.addEventListener('submit',e=>{e.preventDefault();
+ if(e.target.id==='planF'){const v=$('#planIn').value.trim();if(!v)return;updDay(cur,d=>{(d.plan=d.plan||[]).push({id:nid(),t:v,done:false})});render();const i=$('#planIn');if(i)i.focus()}});
+document.addEventListener('input',e=>{const t=e.target;
+ if(t.dataset.f)updDay(cur,d=>{d[t.dataset.f]=t.value});
+ if(t.dataset.c){if(t.dataset.c==='subjects')cfg.subjects=t.value.split(/[、,，\s]+/).map(x=>x.trim()).filter(Boolean);else cfg[t.dataset.c]=t.value;saveCfg()}
+ if(t.dataset.w){const k='w-'+t.dataset.mon,W=clone(docs[k]||{});W[t.dataset.w]=t.value;put(k,W)}
+ if(t.dataset.ex){cfg.exams[+t.dataset.i][t.dataset.ex]=t.value;saveCfg()}});
+document.addEventListener('change',e=>{if(e.target.id==='dpick'&&e.target.value){cur=e.target.value;render()}});
+function setTime(k,v){v=Math.max(0,Math.min(24*60,Math.round(v)));if(k==='target'){cfg.target=v;saveCfg()}else updDay(cur,d=>{d[k]=v})}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,v=b.dataset.v,id=b.dataset.id,I=+b.dataset.i;
+ switch(a){
+ case 'tab':tab=v;render();scrollTo(0,0);return;
+ case 'day':{const n=addDays(cur,+v);if(n<=today()){cur=n;render()}return}
+ case 'goToday':cur=today();render();return;
+ case 'open':cur=v;tab='today';render();scrollTo(0,0);return;
+ case 'rg':range=range===14?30:14;render();return;
+ case 'tm':{const k=b.dataset.k,base0=k==='target'?cfg.target:k==='tmin'?(dayDoc(cur).tmin??cfg.target):(+dayDoc(cur).min||0);setTime(k,base0+(+v));const y=scrollY;render();scrollTo(0,y);return}
+ case 'tmIn':{const k=b.dataset.k,cv=k==='target'?cfg.target:k==='tmin'?(dayDoc(cur).tmin??cfg.target):(+dayDoc(cur).min||0);
+  sheet(`<h3>時間を入力</h3><form id="tmF"><div class="row" style="flex-wrap:nowrap"><input id="tmH" type="number" inputmode="numeric" min="0" max="24" value="${Math.floor(cv/60)}" aria-label="時間"><span>時間</span><input id="tmM" type="number" inputmode="numeric" min="0" max="59" step="5" value="${cv%60}" aria-label="分"><span>分</span></div><div class="acts"><button type="button" class="btn" data-act="mClose">キャンセル</button><button class="btn pri">決定</button></div></form>`);
+  $('#tmF').onsubmit=ev=>{ev.preventDefault();setTime(k,(+$('#tmH').value||0)*60+(+$('#tmM').value||0));close();render()};return}
+ case 'sj':updDay(cur,d=>{d.subj=d.subj||{};if(d.subj[v])delete d.subj[v];else d.subj[v]=true});{const y=scrollY;render();scrollTo(0,y)}return;
+ case 'sat':{const k=b.dataset.k,n=+v;updDay(cur,d=>{if(d[k]===n)delete d[k];else d[k]=n});const y=scrollY;render();scrollTo(0,y);if(k==='s3'&&dayDoc(cur).s3)toast('おつかれさま!<small>今日の記録ができました</small>');return}
+ case 'pt':updDay(cur,d=>{const x=(d.plan||[]).find(p=>p.id===id);if(x)x.done=!x.done});{const y=scrollY;render();scrollTo(0,y)}return;
+ case 'pd':updDay(cur,d=>{d.plan=(d.plan||[]).filter(p=>p.id!==id)});{const y=scrollY;render();scrollTo(0,y)}return;
+ case 'carry':{const y0=(dayDoc(addDays(cur,-1)).plan||[]).filter(x=>!x.done);updDay(cur,d=>{d.plan=d.plan||[];for(const x of y0)if(!d.plan.some(p=>p.t===x.t))d.plan.push({id:nid(),t:x.t,done:false})});render();return}
+ case 'exAdd':cfg.exams.push({id:nid(),name:'',date:''});saveCfg();render();return;
+ case 'exDel':cfg.exams.splice(I,1);saveCfg();render();return;
+ case 'mClose':close();return;
+ case 'mkEd':{const k=v||'mock-'+nid(),m=docs[k]||{date:today(),subj:{}},names=[...new Set([...cfg.subjects,...Object.keys(m.subj||{})])];
+  sheet(`<h3>${v?'模試を編集':'模試を記録'}</h3><form id="mkF">
+  <div class="lbl" style="margin-top:0">日付</div><input type="date" id="mk_date" value="${esc(m.date||'')}">
+  <div class="lbl">模試の名前</div><input id="mk_name" value="${esc(m.name||'')}" placeholder="例:第3回 全統模試">
+  <div class="lbl">科目ごと(書ける所だけでOK)</div>
+  <div class="mkh"><span></span><span>点数</span><span>満点</span><span>偏差値</span></div>
+  ${names.map((n,i)=>{const x=(m.subj||{})[n]||{};return `<div class="mkr"><span>${esc(n)}</span><input data-mk="${i}" data-mf="s" inputmode="decimal" value="${esc(x.s||'')}"><input data-mk="${i}" data-mf="m" inputmode="decimal" value="${esc(x.m||'')}"><input data-mk="${i}" data-mf="d" inputmode="decimal" value="${esc(x.d||'')}"></div>`}).join('')}
+  <div class="row" style="margin-top:12px;flex-wrap:nowrap"><div style="flex:1"><div class="lbl" style="margin-top:0">総合偏差値</div><input id="mk_dev" inputmode="decimal" value="${esc(m.dev||'')}"></div><div style="flex:1"><div class="lbl" style="margin-top:0">志望校の判定</div><div class="chips jd">${JD.slice(1).map(j=>`<button type="button" class="chip ${m.judge===j?'on':''}" data-act="mkJ" data-v="${j}">${j}</button>`).join('')}</div></div></div>
+  <div class="lbl">メモ(よかったこと・次への課題)</div><textarea id="mk_note">${esc(m.note||'')}</textarea>
+  <div class="acts">${v?'<button type="button" class="btn warn" data-act="mkDel" data-v="'+k+'" style="margin-right:auto">削除</button>':''}<button type="button" class="btn" data-act="mClose">キャンセル</button><button class="btn pri">保存</button></div></form>`);
+  let judge=m.judge||'';$('#sheet').onclick=ev=>{const jb=ev.target.closest('[data-act=mkJ]');if(!jb)return;judge=judge===jb.dataset.v?'':jb.dataset.v;document.querySelectorAll('.jd .chip').forEach(c=>c.classList.toggle('on',c.dataset.v===judge))};
+  $('#mkF').onsubmit=ev=>{ev.preventDefault();const subj={};names.forEach((n,i)=>{const g=f=>($(`[data-mk="${i}"][data-mf="${f}"]`).value||'').trim();const x={s:g('s'),m:g('m'),d:g('d')};if(x.s||x.d)subj[n]=x});
+   put(k,{date:$('#mk_date').value,name:$('#mk_name').value.trim(),subj,dev:$('#mk_dev').value.trim(),judge,note:$('#mk_note').value,c:m.c||Date.now()});close();render();toast('模試を記録しました')};return}
+ case 'mkJ':return;
+ case 'mkDel':{if(!confirmDel.on){confirmDel.on=true;b.textContent='本当に削除';setTimeout(()=>confirmDel.on=false,3000);return}delete docs[v];saveLocal();queue(v);confirmDel.on=false;close();render();return}
+ case 'exp':{const txt=JSON.stringify(docs);sheet(`<h3>バックアップ</h3><p class="sub">このテキストをメモアプリなどに保存してください。</p><textarea readonly style="min-height:160px">${esc(txt)}</textarea><div class="acts"><button class="btn pri" data-act="mClose">閉じる</button></div>`);try{navigator.clipboard.writeText(txt).then(()=>toast('コピーしました'),()=>{})}catch(err){}return}
+ case 'imp':sheet(`<h3>バックアップから復元</h3><p class="sub">今のデータは上書きされます。</p><textarea id="impT" style="min-height:160px"></textarea><div class="acts"><button class="btn" data-act="mClose">キャンセル</button><button class="btn pri" data-act="impGo">復元</button></div>`);return;
+ case 'impGo':{try{const d=JSON.parse($('#impT').value);if(!d||typeof d!=='object')throw 0;for(const k of Object.keys(docs))if(!(k in d)){delete docs[k];queue(k)}for(const k in d)put(k,d[k]);close();render();toast('復元しました')}catch(err){toast('読み込めませんでした')}return}
+ }});
+
+/* boot */
+lastLv=lvInfo(totalXP()).lv;render();setSync('この端末に保存');
+(async()=>{
+ if(!window.claude||!claude.use){db=false;pending.clear();return}
+ try{const u=await claude.use('user'),d=await claude.use('db');if(!u||!d){db=false;pending.clear();setSync('このブラウザにだけ保存');return}
+  db=d;base='data/users/'+(await u.id());let first=true;const tm=setTimeout(()=>setSync('オフライン(端末に保存中)'),10000);
+  db.collection(base).onSnapshot(snap=>{clearTimeout(tm);const fc=snap.metadata&&snap.metadata.fromCache;
+   if(first&&!fc){first=false;if(!snap.docs.length&&Object.keys(docs).length)for(const k in docs)queue(k)}
+   const ids=new Set();for(const s of snap.docs){ids.add(s.id);if(pending.has(s.id))continue;docs[s.id]=clone(s.data())}
+   if(!fc)for(const k of Object.keys(docs))if(!ids.has(k)&&!pending.has(k))delete docs[k];
+   cfg=C();saveLocal();lastLv=lvInfo(totalXP()).lv;setSync('クラウドに保存済み');
+   const ae=document.activeElement;if(ae&&(ae.tagName==='TEXTAREA'||ae.tagName==='INPUT')&&$('#main').contains(ae))return;
+   if($('#modal').classList.contains('hidden'))render()},()=>{clearTimeout(tm);setSync('オフライン(端末に保存中)')});
+  for(const k of [...pending])flush(k);
+ }catch(e){db=false;pending.clear();setSync('このブラウザにだけ保存')}
+})();
+}
+</script>
+<script>try{navigator.serviceWorker&&navigator.serviceWorker.register('../sw.js').catch(()=>{})}catch(e){}</script>
+</body>
+</html>
