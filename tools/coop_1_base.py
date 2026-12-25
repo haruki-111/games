@@ -78,7 +78,7 @@ R(" else if(b.dataset.again)newGame(+b.dataset.again,G?G.st:TS);",""" else if(b.
  else if(b.dataset.join){const c=($('code').value||'').replace(/\\D/g,'');if(c.length!==4){$('code').focus();return}netJoin(c,'guest')}
  else if(b.dataset.leave)title();
  else if(b.dataset.cdsel)chooseDiff();""")
-R("const end=win=>{if(G&&G.prac)return pracEnd(win);clearRun();","const end=win=>{if(NET){coopEnd(win);return}if(G&&G.prac)return pracEnd(win);clearRun();")
+R("const end=win=>{clearRun();","const end=win=>{if(NET){coopEnd(win);return}clearRun();")
 R("const pause=re=>{","const pause=re=>{if(NET)return;")
 R("const newGame=(d,st,tut)=>{au();if(!tut)clearRun();document.body.classList.add('full');fsEnter();st=st===5?5:st===4?4:st===3?3:st===2?2:1;const D=DL(st)[d];",
   "const newGame=(d,st,tut)=>{au();if(!tut)clearRun();document.body.classList.add('full');fsEnter();st=st===5?5:st===4?4:st===3?3:st===2?2:1;const D=DL(st)[d];G=null;")

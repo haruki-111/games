@@ -443,7 +443,7 @@ if(save.r3v!==3){for(const id of['san1','san2','san3','san4']){if(save.best)dele
 const st3U=()=>!!(save.u3||['nami2','oni2','shura2','mugen2'].some(id=>(save.wave[id]||0)>=6||(save.clear||{})[id]));
 /* 特別幕1は今はテスト中：決まった端末だけ（端末IDのSHA-256） */
 const OK3H=['9a3cc78ae07ad534ff8b7586c65b31a6f914bf3da37f7ccb141a1df0d053d2d3','d609e71bd533f083ba57803e273cdbc64aaf1507db17824aea4c5946f54ea5c3'];/* はるの端末だけ */
-let ok3=true,HARU=false;try{document.body.classList.add('ok3')}catch(e){}
+let ok3=true;try{document.body.classList.add('ok3')}catch(e){}
 const st3Ok=()=>ok3&&st3U();
 if(save.r4v!==3){for(const id of['nami3','oni3','shura3','mugen3']){if(save.best)delete save.best[id];if(save.wave)delete save.wave[id];if(save.clear)delete save.clear[id]}save.r4v=3;try{const o=JSON.parse(localStorage.getItem('kitsunebi-run-v1')||'null');if(o&&o.st===4)localStorage.removeItem('kitsunebi-run-v1')}catch(e){}store()}
 const st5Ok=()=>!!(save.u5||['nami3','shura3','mugen3'].some(id=>(save.wave[id]||0)>=6||(save.clear||{})[id]));
@@ -586,14 +586,11 @@ let G=null,mode='title',bgT=0,stars=[];
 for(let i=0;i<60;i++)stars.push({x:R()*W,y:R()*H,v:10+R()*30,s:R()<.15?1.6:.9});
 
 const RUN='kitsunebi-run-v1';
-const saveRun=()=>{if(G&&(G.tut||G.prac))return;if(!G||G.over>0)return;try{const o=Object.assign({},G);delete o.D;localStorage.setItem(RUN,JSON.stringify(o))}catch(e){}};
+const saveRun=()=>{if(G&&G.tut)return;if(!G||G.over>0)return;try{const o=Object.assign({},G);delete o.D;localStorage.setItem(RUN,JSON.stringify(o))}catch(e){}};
 const clearRun=()=>{try{localStorage.removeItem(RUN)}catch(e){}};
 const loadRun=()=>{try{const o=JSON.parse(localStorage.getItem(RUN));if(o&&o.P&&DL(o.st||1)[o.di]&&o.wave>=1)return o}catch(e){}return null};
 const resumeRun=()=>{const o=loadRun();if(!o)return title();au();G=o;G.st=G.st||1;G.D=DL(G.st)[G.di];G.over=0;document.body.classList.add('full');fsEnter();
  if(G.stage==='up')openUp(true);else{bombB.classList.add('on');mode='play';pause(true)}};
-/* はる専用の練習：無間・第十夜 */
-const pracGame=(st)=>{st=st||5;let keep=null;try{keep=localStorage.getItem(RUN)}catch(e){}newGame(3,st);try{if(keep)localStorage.setItem(RUN,keep);else localStorage.removeItem(RUN)}catch(e){}const P=G.P;G.prac=1;for(const [id,n] of [['shot',4],['dmg',4],['home',1]]){const u=UPS().find(x=>x.id===id);for(let i=0;i<n;i++)u.f(P);P.lv[id]=n}P.lives=4;G.wave=9;G.meter=100;nextWave()};
-const pracEnd=win=>{G.over=1;mode='over';bombB.classList.remove('on');showOv(`<div class="scr"><h2 class="big">${win?BOSS[G.st===5?20:G.st===4?17:G.st===2?5:2].name+'を倒した！':'練習おわり'}</h2><p class="ctl">${ACTN(G.st)} 無間・第十夜の練習<br>${win?'残りの命 '+G.P.lives:'ボスの残り体力 '+Math.round(100*Math.max(0,(G.en.find(e=>e.boss)||{hp:0}).hp)/Math.max(1,(G.en.find(e=>e.boss)||{max:1}).max))+'%'}<br><small>練習なので記録には残りません</small></p><div class="row"><button class="btn" data-prac="${G.st}">もう一度</button><button class="btn g" data-title="1">タイトルへ</button></div></div>`)};
 const newGame=(d,st,tut)=>{au();if(!tut)clearRun();document.body.classList.add('full');fsEnter();st=st===5?5:st===4?4:st===3?3:st===2?2:1;const D=DL(st)[d];
  G={D,di:d,st,wave:0,t:0,score:0,chain:0,meter:0,eb:[],pb:[],en:[],fx:[],tx:[],q:[],qt:0,wend:null,banner:0,noMiss:true,shake:0,flash:0,over:0,gs:0,bossSeen:0,
   P:{x:W/2,y:H-90,r:2.6,lives:D.lives,inv:2,shot:1,rate:.11,dmg:1,home:0,mg:D.mg||1,gr:1,cd:0,hcd:0,lv:{}}};
@@ -1272,7 +1269,7 @@ const step=dt=>{if(G.st>=3)dt=act3Pre(dt);G.t+=dt;G.banner-=dt;G.shake=Math.max(
  if(G.tut)tutStep(dt);
  if(!G.tut&&!G.over&&!G.q.length&&!G.en.length){if(G.wend==null)G.wend=1.3;G.wend-=dt;
   if(G.wend<=0){cancel(true);achGet('first');if(G.noMiss){achGet('nomiss');if(G.wave%5===0)achGet('nomissb')}if(G.score>=1e6)achGet('score1m');if(G.score>=5e6)achGet('score5m');store();if(G.st!==2&&G.st!==3&&G.wave===5&&!st2Ok()){save.u2=1;store();G.unlock2=1}if(G.st===2&&G.wave===5&&!st3U()){save.u3=1;store();if(ok3)G.unlock3=1}if(G.st===3&&G.wave===5&&!st4Ok()){save.u4=1;store();G.unlock4=1}if(G.st===4&&G.wave===5&&!st5Ok()){save.u5=1;store();G.unlock5=1}if(G.noMiss){const b=Math.round(1000*G.wave*G.D.mul);G.score+=b;G.lastBonus=b}else G.lastBonus=0;
-   if(G.prac)pracEnd(true);else if(G.wave>=15)end(true);else openUp()}}};
+   if(G.wave>=15)end(true);else openUp()}}};
 
 /* ---------- 描画 ---------- */
 const drawBg=t=>{const g=cx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#170c1d');g.addColorStop(1,'#07131b');cx.fillStyle=g;cx.fillRect(0,0,W,H);
@@ -1365,7 +1362,7 @@ const openUp=(re,second)=>{mode='up';if(!re&&!second)G.picksLeft=(G.st>=2&&[4,5,
  <p class="ctl">${G.unlock2?'<b style="color:#f2c14e">第二幕が解放された！</b><br>':''}${G.unlock3?'<b style="color:#f2c14e">特別幕1「月の都へ」が解放された！</b><br>':''}${G.unlock4?'<b style="color:#f2c14e">第三幕「深い森と山」が解放された！</b><br>':''}${G.unlock5?'<b style="color:#f2c14e">第四幕「砂の夜」が解放された！</b><br>':''}${G.lastBonus?'被弾なしボーナス +'+fmt(G.lastBonus)+'<br>':''}${G.picksLeft>1?'<b style="color:#f2c14e">ボスの前後の夜なので、加護を2つ選べる</b><br>1つ目を選ぶ':G.second?'<b style="color:#f2c14e">2つ目</b>を選ぶ':'加護をひとつ選ぶ'}</p>
  <div class="cards">${pick.map(u=>`<button class="card" data-u="${u.id}"><span class="ic" data-notr="1">${u.k}</span><span><b>${u.n}</b><small>${u.d}</small></span><span class="lv">${(P.lv[u.id]||0)?'Lv'+P.lv[u.id]+'→'+(P.lv[u.id]+1):'新'}</span></button>`).join('')}</div>${SHUF()?`<button class="btn g" data-shuf="1" style="width:100%;margin:12px 0 0${G.shuf?';opacity:.45':''}">${G.shuf?'引き直しは使った':'🔀 加護を引き直す（1プレイ1回）'}</button>`:''}</div>`);
  snd(660,.15,'triangle',.05,990)};
-const end=win=>{if(G&&G.prac)return pracEnd(win);clearRun();G.win=!!win;mode=win?'clear':'over';bombB.classList.remove('on');const D=G.D;let lb=0;
+const end=win=>{clearRun();G.win=!!win;mode=win?'clear':'over';bombB.classList.remove('on');const D=G.D;let lb=0;
  let newSkin=null,newSt=false;if(win&&D.id==='shura'&&!st2Ok()){save.u2=1;newSt=true}if(win){save.clear=save.clear||{};if(!save.clear[D.id]){save.clear[D.id]=1;G.firstClr=1;newSkin=SKINS.find(k=>k.need===D.id)||null}}
  if(win){lb=Math.round(5000*G.P.lives*D.mul);G.score+=lb}const cg=G.tut?[]:payCoin(runCoin(D.id,win?G.wave:G.wave-1,win,false,win&&G.firstClr));
  if(win){achGet('clear');if(D.id.startsWith('shura'))achGet('shura');if(D.id.startsWith('mugen'))achGet('mugen');if(G.st===2)achGet('st2');if(!G.hits)achGet('perfect');if(!G.bombs)achGet('nobomb')}if(G.score>=1e6)achGet('score1m');if(G.score>=5e6)achGet('score5m');if(SKINS.filter(k=>!k.r).every(skinOk))achGet('skins');store();
@@ -1379,7 +1376,7 @@ const end=win=>{if(G&&G.prac)return pracEnd(win);clearRun();G.win=!!win;mode=win
  snd(win?520:200,1,'triangle',.06,win?1040:80);endHtml=ov.innerHTML;renderEnd()};
 const pause=re=>{if(mode!=='play'||G.over)return;mode='pause';saveRun();showOv(`<div class="scr"><h2 class="big">${re===true?'つづきから':'一時停止'}</h2><p class="ctl">第${KAN[G.wave]}夜・${fmt(G.score)}</p><div class="row"><button class="btn" data-resume="1">再開</button><button class="btn g" data-title="1">あきらめる</button></div></div>`)};
 ov.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;au();
- if(b.dataset.prac)pracGame(+b.dataset.prac);else if(b.dataset.d)newGame(+b.dataset.d,TS);
+ if(b.dataset.d)newGame(+b.dataset.d,TS);
  else if(b.dataset.st){TS=+b.dataset.st;title()}
  else if(b.dataset.lang){save.lang=LANG==='en'?'ja':'en';store();try{const u=new URL(location.href);u.searchParams.delete('lang');history.replaceState(null,'',u)}catch(e){}location.reload()}
  else if(b.dataset.shuf){if(!G||G.shuf||mode!=='up')return;G.shuf=1;G.shEx=G.picks||[];snd(880,.12,'triangle',.05,1320);openUp(false,!!G.second)}
@@ -1427,7 +1424,7 @@ const syncClears=async()=>{if(save.clrSync||!save.pid||/coop|versus/.test(locati
   save.clrSync=1;store();if(got.length){toast('前のクリアのスキン「'+got.join('」「')+'」を受け取った！','#f2c14e');if(mode==='title')title()}}catch(e){}};
 setTimeout(syncClears,1200);
 (async()=>{try{if(!save.pid||!crypto.subtle)return;const h=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(save.pid)))].map(x=>x.toString(16).padStart(2,'0')).join('');
- if(OK3H.includes(h)){ok3=true;HARU=true;document.body.classList.add('ok3');drawZukan();if(mode==='title'&&!/coop|versus/.test(location.pathname))title()}}catch(e){}})();
+ if(OK3H.includes(h)){ok3=true;document.body.classList.add('ok3');drawZukan();if(mode==='title'&&!/coop|versus/.test(location.pathname))title()}}catch(e){}})();
 let rkView=-1,endHtml='';
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rkHead=(i,body)=>`<div class="scr rk-scr"><h2 class="big">ランキング</h2><div class="acts">${[1,2,4,5,3].filter(k=>k!==3||RK3).map(k=>`<button data-rst="${k}" class="${RS===k?'on':''}">${ACTN(k)}</button>`).join('')}</div><div class="rkall"><span>全体</span>${[8,9].map(k=>`<button data-rst="${k}" class="${RS===k?'on':''}">${k===8?'クリア数':'総スコア'}</button>`).join('')}</div>${RS>=8?`<p class="rkm" style="margin:4px 0 8px">${RS===8?`全${CLRN}ステージのうち、クリアした数（同じなら総スコア順）`:'全ステージの自己ベストを足した合計'}</p>`:''}<div class="tabs ul">${RS>=8?'':ORD(RS).map(j=>{const x=DL(RS)[j];return x.hide?'':`<button data-rt="${j}" class="${j===i?'on':''}">${x.name}</button>`}).join('')}</div>${body}<div class="row"><button class="btn g" data-back="1">もどる</button></div></div>`;
@@ -1526,7 +1523,7 @@ const ACH=[
  ['combo','合体結界','ふたりプレイで合体結界を使う','合'],
  ['vswin','初勝利','送り合い対戦で勝つ','勝'],
  ['gacha','初みくじ','狐みくじを引く','籤'],['gen','幻','幻のスキンを引き当てる','幻'],['gall','みくじ制覇','みくじのスキンと結界をすべて集める','極']];
-const achGet=id=>{if(G&&G.prac)return;save.ach=save.ach||{};if(save.ach[id])return;const a=ACH.find(x=>x[0]===id);if(!a)return;const d=new Date();save.ach[id]=d.getFullYear()+'/'+(d.getMonth()+1)+'/'+d.getDate();if(save.achc!=null){save.coin=(save.coin||0)+20;setTimeout(()=>{try{toast('実績「'+a[1]+'」 小判+20')}catch(e){}},50)}store();
+const achGet=id=>{save.ach=save.ach||{};if(save.ach[id])return;const a=ACH.find(x=>x[0]===id);if(!a)return;const d=new Date();save.ach[id]=d.getFullYear()+'/'+(d.getMonth()+1)+'/'+d.getDate();if(save.achc!=null){save.coin=(save.coin||0)+20;setTimeout(()=>{try{toast('実績「'+a[1]+'」 小判+20')}catch(e){}},50)}store();
  if(G&&mode!=='title'){(G.newAch=G.newAch||[]).push(id);G.tx.push({x:W/2,y:100,s:'実績「'+a[1]+'」',c:'#f2c14e',l:2.6});snd(988,.25,'triangle',.05,1318)}};
 {const c=save.clear||{};const k=Object.keys(c);if(k.length){achGet('clear');if(k.some(x=>!x.endsWith('2'))){achGet('b1');achGet('b2');achGet('b3')}}if(c.shura||c.shura2)achGet('shura');if(c.mugen||c.mugen2)achGet('mugen');if(c.nami2||c.shura2||c.mugen2){achGet('st2');achGet('b4');achGet('b5');achGet('b6')}if(SKINS.filter(k=>!k.r).every(skinOk))achGet('skins')}
 const showAch=()=>{const A=save.ach||{};showOv(`<div class="scr"><h2 class="big">実績</h2><p class="ctl">${ACH.filter(a=>A[a[0]]).length} / ${ACH.length} 解除</p><div class="achl">${ACH.map(a=>{const ok=A[a[0]],hid=!ok&&a[4]&&!save.seen[a[4]];return`<div class="ach${ok?' on':''}"><span class="am" data-notr="1">${ok?a[3]:'？'}</span><span><b>${hid?'？？？':a[1]}</b><small>${hid?'まだ出会っていない大妖怪を倒す':a[2]}${ok?'（'+ok+'）':''}</small></span></div>`}).join('')}</div><div class="row"><button class="btn g" data-title="1">もどる</button></div></div>`)};
