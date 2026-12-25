@@ -1075,10 +1075,10 @@ SPR.b21=(c,t)=>{const o=.5+.5*Math.sin(t*1.5);
 /* ボスの攻撃（ビームなし） */
 const upBoss5=(b,dt,x,y,T,dens)=>{const M=G.D.id==='mugen4';
  if(M&&!b.m4){b.m4=1;if(b.boss!==19){b.hp*=1.15;b.max*=1.15}}
- if(b.boss===19){
-  if(b.ph===0){if(b.cd<=0){b.cd=(M?1.1:.5)/dens;const a=aim(x,y);for(let i=0;i<(M?7:9);i++)shot(x+18,y+4,a+(R()-.5)*(M?.95:.7),90+R()*90,'w',3.5)}if(b.cd2<=0){b.cd2=1.6;ring(x,y,dn(14),80,R()*TAU,'r',4.5)}}
+ if(b.boss===19){if(M)dens=1.5;/* 無間の砂かけ婆は、修羅より少しだけ弾の間隔をあける（弾は無間なので速い） */
+  if(b.ph===0){if(b.cd<=0){b.cd=.5/dens;const a=aim(x,y);for(let i=0;i<9;i++)shot(x+18,y+4,a+(R()-.5)*.7,90+R()*90,'w',3.5)}if(b.cd2<=0){b.cd2=1.6;ring(x,y,dn(14),80,R()*TAU,'r',4.5)}}
   else if(b.ph===1){if(b.cd<=0){b.cd=1.25/dens;const g=R()*(W-110)+20;for(let xx=10;xx<W;xx+=22)if(xx<g||xx>g+80)shot(xx,-6,Math.PI/2,85,'w',4)}if(b.cd2<=0){b.cd2=.9;fan(x,y,aim(x,y),3,.25,200,'r',4)}}
-  else{if(b.cd<=0){b.cd=.1/dens;ring(x,y,2,90,T*2.2,'w',4,{turn:1,tt:.8})}if(b.cd2<=0){b.cd2=(M?1.1:.55)/dens;const a=aim(x,y);for(let i=0;i<(M?5:7);i++)shot(x,y,a+(R()-.5)*(M?.9:.6),110+R()*70,'r',3.5)}}}
+  else{if(b.cd<=0){b.cd=.1/dens;ring(x,y,2,90,T*2.2,'w',4,{turn:1,tt:.8})}if(b.cd2<=0){b.cd2=.55/dens;const a=aim(x,y);for(let i=0;i<7;i++)shot(x,y,a+(R()-.5)*.6,110+R()*70,'r',3.5)}}}
  else if(b.boss===20){
   const claws=(c)=>{for(const k of[-1,1])fan(x+k*24,y-10,aim(x+k*24,y-10),M?5:3,M?.5:.3,175,c,4)};
   const sting=()=>{const a=aim(x,y-30);for(let i=0;i<(M?9:7);i++)shot(x,y-30,a,M?275:250,'p',4,{dl:i*.045})};
