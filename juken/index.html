@@ -150,7 +150,7 @@ main{max-width:760px;margin:0 auto;padding:14px 16px 24px}
 </style>
 
 <style>
-#nav{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--panel);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom)}
+#nav{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--panel);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom)}
 #nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11.5px;color:var(--mute);min-height:60px}
 #nav button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #nav button.on{color:var(--grow);font-weight:700}
@@ -227,7 +227,7 @@ const nextExam=()=>cfg.exams.filter(e=>e.date&&e.date>=today()).sort((a,b)=>a.da
 
 /* state */
 let prevTab='today',tab='today',cur=today(),range=14,wkLim=8,recLim=30;
-const TABS=[['today','きょう','M4 12l5 5L20 6'],['log','きろく','M4 20V10M10 20V4M16 20v-7M22 20H2'],['set','せってい','M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z']];
+const TABS=[['today','きょう','M4 12l5 5L20 6'],['log','きろく','M4 20V10M10 20V4M16 20v-7M22 20H2'],['tips','勉強法','M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 5v16M9 8h6M9 12h4'],['set','せってい','M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z']];
 function render(){
  $('#nav').innerHTML=TABS.map(t=>`<button data-act="tab" data-v="${t[0]}" class="${tab===t[0]?'on':''}"><svg viewBox="0 0 24 24"><path d="${t[2]}"/></svg>${t[1]}</button>`).join('');
  $('#lvChip').textContent='Lv '+lvInfo(totalXP()).lv;
@@ -264,7 +264,7 @@ function todayV(){
   <div class="kpi"><b>${fin.best?+fin.best[0].slice(5)+'月':'–'}</b><span>いちばん頑張った月${fin.best?'('+hh(fin.best[1])+')':''}</span></div><div class="kpi"><b>${fin.md}個</b><span>メダル · 模試 ${fin.mock}回</span></div></div>
   <p style="margin:12px 0 0">${fin.first?fmtD(fin.first)+'から始めた冒険、本当によく頑張りました。':''}結果がどうであっても、ここまで積み重ねた時間はあなたの力です。次の試験日を入れれば、またカウントダウンが始まります。</p></section>`:''}
  <div class="datebar"><button class="nav" data-act="day" data-v="-1" aria-label="前の日">‹</button><input type="date" id="dpick" value="${cur}" max="${t}"><button class="nav" data-act="day" data-v="1" aria-label="次の日">›</button><button class="btn sm" data-act="goToday">今日</button></div>
- <section class="card"><div class="gain"><b>+${X.all}</b><span class="sub">XP · ${fmtD(cur)}(勉強時間 ${X.time} / 満足度 ${X.sat})</span></div><button class="tipline" data-act="tips"><span>今日の勉強法</span><b>${tipToday()[0]}</b><small>${tipToday()[1]}</small><em>勉強法を全部見る ›</em></button></section>
+ <section class="card"><div class="gain"><b>+${X.all}</b><span class="sub">XP · ${fmtD(cur)}(勉強時間 ${X.time} / 満足度 ${X.sat})</span></div><p class="sub" style="margin:6px 0 0">${esc(MSGS[parse(cur).getDate()%MSGS.length])}</p></section>
  ${cur===t&&(parse(t).getDay()+1)%7===WS()?weekCard(wkStart(t),true):''}
  ${[['m',morning(d,plan,tgt,doneN,!isNight)],['n',night(d,plan,tgt,doneN,isNight)]].sort((a,b)=>isNight?(a[0]==='n'?-1:1):0).map(x=>x[1]).join('')}`}
 function morning(d,plan,tgt,doneN,now){
@@ -382,11 +382,10 @@ const TIPS=[
  ['わからない問題だけ復習','できた問題を何度も解き直すより、間違えた問題・あやふやな問題だけを繰り返す。復習の時間がいちばん生きる使い方です。']];
 const BEST=['アクティブリコール','自発的に思い出す','教科書やノートを閉じて、覚えたことを自分の力で思い出す勉強法。読み返すより、思い出そうとするときに記憶は強くなります。',['読んだあと、何も見ずに要点を書き出す','問題集やカードで、自分にテストをする','「今日やったこと」を誰かに説明するつもりで話してみる']];
 function tipToday(){const d=parse(cur),n=Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)%8;return n===7?[BEST[0]+'(最強)',BEST[2]]:TIPS[n]}
-function tipsV(){return `<div class="row" style="margin-bottom:12px"><button class="btn sm" data-act="back">‹ 戻る</button></div>
- <section class="card best"><div class="ttl2">最強の勉強法</div><h2 style="font-size:26px">${BEST[0]}</h2><p style="margin:0 0 10px;font-weight:700">${BEST[1]}</p><p style="margin:0">${BEST[2]}</p>
+function tipsV(){return `<section class="card best"><div class="ttl2">最強の勉強法</div><h2 style="font-size:26px">${BEST[0]}</h2><p style="margin:0 0 10px;font-weight:700">${BEST[1]}</p><p style="margin:0">${BEST[2]}</p>
   <div class="lbl">やり方の例</div><ul style="margin:0;padding-left:1.2em">${BEST[3].map(x=>`<li>${x}</li>`).join('')}</ul></section>
  <section class="card"><h2>効果のある勉強法 7つ</h2>${TIPS.map((t,i)=>`<div class="hs"><span class="hn">${i+1}</span><div><b>${t[0]}</b><div class="sub">${t[1]}</div></div></div>`).join('')}</section>
- <button class="btn pri" style="width:100%;min-height:50px" data-act="tab" data-v="today">今日を記録する</button>`}
+ <p class="sub" style="text-align:center">迷ったら、まずアクティブリコール。</p>`}
 /* HELP */
 function helpV(){const st=(n,t,d)=>`<div class="hs"><span class="hn">${n}</span><div><b>${t}</b><div class="sub">${d}</div></div></div>`;
  return `<div class="row" style="margin-bottom:12px"><button class="btn sm" data-act="back">‹ 戻る</button></div>
@@ -444,7 +443,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  case 'minok':updDay(cur,d=>{d.minOK=!d.minOK});{const y=scrollY;render();scrollTo(0,y)}if(dayDoc(cur).minOK)toast('ゼロの日じゃない!<small>小さな一歩も前進です</small>');return;
  case 'dsSet':cfg.dayStart=+v;saveCfg();cur=today();render();return;
  case 'naSet':cfg.nightAt=+v;saveCfg();render();return;
- case 'tips':prevTab=tab==='tips'||tab==='help'?prevTab:tab;tab='tips';render();scrollTo(0,0);return;
+ case 'tips':tab='tips';render();scrollTo(0,0);return;
  case 'help':prevTab=tab==='help'?prevTab:tab;tab='help';render();scrollTo(0,0);return;
  case 'back':tab=prevTab||'today';render();scrollTo(0,0);return;
  case 'ws':cfg.weekStart=+v;saveCfg();render();toast(WD[+v]+'曜日始まりにしました');return;
