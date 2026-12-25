@@ -146,6 +146,8 @@ main{max-width:760px;margin:0 auto;padding:14px 16px 24px}
 .tipline span{font-size:12px;color:var(--acc);font-weight:700}.tipline b{font-size:15.5px}.tipline small{font-size:13px;color:var(--mute);line-height:1.5}.tipline em{font-style:normal;font-size:12.5px;color:var(--grow);font-weight:700;margin-top:2px}
 .best{background:var(--hero);color:#eaf5ee;border-color:var(--gold)}.best h2{color:#fff}.best .lbl{color:#9fe3c0}.ttl2{font-family:DotGothic16;color:var(--gold);font-size:14px;margin-bottom:2px}
 .minhint{margin:-4px 0 10px;padding:8px 12px;border-radius:10px;background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acc);font-weight:700;font-size:15px}
+.oths{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}.oth{font-size:12.5px;background:#06140ecc;border:1px solid #ffffff22;border-radius:999px;padding:3px 10px}
+.tg{padding:10px 0;border-top:1px solid var(--line)}.tg:first-of-type{border-top:0}.tg .ex{margin-top:6px}
 .rs{margin-left:auto;cursor:pointer;min-height:30px}.rs.ok{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
 .ex{display:grid;grid-template-columns:minmax(0,1fr) 9.5em 40px;gap:6px;margin-bottom:6px}
 .ex input{padding:8px 10px}
@@ -204,7 +206,7 @@ const MSGS=['完璧な1日じゃなくていい。昨日より少し前へ。','
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch(e){}
 const KEY='gokaku-v1';
 let docs={};try{docs=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){docs={}}
-const C=()=>{const c=Object.assign(clone(DEF),docs.cfg||{});if(!Array.isArray(c.exams))c.exams=[];if(!Array.isArray(c.subjects))c.subjects=clone(DEF.subjects);return c};
+const C=()=>{const c=Object.assign(clone(DEF),docs.cfg||{});if(!Array.isArray(c.exams))c.exams=[];if(!Array.isArray(c.subjects))c.subjects=clone(DEF.subjects);if(!Array.isArray(c.targets))c.targets=(c.school||c.exams.length)?[{id:'t1',name:c.school||'',exams:clone(c.exams),start:c.chStart||''}]:[];return c};
 let cfg=C();
 
 /* persistence */
@@ -232,7 +234,10 @@ let lastMd=null;
 let lastLv=null;
 function checkLevel(){const l=lvInfo(totalXP()).lv;if(lastLv!==null&&l>lastLv)toast('LEVEL UP!<br>Lv '+l+'<small>'+esc(titleOf(l))+'</small>');{const g=medals(),n=MEDALS.filter(h=>g[h]);if(lastMd!==null&&n.length>lastMd)setTimeout(()=>toast('メダル獲得!<br>累計'+n[n.length-1]+'時間<small>積み重ねは裏切らない</small>'),lastLv!==null&&l>lastLv?2700:0);lastMd=n.length}lastLv=l}
 function toast(h){const t=$('#toast');t.innerHTML=h;t.classList.remove('hidden');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.add('hidden'),2600)}
-const nextExam=()=>cfg.exams.filter(e=>e.date&&e.date>=today()).sort((a,b)=>a.date.localeCompare(b.date))[0];
+const allExams=()=>cfg.targets.flatMap(tg=>(tg.exams||[]).filter(e=>e.date).map(e=>({...e,tid:tg.id,tname:tg.name})));
+const nextExam=()=>allExams().filter(e=>e.date>=today()).sort((a,b)=>a.date.localeCompare(b.date))[0];
+const tgNext=tg=>(tg.exams||[]).filter(x=>x.date&&x.date>=today()).sort((a,b)=>a.date.localeCompare(b.date))[0];
+const tgOver=tg=>(tg.exams||[]).some(x=>x.date)&&!tgNext(tg);
 
 /* state */
 let prevTab='today',tab='today',cur=today(),range=14,wkLim=8,recLim=30;
@@ -258,20 +263,22 @@ function todayV(){
  const t=today(),d=dayDoc(cur),X=dayXP(d),L=lvInfo(totalXP()),e=nextExam(),plan=d.plan||[],tgt=d.tmin??cfg.target;
  const hr=new Date().getHours(),NA=+cfg.nightAt||15,isNight=cur!==t||hr>=NA||hr<DS();
  const doneN=plan.filter(x=>x.done).length;
- const lastEx=cfg.exams.filter(x=>x.date&&x.date<t).map(x=>x.date).sort().pop(),done=!e&&!!lastEx;
+ const lastEx=allExams().filter(x=>x.date<t).map(x=>x.date).sort().pop(),done=!e&&!!lastEx,overT=cfg.targets.filter(tgOver);
  const fin=done?(()=>{const ks=dayKeys().filter(s=>s<=lastEx&&s>=chStart()),st=ks.filter(s=>(+dayDoc(s).min||0)>0);const bm={};st.forEach(s=>{bm[s.slice(0,7)]=(bm[s.slice(0,7)]||0)+(+dayDoc(s).min||0)});const best=Object.entries(bm).sort((a,b)=>b[1]-a[1])[0];
   return{tot:sum(ks.map(s=>dayDoc(s).min)),days:st.length,first:st[0],best,mock:allMocks().filter(m=>(m.date||'')>=chStart()&&(m.date||'')<=lastEx).length,md:MEDALS.filter(h=>medals()[h]).length}})():null;
  const recDays=dayKeys().length,bkDue=db!==null&&!base&&recDays>=5&&(!cfg.bkSnooze||cfg.bkSnooze<=t)&&(!cfg.lastBk||diffDays(cfg.lastBk,t)>=14);
- return `${bkDue?`<section class="card" style="border-color:#d9a21b"><h2>そろそろバックアップを</h2><p style="margin:0 0 10px">記録はこのスマホの中だけにあります。${cfg.lastBk?`前回のバックアップから${diffDays(cfg.lastBk,t)}日たちました。`:'まだ一度もバックアップしていません。'}コピーしてメモアプリなどに貼っておくと、機種変更でも安心です。</p><div class="row"><button class="btn pri" data-act="exp">バックアップをコピー</button><button class="btn sm" data-act="bkLater">3日後に</button></div></section>`:''}${cfg.exams.length||cfg.school?'':`<section class="card" style="border-color:var(--grow)"><h2>はじめに</h2><p style="margin:0 0 8px">何の勉強に使いますか?</p><div class="chips" style="margin-bottom:10px">${Object.entries(MODES).map(([k,m])=>`<button class="chip ${(cfg.mode||'')===k?'on':''}" data-act="mode" data-v="${k}">${m.label}</button>`).join('')}</div><p style="margin:0 0 10px">${MD().goalL}と試験日を入れると、試験までのカウントダウンが出ます。あとからでも大丈夫です。</p><div class="row"><button class="btn pri" data-act="tab" data-v="set">設定する</button><button class="btn" data-act="imp">前の記録を復元</button></div></section>`}
+ return `${bkDue?`<section class="card" style="border-color:#d9a21b"><h2>そろそろバックアップを</h2><p style="margin:0 0 10px">記録はこのスマホの中だけにあります。${cfg.lastBk?`前回のバックアップから${diffDays(cfg.lastBk,t)}日たちました。`:'まだ一度もバックアップしていません。'}コピーしてメモアプリなどに貼っておくと、機種変更でも安心です。</p><div class="row"><button class="btn pri" data-act="exp">バックアップをコピー</button><button class="btn sm" data-act="bkLater">3日後に</button></div></section>`:''}${cfg.targets.length?'':`<section class="card" style="border-color:var(--grow)"><h2>はじめに</h2><p style="margin:0 0 8px">何の勉強に使いますか?</p><div class="chips" style="margin-bottom:10px">${Object.entries(MODES).map(([k,m])=>`<button class="chip ${(cfg.mode||'')===k?'on':''}" data-act="mode" data-v="${k}">${m.label}</button>`).join('')}</div><p style="margin:0 0 10px">${MD().goalL}と試験日を入れると、試験までのカウントダウンが出ます。目標はいくつでも追加できます。</p><div class="row"><button class="btn pri" data-act="tab" data-v="set">設定する</button><button class="btn" data-act="imp">前の記録を復元</button></div></section>`}
  <section class="hero">${scene()}<div class="in">
-  <div class="ttl">${esc(cfg.school||'合格への道')}</div>
-  ${e&&diffDays(t,e.date)===0?`<div class="cdname">${esc(e.name||'試験')}</div><div class="cd"><b style="font-size:clamp(44px,12vw,64px)">今日が本番!</b></div><div class="cdname">ここまで積み重ねた${hh(sum(dayKeys().map(s=>dayDoc(s).min)))}が味方です。いってらっしゃい。</div>`:e?`<div class="cdname">${esc(e.name||'試験')}まで</div><div class="cd"><span>あと</span><b>${diffDays(t,e.date)}</b><span>日</span></div><div class="cdname">${esc(e.date.replace(/-/g,'/'))}</div>`:done?`<div class="cdname">すべての試験が終わりました</div><div class="cd"><b style="font-size:clamp(40px,11vw,60px)">${MD().done}</b></div><div class="cdname">合計 ${hh(fin.tot)} · ${fin.days}日間の積み重ね</div>`:`<div class="cd"><b style="font-size:40px">一歩ずつ</b></div><div class="cdname">試験日を設定するとカウントダウンが出ます</div>`}
+  <div class="ttl">${esc(cfg.targets.map(x=>x.name).filter(Boolean).join('・')||'合格への道')}</div>
+  ${e&&diffDays(t,e.date)===0?`<div class="cdname">${esc(e.name||'試験')}</div><div class="cd"><b style="font-size:clamp(44px,12vw,64px)">今日が本番!</b></div><div class="cdname">ここまで積み重ねた${hh(sum(dayKeys().map(s=>dayDoc(s).min)))}が味方です。いってらっしゃい。</div>`:e?`<div class="cdname">${esc(e.tname&&e.name&&e.tname!==e.name?e.tname+' · '+e.name:(e.name||e.tname||'試験'))}まで</div><div class="cd"><span>あと</span><b>${diffDays(t,e.date)}</b><span>日</span></div><div class="cdname">${esc(e.date.replace(/-/g,'/'))}</div>`:done?`<div class="cdname">すべての試験が終わりました</div><div class="cd"><b style="font-size:clamp(40px,11vw,60px)">${MD().done}</b></div><div class="cdname">合計 ${hh(fin.tot)} · ${fin.days}日間の積み重ね</div>`:`<div class="cd"><b style="font-size:40px">一歩ずつ</b></div><div class="cdname">試験日を設定するとカウントダウンが出ます</div>`}
+  ${(()=>{const o=cfg.targets.filter(tg=>!e||tg.id!==e.tid).map(tg=>{const n=tgNext(tg);return n?`<span class="oth">${esc(tg.name||n.name||'試験')} あと${diffDays(t,n.date)}日</span>`:''}).filter(Boolean);return o.length?`<div class="oths">${o.join('')}</div>`:''})()}
   <div class="lvrow"><div class="t"><span>${esc(cfg.name||'あなた')} · <b>Lv ${L.lv}</b> ${esc(titleOf(L.lv))}</span><span>次のLvまで ${L.need}XP</span></div><div class="xpbar"><i style="width:${L.rem/L.cost*100}%"></i></div></div>
  </div></section>
  ${done?`<section class="card" style="border-color:var(--gold)"><h2>${MD().period}のまとめ</h2><div class="kpis">
   <div class="kpi"><b>${hh(fin.tot)}</b><span>合計の勉強時間</span></div><div class="kpi"><b>${fin.days}日</b><span>勉強した日</span></div>
   <div class="kpi"><b>${fin.best?+fin.best[0].slice(5)+'月':'–'}</b><span>いちばん頑張った月${fin.best?'('+hh(fin.best[1])+')':''}</span></div><div class="kpi"><b>${fin.md}個</b><span>メダル · ${MD().mock} ${fin.mock}回</span></div></div>
-  <p style="margin:12px 0 0">${fin.first?fmtD(fin.first)+'から始めた冒険、本当によく頑張りました。':''}結果がどうであっても、ここまで積み重ねた時間はあなたの力です。</p><button class="btn pri" style="margin-top:12px" data-act="next">次の目標へ進む</button></section>`:''}
+  <p style="margin:12px 0 0">${fin.first?fmtD(fin.first)+'から始めた冒険、本当によく頑張りました。':''}結果がどうであっても、ここまで積み重ねた時間はあなたの力です。</p></section>`:''}
+ ${overT.map(tg=>`<section class="card" style="border-color:var(--acc)"><h2>「${esc(tg.name||'目標')}」の試験日が過ぎました</h2><p style="margin:0 0 10px">おつかれさま!結果を入れて締めくくりましょう。続けて次の目標も追加できます。</p><button class="btn pri" data-act="fin" data-v="${tg.id}">締めくくる</button></section>`).join('')}
  <div class="datebar"><button class="nav" data-act="day" data-v="-1" aria-label="前の日">‹</button><input type="date" id="dpick" value="${cur}" max="${t}"><button class="nav" data-act="day" data-v="1" aria-label="次の日">›</button><button class="btn sm" data-act="goToday">今日</button></div>
  <section class="card"><div class="gain"><b>+${X.all}</b><span class="sub">XP · ${fmtD(cur)}(勉強時間 ${X.time} / 満足度 ${X.sat})</span></div><p class="sub" style="margin:6px 0 0">${esc(MSGS[parse(cur).getDate()%MSGS.length])}</p></section>
  ${cur===t&&(parse(t).getDay()+1)%7===WS()?weekCard(wkStart(t),true):''}
@@ -307,24 +314,27 @@ function weekCard(mon,hl,inModal){const W=docs['w-'+mon]||{},ds=[...Array(7)].ma
 /* MOCK */
 const JD=['','A','B','C','D','E'];
 const RES=['合格','不合格','結果待ち','受けなかった'];
-const chStart=()=>cfg.chStart||dayKeys()[0]||today();
+const chStart=()=>cfg.targets.map(x=>x.start).filter(Boolean).sort()[0]||cfg.chStart||dayKeys()[0]||today();
 const allMocks=()=>Object.keys(docs).filter(k=>k.startsWith('mock-')).map(k=>({k,...docs[k]})).sort((a,b)=>(a.date||'').localeCompare(b.date||''));
-let showOldMock=false;
+let showOldMock=false,mockF='all';
 function chSum(a,b){const ks=dayKeys().filter(s=>s>=a&&s<=b);return{min:sum(ks.map(s=>dayDoc(s).min)),days:ks.filter(s=>(+dayDoc(s).min||0)>0).length,mocks:allMocks().filter(m=>m.date>=a&&m.date<=b).length}}
-function nextSheet(){const e=cfg.exams[0]||{};
- sheet(`<h3>次の目標へ進む</h3><p class="sub" style="margin-top:0">今の目標「${esc(cfg.school||'(未設定)')}」を締めくくって、新しい目標を始めます。これまでの記録はそのまま残り、「これまでの挑戦」で振り返れます。</p>
- <div class="lbl">今の目標の結果</div><div class="chips" id="resC">${RES.map(r=>`<button type="button" class="chip" data-r="${r}">${r}</button>`).join('')}</div>
- <div class="lbl">次の${MD().goalL}</div><input id="nx_goal" placeholder="${MD().goalPh}">
- <div class="lbl">次の試験(なくてもOK)</div><div class="ex"><input id="nx_en" placeholder="試験の名前"><input type="date" id="nx_ed"><span></span></div>
- <div class="acts"><button class="btn" data-act="mClose">キャンセル</button><button class="btn pri" id="nxGo">次へ進む</button></div>`);
+function finSheet(tid){const tg=cfg.targets.find(x=>x.id===tid);if(!tg)return;
+ sheet(`<h3>「${esc(tg.name||'目標')}」を締めくくる</h3><p class="sub" style="margin-top:0">これまでの記録はそのまま残り、「これまでの挑戦」で振り返れます。ほかの目標はそのまま続きます。</p>
+ <div class="lbl">結果</div><div class="chips" id="resC">${RES.map(r=>`<button type="button" class="chip" data-r="${r}">${r}</button>`).join('')}</div>
+ <div class="lbl">続けて次の${MD().goalL}を追加(なくてもOK)</div><input id="nx_goal" placeholder="${MD().goalPh}">
+ <div class="ex" style="margin-top:6px"><input id="nx_en" placeholder="試験の名前"><input type="date" id="nx_ed"><span></span></div>
+ <div class="acts"><button class="btn warn" id="tgDel" style="margin-right:auto">記録に残さず消す</button><button class="btn" data-act="mClose">キャンセル</button><button class="btn pri" id="nxGo">締めくくる</button></div>`);
  let res='';$('#resC').onclick=ev=>{const c=ev.target.closest('[data-r]');if(!c)return;res=c.dataset.r;document.querySelectorAll('#resC .chip').forEach(x=>x.classList.toggle('on',x===c))};
- $('#nxGo').onclick=()=>{const t=today(),st=chStart(),S=chSum(st,t);cfg.history=cfg.history||[];cfg.history.push({id:nid(),name:cfg.school||'(目標)',mode:cfg.mode||'juken',start:st,end:t,result:res,exams:clone(cfg.exams),...S});
-  cfg.school=$('#nx_goal').value.trim();const en=$('#nx_en').value.trim(),ed=$('#nx_ed').value;cfg.exams=en||ed?[{id:nid(),name:en,date:ed}]:[];cfg.chStart=t;saveCfg();close();tab='today';render();scrollTo(0,0);
-  toast(res==='合格'?'合格おめでとう!<small>次の冒険へ</small>':'次の冒険へ!<small>'+esc(cfg.school||'新しい目標')+'</small>')}}
+ const addNext=()=>{const n=$('#nx_goal').value.trim(),en=$('#nx_en').value.trim(),ed=$('#nx_ed').value;if(n||en||ed){cfg.targets.push({id:'t'+nid(),name:n,exams:en||ed?[{id:nid(),name:en,date:ed}]:[],start:today()});if(n&&cfg.mode&&cfg.mode!=='juken'&&!cfg.subjects.includes(n))cfg.subjects.push(n)}};
+ let delArm=false;$('#tgDel').onclick=()=>{if(!delArm){delArm=true;$('#tgDel').textContent='本当に消す';return}cfg.targets=cfg.targets.filter(x=>x.id!==tid);saveCfg();close();render()};
+ $('#nxGo').onclick=()=>{const t=today(),st=tg.start||chStart(),S=chSum(st,t);cfg.history=cfg.history||[];cfg.history.push({id:nid(),tid,name:tg.name||'(目標)',mode:cfg.mode||'juken',start:st,end:t,result:res,exams:clone(tg.exams||[]),...S});
+  cfg.targets=cfg.targets.filter(x=>x.id!==tid);addNext();saveCfg();close();render();scrollTo(0,0);
+  toast(res==='合格'?'合格おめでとう!<small>'+esc(tg.name||'')+'</small>':'おつかれさま!<small>'+esc(tg.name||'')+'</small>')}}
 function histSec(){const H=(cfg.history||[]).slice().reverse();if(!H.length)return '';
  return `<section class="card"><h2>これまでの挑戦<small>${H.length}件</small></h2>${H.map(h=>`<div class="ent"><div class="h"><b>${esc(h.name)}</b><button class="pill rs ${h.result==='合格'?'ok':''}" data-act="hRes" data-v="${h.id}">${esc(h.result||'結果を入れる')}</button></div>
   <p class="sub">${esc((h.start||'').replace(/-/g,'/'))} 〜 ${esc((h.end||'').replace(/-/g,'/'))} · 勉強 ${hh(h.min||0)} · ${h.days||0}日 · ${MODES[h.mode]?MODES[h.mode].mock:'模試'} ${h.mocks||0}回</p></div>`).join('')}<p class="sub" style="margin:6px 0 0">結果のボタンを押すと、合格→不合格→結果待ち→受けなかった、と切り替わります。</p></section>`}
-const mocks=()=>allMocks().filter(m=>showOldMock||!cfg.chStart||(m.date||'')>=cfg.chStart);
+const mockTid=m=>m.tid||(cfg.targets[0]&&cfg.targets[0].id==='t1'?'t1':'');
+const mocks=()=>{const act=cfg.targets.map(x=>x.id);let L=allMocks().filter(m=>showOldMock||(m.tid?act.includes(m.tid):(!cfg.chStart||(m.date||'')>=cfg.chStart)));if(mockF!=='all')L=L.filter(m=>mockTid(m)===mockF);return L};
 function mockChart(L){const pts=L.filter(m=>+m.dev);if(pts.length<2)return '';const W=340,H=150,pl=30,pr=10,pt=12,pb=22;
  const vs=pts.map(m=>+m.dev),lo=Math.floor(Math.min(...vs,45)/5)*5,hi=Math.ceil(Math.max(...vs,60)/5)*5;
  const X=i=>pl+i/(pts.length-1)*(W-pl-pr),Y=v=>pt+(1-(v-lo)/(hi-lo))*(H-pt-pb);
@@ -333,8 +343,9 @@ function mockChart(L){const pts=L.filter(m=>+m.dev);if(pts.length<2)return '';co
 function mockSec(){const L=mocks(),hidden=allMocks().length-L.length;
  return `<section class="card"><h2>${MD().mock}の記録<small>${L.length}回</small></h2>
  ${mockChart(L)?`<div class="lbl" style="margin-top:0">総合偏差値の推移</div>${mockChart(L)}`:''}
+ ${cfg.targets.length>1?`<div class="chips" style="margin:10px 0 0">${[['all','すべて'],...cfg.targets.map(x=>[x.id,x.name||'目標'])].map(([k,l])=>`<button class="chip mini ${mockF===k?'on':''}" data-act="mkF" data-v="${k}">${esc(l)}</button>`).join('')}</div>`:''}
  <button class="btn pri" data-act="mkEd" data-v="" style="margin-top:10px">+ ${MD().mock}を記録</button>
- ${L.slice().reverse().map(m=>`<div class="ent"><div class="h"><b>${esc((m.date||'').replace(/-/g,'/'))}</b><span style="font-weight:700">${esc(m.name||MD().mock)}</span>${m.judge?`<span class="pill" style="border-color:var(--acc);color:var(--acc)">${esc(m.judge)}判定</span>`:''}${m.dev?`<span class="pill">総合 ${esc(m.dev)}</span>`:''}<button class="btn sm" style="margin-left:auto" data-act="mkEd" data-v="${m.k}">編集</button></div>
+ ${L.slice().reverse().map(m=>`<div class="ent"><div class="h"><b>${esc((m.date||'').replace(/-/g,'/'))}</b><span style="font-weight:700">${esc(m.name||MD().mock)}</span>${cfg.targets.length>1||m.tid&&!cfg.targets.some(x=>x.id===m.tid)?`<span class="pill">${esc((cfg.targets.find(x=>x.id===mockTid(m))||(cfg.history||[]).find(h=>h.tid===m.tid)||{name:''}).name||'')}</span>`:''}${m.judge?`<span class="pill" style="border-color:var(--acc);color:var(--acc)">${esc(m.judge)}判定</span>`:''}${m.dev?`<span class="pill">総合 ${esc(m.dev)}</span>`:''}<button class="btn sm" style="margin-left:auto" data-act="mkEd" data-v="${m.k}">編集</button></div>
   <p class="sub">${Object.entries(m.subj||{}).filter(([,x])=>x.s||x.d).map(([n,x])=>`${esc(n)} ${x.s?esc(x.s)+(x.m?'/'+esc(x.m):''):''}${x.d?`(${esc(x.d)})`:''}`).join(' · ')}</p>${m.note?`<p>${esc(m.note)}</p>`:''}</div>`).join('')}${cfg.chStart&&allMocks().some(m=>(m.date||'')<cfg.chStart)?`<button class="btn sm" style="margin-top:8px" data-act="oldMock">${showOldMock?'今の目標の分だけ表示':'前の目標の記録も表示(+'+(hidden)+'件)'}</button>`:''}</section>`}
 /* LOG */
 function logV(){
@@ -382,12 +393,13 @@ function logV(){
 /* SETTINGS */
 function setV(){
  return `<section class="card"><h2>何の勉強に使う?</h2><div class="chips">${Object.entries(MODES).map(([k,m])=>`<button class="chip ${(cfg.mode||'juken')===k?'on':''}" data-act="mode" data-v="${k}">${m.label}</button>`).join('')}</div><p class="sub" style="margin:8px 0 0">選んだ用途に合わせて、言葉や称号、おすすめの科目が変わります。記録はそのまま残ります。</p></section>
- <section class="card"><h2>あなたのこと</h2><button class="btn sm" style="float:right;margin-top:-44px" data-act="next">次の目標へ ›</button>
- <div class="lbl" style="margin-top:0">名前(ニックネーム)</div><input data-c="name" value="${esc(cfg.name)}" placeholder="例:はる">
- <div class="lbl">${MD().goalL}</div><input data-c="school" value="${esc(cfg.school)}" placeholder="${MD().goalPh}"></section>
- <section class="card"><h2>試験日<small>いちばん近い日をカウントダウン</small></h2>
- ${cfg.exams.map((x,i)=>`<div class="ex"><input data-ex="name" data-i="${i}" value="${esc(x.name)}" placeholder="試験の名前"><input type="date" data-ex="date" data-i="${i}" value="${esc(x.date)}"><button class="x" data-act="exDel" data-i="${i}" aria-label="削除">×</button></div>`).join('')}
- <button class="btn sm" data-act="exAdd">+ 試験を追加</button><p class="sub" style="margin:8px 0 0">${MD().exPh}</p></section>
+ <section class="card"><h2>あなたのこと</h2>
+ <div class="lbl" style="margin-top:0">名前(ニックネーム)</div><input data-c="name" value="${esc(cfg.name)}" placeholder="例:はる"></section>
+ <section class="card"><h2>${MD().goalL}と試験日<small>いくつでも</small></h2>
+ ${cfg.targets.map((tg,ti)=>`<div class="tg"><div class="row" style="flex-wrap:nowrap"><input data-tg="name" data-ti="${ti}" value="${esc(tg.name)}" placeholder="${MD().goalPh}"><button class="btn sm" data-act="fin" data-v="${tg.id}">締めくくる</button></div>
+  ${(tg.exams||[]).map((x,i)=>`<div class="ex"><input data-tx="name" data-ti="${ti}" data-i="${i}" value="${esc(x.name)}" placeholder="試験の名前"><input type="date" data-tx="date" data-ti="${ti}" data-i="${i}" value="${esc(x.date)}"><button class="x" data-act="txDel" data-ti="${ti}" data-i="${i}" aria-label="削除">×</button></div>`).join('')}
+  <button class="btn sm" data-act="txAdd" data-ti="${ti}">+ 試験日を追加</button></div>`).join('')}
+ <button class="btn pri" data-act="tgAdd">+ ${MD().goalL}を追加</button><p class="sub" style="margin:8px 0 0">${MD().exPh} いちばん近い試験がホームで大きくカウントダウンされ、ほかの目標も小さく出ます。終わった目標は「締めくくる」で、これまでの挑戦に残せます。</p></section>
  <section class="card"><h2>しんどい日の最低ライン</h2><p class="minhint">ハードルは、できるだけ低く!</p><input data-c="minLine" value="${esc(cfg.minLine)}" placeholder="例:単語帳を1ページだけ開く"><p class="sub" style="margin:8px 0 0">どんなに疲れた日でもこれだけはやる、という小さな目標。<b>できるだけ低く</b>するのがコツです(例:単語を1個だけ、問題集を開くだけ)。低すぎるくらいでちょうどいい。朝のカードに表示され、夜にクリアしたかを記録できます。</p></section>
  <section class="card"><h2>1日の区切り</h2><div class="chips">${[0,2,3,4,5,6].map(h=>`<button class="chip ${DS()===h?'on':''}" data-act="dsSet" data-v="${h}">${h}時</button>`).join('')}</div><p class="sub" style="margin:8px 0 0">この時刻より前に付けた記録は、前の日の分になります。夜中に勉強や記録をする人は4時がおすすめ。</p>
   <div class="lbl">夜のカードに切り替える時刻</div><div class="chips">${[12,15,17,18,19,20,21].map(h=>`<button class="chip ${(+cfg.nightAt||15)===h?'on':''}" data-act="naSet" data-v="${h}">${h}時</button>`).join('')}</div><p class="sub" style="margin:8px 0 0">この時刻から、きょう画面で夜のふりかえりが上に来ます。</p></section>
@@ -446,10 +458,12 @@ document.addEventListener('input',e=>{const t=e.target;
  if(t.dataset.f)updDay(cur,d=>{d[t.dataset.f]=t.value});
  if(t.dataset.c){if(t.dataset.c==='subjects')cfg.subjects=t.value.split(/[、,，\s]+/).map(x=>x.trim()).filter(Boolean);else cfg[t.dataset.c]=t.value;saveCfg()}
  if(t.dataset.w){const k='w-'+t.dataset.mon,W=clone(docs[k]||{});W[t.dataset.w]=t.value;put(k,W)}
- if(t.dataset.ex){cfg.exams[+t.dataset.i][t.dataset.ex]=t.value;saveCfg()}});
+ if(t.dataset.tg){cfg.targets[+t.dataset.ti].name=t.value;saveCfg()}
+ if(t.dataset.tx){cfg.targets[+t.dataset.ti].exams[+t.dataset.i][t.dataset.tx]=t.value;saveCfg()}});
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.tg){const n=t.value.trim();if(n&&cfg.mode&&cfg.mode!=='juken'&&!cfg.subjects.includes(n)){cfg.subjects.push(n);saveCfg();toast('「'+esc(n)+'」を科目にも追加しました');const y=scrollY;render();scrollTo(0,y)}}});
 document.addEventListener('change',e=>{if(e.target.id==='dpick'&&e.target.value){cur=e.target.value;render()}});
 function setTime(k,v){v=Math.max(0,Math.min(24*60,Math.round(v)));if(k==='target'){cfg.target=v;saveCfg()}else updDay(cur,d=>{d[k]=v})}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,v=b.dataset.v,id=b.dataset.id,I=+b.dataset.i;
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const I0=()=>+b.dataset.ti;const a=b.dataset.act,v=b.dataset.v,id=b.dataset.id,I=+b.dataset.i;
  switch(a){
  case 'tab':tab=v;render();scrollTo(0,0);return;
  case 'day':{const n=addDays(cur,+v);if(n<=today()){cur=n;render()}return}
@@ -476,7 +490,12 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  case 'help':prevTab=tab==='help'?prevTab:tab;tab='help';render();scrollTo(0,0);return;
  case 'back':tab=prevTab||'today';render();scrollTo(0,0);return;
  case 'mode':{const old=MD();cfg.mode=v;const nw=MD();if(JSON.stringify(cfg.subjects)===JSON.stringify(old.subj)||!cfg.subjects.length)cfg.subjects=[...nw.subj];saveCfg();render();toast(nw.label+'モードにしました');return}
- case 'next':nextSheet();return;
+ case 'next':if(cfg.targets.length===1)finSheet(cfg.targets[0].id);else{tab='set';render()}return;
+ case 'fin':finSheet(v);return;
+ case 'tgAdd':cfg.targets.push({id:'t'+nid(),name:'',exams:[{id:nid(),name:'',date:''}],start:today()});saveCfg();render();{const L=document.querySelectorAll('[data-tg=name]');if(L.length)L[L.length-1].focus()}return;
+ case 'txAdd':{const tg=cfg.targets[I0()];tg.exams=tg.exams||[];tg.exams.push({id:nid(),name:'',date:''});saveCfg();render();return}
+ case 'txDel':cfg.targets[I0()].exams.splice(I,1);saveCfg();render();return;
+ case 'mkF':mockF=v;{const y=scrollY;render();scrollTo(0,y)}return;
  case 'oldMock':showOldMock=!showOldMock;{const y=scrollY;render();scrollTo(0,y)}return;
  case 'hRes':{const h=(cfg.history||[]).find(x=>x.id===v);if(!h)return;const i=RES.indexOf(h.result);h.result=RES[(i+1)%RES.length];saveCfg();{const y=scrollY;render();scrollTo(0,y)}if(h.result==='合格')toast('合格おめでとう!');return}
  case 'ws':cfg.weekStart=+v;saveCfg();render();toast(WD[+v]+'曜日始まりにしました');return;
@@ -486,6 +505,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  case 'mkEd':{const k=v||'mock-'+nid(),m=docs[k]||{date:today(),subj:{}},names=[...new Set([...cfg.subjects,...Object.keys(m.subj||{})])];
   sheet(`<h3>${MD().mock}を${v?'編集':'記録'}</h3><form id="mkF">
   <div class="lbl" style="margin-top:0">日付</div><input type="date" id="mk_date" value="${esc(m.date||'')}">
+  ${cfg.targets.length>1?`<div class="lbl">どの${MD().goalL}の分?</div><div class="chips tgc">${cfg.targets.map(x=>`<button type="button" class="chip ${(m.tid||(mockF!=='all'?mockF:(nextExam()||{}).tid||cfg.targets[0].id))===x.id?'on':''}" data-t="${x.id}">${esc(x.name||'目標')}</button>`).join('')}</div>`:''}
   <div class="lbl">名前</div><input id="mk_name" value="${esc(m.name||'')}" placeholder="${MD().mockPh}">
   <div class="lbl">科目ごと(書ける所だけでOK)</div>
   <div class="mkh"><span></span><span>点数</span><span>満点</span><span>偏差値</span></div>
@@ -493,9 +513,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
   <div class="row" style="margin-top:12px;flex-wrap:nowrap"><div style="flex:1"><div class="lbl" style="margin-top:0">総合偏差値</div><input id="mk_dev" inputmode="decimal" value="${esc(m.dev||'')}"></div><div style="flex:1"><div class="lbl" style="margin-top:0">${MD().judge}</div><div class="chips jd">${JD.slice(1).map(j=>`<button type="button" class="chip ${m.judge===j?'on':''}" data-act="mkJ" data-v="${j}">${j}</button>`).join('')}</div></div></div>
   <div class="lbl">メモ(よかったこと・次への課題)</div><textarea id="mk_note">${esc(m.note||'')}</textarea>
   <div class="acts">${v?'<button type="button" class="btn warn" data-act="mkDel" data-v="'+k+'" style="margin-right:auto">削除</button>':''}<button type="button" class="btn" data-act="mClose">キャンセル</button><button class="btn pri">保存</button></div></form>`);
+  let mtid=m.tid||(cfg.targets.length>1?(mockF!=='all'?mockF:(nextExam()||{}).tid||cfg.targets[0].id):(cfg.targets[0]||{}).id||'');{const tc=$('.tgc');if(tc)tc.onclick=ev=>{const c=ev.target.closest('[data-t]');if(!c)return;mtid=c.dataset.t;document.querySelectorAll('.tgc .chip').forEach(x=>x.classList.toggle('on',x===c))}}
   let judge=m.judge||'';$('#sheet').onclick=ev=>{const jb=ev.target.closest('[data-act=mkJ]');if(!jb)return;judge=judge===jb.dataset.v?'':jb.dataset.v;document.querySelectorAll('.jd .chip').forEach(c=>c.classList.toggle('on',c.dataset.v===judge))};
   $('#mkF').onsubmit=ev=>{ev.preventDefault();const subj={};names.forEach((n,i)=>{const g=f=>($(`[data-mk="${i}"][data-mf="${f}"]`).value||'').trim();const x={s:g('s'),m:g('m'),d:g('d')};if(x.s||x.d)subj[n]=x});
-   put(k,{date:$('#mk_date').value,name:$('#mk_name').value.trim(),subj,dev:$('#mk_dev').value.trim(),judge,note:$('#mk_note').value,c:m.c||Date.now()});close();render();toast(MD().mock+'を記録しました')};return}
+   put(k,{tid:mtid,date:$('#mk_date').value,name:$('#mk_name').value.trim(),subj,dev:$('#mk_dev').value.trim(),judge,note:$('#mk_note').value,c:m.c||Date.now()});close();render();toast(MD().mock+'を記録しました')};return}
  case 'mkJ':return;
  case 'mkDel':{if(!confirmDel.on){confirmDel.on=true;b.textContent='本当に削除';setTimeout(()=>confirmDel.on=false,3000);return}delete docs[v];saveLocal();queue(v);confirmDel.on=false;close();render();return}
  case 'bkLater':cfg.bkSnooze=addDays(today(),3);saveCfg();render();return;
