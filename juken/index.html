@@ -4,10 +4,10 @@
 <meta charset="utf-8"><meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>合格クエスト</title>
-<meta name="claude:search" content="大学受験生のための、朝と夜に少し触るだけの勉強記録アプリ。朝に今日の目標とやることを決め、夜に勉強時間と、時間・進捗・総合の3つの満足度を付ける。試験日までのカウントダウン、レベル、勉強時間と満足度のグラフがある。RPG風の受験勉強トラッカー。">
-<meta name="description" content="大学受験生のための、朝と夜に少し触るだけの勉強記録アプリ。勉強時間と満足度を記録して、試験日までのカウントダウンと成長グラフで合格まで走りきろう。">
+<meta name="claude:search" content="大学受験・資格試験・大学の勉強に使える、朝と夜に少し触るだけの勉強記録アプリ。朝に今日の目標とやることを決め、夜に勉強時間と、時間・進捗・総合の3つの満足度を付ける。試験日までのカウントダウン、レベル、勉強時間と満足度のグラフがある。RPG風の勉強トラッカー。">
+<meta name="description" content="大学受験・資格試験・大学の勉強に使える、朝と夜に少し触るだけの勉強記録アプリ。勉強時間と満足度を記録して、試験日までのカウントダウンと成長グラフで合格まで走りきろう。">
 <meta property="og:title" content="合格クエスト">
-<meta property="og:description" content="朝に作戦、夜にふりかえり。大学受験生のための勉強記録アプリ。">
+<meta property="og:description" content="朝に作戦、夜にふりかえり。受験・資格・大学の勉強に使える勉強記録アプリ。">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://haruki-111.github.io/games/juken/thumb.png">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
@@ -190,6 +190,13 @@ const DEF={v:1,dayStart:4,nightAt:15,weekStart:1,minLine:'',name:'',school:'',ex
 const SAT=[['s1','勉強時間の満足度','今日はどれだけ勉強時間を取れた?'],['s2','進捗の満足度','やりたいことはどれだけ進んだ?'],['s3','総合の満足度','今日いちにちを振り返って']];
 const SL=['','低い','いまいち','ふつう','よい','最高'];
 const TITLES=[[0,'受験見習い'],[3,'駆け出し受験生'],[10,'努力の受験生'],[25,'鉄の受験生'],[45,'合格の挑戦者'],[70,'合格請負人'],[100,'受験の覇者']];
+const TITLES_G=[[0,'見習いの挑戦者'],[3,'駆け出しの挑戦者'],[10,'努力の挑戦者'],[25,'鉄の挑戦者'],[45,'合格の挑戦者'],[70,'合格請負人'],[100,'学びの覇者']];
+const MODES={
+ juken:{label:'大学受験',goalL:'志望校',goalPh:'例:◯◯大学 経済学部',exPh:'例:共通テスト、第一志望の個別試験など。日付は受験票や大学の発表で確認してください。',subj:['英語','数学','国語','理科','社会'],mock:'模試',mockPh:'例:第3回 全統模試',judge:'志望校の判定',done:'受験おつかれさま!',period:'受験期',titles:TITLES},
+ cert:{label:'資格試験',goalL:'目指す資格',goalPh:'例:日商簿記2級、TOEIC 800点',exPh:'例:簿記2級の本試験、TOEICの受験日など。日付は試験の公式サイトで確認してください。',subj:['テキスト','問題集','過去問','暗記','模試'],mock:'模試・過去問',mockPh:'例:過去問 第165回',judge:'合格判定',done:'試験おつかれさま!',period:'試験勉強',titles:TITLES_G},
+ univ:{label:'大学の勉強',goalL:'目標',goalPh:'例:GPA3.0以上、全単位取得',exPh:'例:前期の期末試験、レポートの締め切りなど。',subj:['講義の復習','課題・レポート','試験勉強','語学','資格'],mock:'小テスト・試験',mockPh:'例:統計学 中間試験',judge:'評価',done:'試験おつかれさま!',period:'試験期間',titles:TITLES_G},
+ other:{label:'その他の勉強',goalL:'目標',goalPh:'例:プログラミングを身につける',exPh:'例:検定、発表会など。',subj:['インプット','アウトプット','復習'],mock:'テスト',mockPh:'例:確認テスト',judge:'評価',done:'おつかれさま!',period:'勉強',titles:TITLES_G}};
+const MD=()=>MODES[cfg.mode]||MODES.juken;
 const MSGS=['完璧な1日じゃなくていい。昨日より少し前へ。','休んだ日も、また今日から。','10分でも積み重ねは裏切らない。','満足度が低い日こそ、記録した自分をほめよう。','焦りは、今日の1問に変えよう。','計画どおりにいかなくても、修正すれば勝ち。'];
 
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch(e){}
@@ -216,7 +223,7 @@ const dayKeys=()=>Object.keys(docs).filter(k=>k.startsWith('d-')).map(k=>k.slice
 function dayXP(d){const o={time:Math.floor(Math.max(0,+d.min||0)/60),sat:sum(['s1','s2','s3'].map(k=>Math.max(0,Math.min(5,+d[k]||0))))};o.all=o.time+o.sat;return o}
 const totalXP=()=>sum(dayKeys().map(s=>dayXP(dayDoc(s)).all));
 function lvInfo(xp){let lv=0,rem=xp;for(;;){const c=30+10*Math.floor(lv/50);if(rem>=c){rem-=c;lv++}else return{lv,rem,cost:c,need:c-rem}}}
-const titleOf=lv=>TITLES.filter(t=>lv>=t[0]).pop()[1];
+const titleOf=lv=>MD().titles.filter(t=>lv>=t[0]).pop()[1];
 const MEDALS=[10,30,50,100,200,300,500,750,1000,1500,2000];
 function medals(){const ks=dayKeys();let c=0;const got={};for(const s of ks){c+=+dayDoc(s).min||0;for(const h of MEDALS)if(!got[h]&&c>=h*60)got[h]=s}return got}
 let lastMd=null;
@@ -253,15 +260,15 @@ function todayV(){
  const fin=done?(()=>{const ks=dayKeys().filter(s=>s<=lastEx),st=ks.filter(s=>(+dayDoc(s).min||0)>0);const bm={};st.forEach(s=>{bm[s.slice(0,7)]=(bm[s.slice(0,7)]||0)+(+dayDoc(s).min||0)});const best=Object.entries(bm).sort((a,b)=>b[1]-a[1])[0];
   return{tot:sum(ks.map(s=>dayDoc(s).min)),days:st.length,first:st[0],best,mock:Object.keys(docs).filter(k=>k.startsWith('mock-')).length,md:MEDALS.filter(h=>medals()[h]).length}})():null;
  const recDays=dayKeys().length,bkDue=db!==null&&!base&&recDays>=5&&(!cfg.bkSnooze||cfg.bkSnooze<=t)&&(!cfg.lastBk||diffDays(cfg.lastBk,t)>=14);
- return `${bkDue?`<section class="card" style="border-color:#d9a21b"><h2>そろそろバックアップを</h2><p style="margin:0 0 10px">記録はこのスマホの中だけにあります。${cfg.lastBk?`前回のバックアップから${diffDays(cfg.lastBk,t)}日たちました。`:'まだ一度もバックアップしていません。'}コピーしてメモアプリなどに貼っておくと、機種変更でも安心です。</p><div class="row"><button class="btn pri" data-act="exp">バックアップをコピー</button><button class="btn sm" data-act="bkLater">3日後に</button></div></section>`:''}${cfg.exams.length||cfg.school?'':`<section class="card" style="border-color:var(--grow)"><h2>はじめに</h2><p style="margin:0 0 10px">志望校と試験日を入れると、試験までのカウントダウンが出ます。あとからでも大丈夫です。</p><div class="row"><button class="btn pri" data-act="tab" data-v="set">設定する</button><button class="btn" data-act="imp">前の記録を復元</button></div></section>`}
+ return `${bkDue?`<section class="card" style="border-color:#d9a21b"><h2>そろそろバックアップを</h2><p style="margin:0 0 10px">記録はこのスマホの中だけにあります。${cfg.lastBk?`前回のバックアップから${diffDays(cfg.lastBk,t)}日たちました。`:'まだ一度もバックアップしていません。'}コピーしてメモアプリなどに貼っておくと、機種変更でも安心です。</p><div class="row"><button class="btn pri" data-act="exp">バックアップをコピー</button><button class="btn sm" data-act="bkLater">3日後に</button></div></section>`:''}${cfg.exams.length||cfg.school?'':`<section class="card" style="border-color:var(--grow)"><h2>はじめに</h2><p style="margin:0 0 8px">何の勉強に使いますか?</p><div class="chips" style="margin-bottom:10px">${Object.entries(MODES).map(([k,m])=>`<button class="chip ${(cfg.mode||'')===k?'on':''}" data-act="mode" data-v="${k}">${m.label}</button>`).join('')}</div><p style="margin:0 0 10px">${MD().goalL}と試験日を入れると、試験までのカウントダウンが出ます。あとからでも大丈夫です。</p><div class="row"><button class="btn pri" data-act="tab" data-v="set">設定する</button><button class="btn" data-act="imp">前の記録を復元</button></div></section>`}
  <section class="hero">${scene()}<div class="in">
   <div class="ttl">${esc(cfg.school||'合格への道')}</div>
-  ${e&&diffDays(t,e.date)===0?`<div class="cdname">${esc(e.name||'試験')}</div><div class="cd"><b style="font-size:clamp(44px,12vw,64px)">今日が本番!</b></div><div class="cdname">ここまで積み重ねた${hh(sum(dayKeys().map(s=>dayDoc(s).min)))}が味方です。いってらっしゃい。</div>`:e?`<div class="cdname">${esc(e.name||'試験')}まで</div><div class="cd"><span>あと</span><b>${diffDays(t,e.date)}</b><span>日</span></div><div class="cdname">${esc(e.date.replace(/-/g,'/'))}</div>`:done?`<div class="cdname">すべての試験が終わりました</div><div class="cd"><b style="font-size:clamp(40px,11vw,60px)">受験おつかれさま!</b></div><div class="cdname">合計 ${hh(fin.tot)} · ${fin.days}日間の積み重ね</div>`:`<div class="cd"><b style="font-size:40px">一歩ずつ</b></div><div class="cdname">試験日を設定するとカウントダウンが出ます</div>`}
+  ${e&&diffDays(t,e.date)===0?`<div class="cdname">${esc(e.name||'試験')}</div><div class="cd"><b style="font-size:clamp(44px,12vw,64px)">今日が本番!</b></div><div class="cdname">ここまで積み重ねた${hh(sum(dayKeys().map(s=>dayDoc(s).min)))}が味方です。いってらっしゃい。</div>`:e?`<div class="cdname">${esc(e.name||'試験')}まで</div><div class="cd"><span>あと</span><b>${diffDays(t,e.date)}</b><span>日</span></div><div class="cdname">${esc(e.date.replace(/-/g,'/'))}</div>`:done?`<div class="cdname">すべての試験が終わりました</div><div class="cd"><b style="font-size:clamp(40px,11vw,60px)">${MD().done}</b></div><div class="cdname">合計 ${hh(fin.tot)} · ${fin.days}日間の積み重ね</div>`:`<div class="cd"><b style="font-size:40px">一歩ずつ</b></div><div class="cdname">試験日を設定するとカウントダウンが出ます</div>`}
   <div class="lvrow"><div class="t"><span>${esc(cfg.name||'あなた')} · <b>Lv ${L.lv}</b> ${esc(titleOf(L.lv))}</span><span>次のLvまで ${L.need}XP</span></div><div class="xpbar"><i style="width:${L.rem/L.cost*100}%"></i></div></div>
  </div></section>
- ${done?`<section class="card" style="border-color:var(--gold)"><h2>受験期のまとめ</h2><div class="kpis">
+ ${done?`<section class="card" style="border-color:var(--gold)"><h2>${MD().period}のまとめ</h2><div class="kpis">
   <div class="kpi"><b>${hh(fin.tot)}</b><span>合計の勉強時間</span></div><div class="kpi"><b>${fin.days}日</b><span>勉強した日</span></div>
-  <div class="kpi"><b>${fin.best?+fin.best[0].slice(5)+'月':'–'}</b><span>いちばん頑張った月${fin.best?'('+hh(fin.best[1])+')':''}</span></div><div class="kpi"><b>${fin.md}個</b><span>メダル · 模試 ${fin.mock}回</span></div></div>
+  <div class="kpi"><b>${fin.best?+fin.best[0].slice(5)+'月':'–'}</b><span>いちばん頑張った月${fin.best?'('+hh(fin.best[1])+')':''}</span></div><div class="kpi"><b>${fin.md}個</b><span>メダル · ${MD().mock} ${fin.mock}回</span></div></div>
   <p style="margin:12px 0 0">${fin.first?fmtD(fin.first)+'から始めた冒険、本当によく頑張りました。':''}結果がどうであっても、ここまで積み重ねた時間はあなたの力です。次の試験日を入れれば、またカウントダウンが始まります。</p></section>`:''}
  <div class="datebar"><button class="nav" data-act="day" data-v="-1" aria-label="前の日">‹</button><input type="date" id="dpick" value="${cur}" max="${t}"><button class="nav" data-act="day" data-v="1" aria-label="次の日">›</button><button class="btn sm" data-act="goToday">今日</button></div>
  <section class="card"><div class="gain"><b>+${X.all}</b><span class="sub">XP · ${fmtD(cur)}(勉強時間 ${X.time} / 満足度 ${X.sat})</span></div><p class="sub" style="margin:6px 0 0">${esc(MSGS[parse(cur).getDate()%MSGS.length])}</p></section>
@@ -304,10 +311,10 @@ function mockChart(L){const pts=L.filter(m=>+m.dev);if(pts.length<2)return '';co
  let g='';for(let v=lo;v<=hi;v+=5)g+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${pl-5}" y="${Y(v)+4}" text-anchor="end" font-size="10" fill="var(--mute)">${v}</text>`;
  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;display:block">${g}<polyline fill="none" stroke="var(--acc)" stroke-width="2.5" points="${pts.map((m,i)=>X(i)+','+Y(+m.dev)).join(' ')}"/>${pts.map((m,i)=>`<circle cx="${X(i)}" cy="${Y(+m.dev)}" r="4" fill="var(--acc)"/><text x="${X(i)}" y="${H-6}" text-anchor="${i===0?'start':i===pts.length-1?'end':'middle'}" font-size="10" fill="var(--mute)">${esc((m.date||'').slice(5).replace('-','/'))}</text>`).join('')}</svg>`}
 function mockSec(){const L=mocks();
- return `<section class="card"><h2>模試の記録<small>${L.length}回</small></h2>
+ return `<section class="card"><h2>${MD().mock}の記録<small>${L.length}回</small></h2>
  ${mockChart(L)?`<div class="lbl" style="margin-top:0">総合偏差値の推移</div>${mockChart(L)}`:''}
- <button class="btn pri" data-act="mkEd" data-v="" style="margin-top:10px">+ 模試を記録</button>
- ${L.slice().reverse().map(m=>`<div class="ent"><div class="h"><b>${esc((m.date||'').replace(/-/g,'/'))}</b><span style="font-weight:700">${esc(m.name||'模試')}</span>${m.judge?`<span class="pill" style="border-color:var(--acc);color:var(--acc)">${esc(m.judge)}判定</span>`:''}${m.dev?`<span class="pill">総合 ${esc(m.dev)}</span>`:''}<button class="btn sm" style="margin-left:auto" data-act="mkEd" data-v="${m.k}">編集</button></div>
+ <button class="btn pri" data-act="mkEd" data-v="" style="margin-top:10px">+ ${MD().mock}を記録</button>
+ ${L.slice().reverse().map(m=>`<div class="ent"><div class="h"><b>${esc((m.date||'').replace(/-/g,'/'))}</b><span style="font-weight:700">${esc(m.name||MD().mock)}</span>${m.judge?`<span class="pill" style="border-color:var(--acc);color:var(--acc)">${esc(m.judge)}判定</span>`:''}${m.dev?`<span class="pill">総合 ${esc(m.dev)}</span>`:''}<button class="btn sm" style="margin-left:auto" data-act="mkEd" data-v="${m.k}">編集</button></div>
   <p class="sub">${Object.entries(m.subj||{}).filter(([,x])=>x.s||x.d).map(([n,x])=>`${esc(n)} ${x.s?esc(x.s)+(x.m?'/'+esc(x.m):''):''}${x.d?`(${esc(x.d)})`:''}`).join(' · ')}</p>${m.note?`<p>${esc(m.note)}</p>`:''}</div>`).join('')}</section>`}
 /* LOG */
 function logV(){
@@ -353,12 +360,13 @@ function logV(){
 
 /* SETTINGS */
 function setV(){
- return `<section class="card"><h2>あなたのこと</h2>
+ return `<section class="card"><h2>何の勉強に使う?</h2><div class="chips">${Object.entries(MODES).map(([k,m])=>`<button class="chip ${(cfg.mode||'juken')===k?'on':''}" data-act="mode" data-v="${k}">${m.label}</button>`).join('')}</div><p class="sub" style="margin:8px 0 0">選んだ用途に合わせて、言葉や称号、おすすめの科目が変わります。記録はそのまま残ります。</p></section>
+ <section class="card"><h2>あなたのこと</h2>
  <div class="lbl" style="margin-top:0">名前(ニックネーム)</div><input data-c="name" value="${esc(cfg.name)}" placeholder="例:はる">
- <div class="lbl">志望校</div><input data-c="school" value="${esc(cfg.school)}" placeholder="例:◯◯大学 経済学部"></section>
+ <div class="lbl">${MD().goalL}</div><input data-c="school" value="${esc(cfg.school)}" placeholder="${MD().goalPh}"></section>
  <section class="card"><h2>試験日<small>いちばん近い日をカウントダウン</small></h2>
  ${cfg.exams.map((x,i)=>`<div class="ex"><input data-ex="name" data-i="${i}" value="${esc(x.name)}" placeholder="試験の名前"><input type="date" data-ex="date" data-i="${i}" value="${esc(x.date)}"><button class="x" data-act="exDel" data-i="${i}" aria-label="削除">×</button></div>`).join('')}
- <button class="btn sm" data-act="exAdd">+ 試験を追加</button><p class="sub" style="margin:8px 0 0">例:共通テスト、第一志望の個別試験など。日付は受験票や大学の発表で確認してください。</p></section>
+ <button class="btn sm" data-act="exAdd">+ 試験を追加</button><p class="sub" style="margin:8px 0 0">${MD().exPh}</p></section>
  <section class="card"><h2>しんどい日の最低ライン</h2><input data-c="minLine" value="${esc(cfg.minLine)}" placeholder="例:単語帳を1ページだけ開く"><p class="sub" style="margin:8px 0 0">どんなに疲れた日でもこれだけはやる、という小さな目標。<b>できるだけ低く</b>するのがコツです(例:単語を1個だけ、問題集を開くだけ)。低すぎるくらいでちょうどいい。朝のカードに表示され、夜にクリアしたかを記録できます。</p></section>
  <section class="card"><h2>1日の区切り</h2><div class="chips">${[0,2,3,4,5,6].map(h=>`<button class="chip ${DS()===h?'on':''}" data-act="dsSet" data-v="${h}">${h}時</button>`).join('')}</div><p class="sub" style="margin:8px 0 0">この時刻より前に付けた記録は、前の日の分になります。夜中に勉強や記録をする人は4時がおすすめ。</p>
   <div class="lbl">夜のカードに切り替える時刻</div><div class="chips">${[12,15,17,18,19,20,21].map(h=>`<button class="chip ${(+cfg.nightAt||15)===h?'on':''}" data-act="naSet" data-v="${h}">${h}時</button>`).join('')}</div><p class="sub" style="margin:8px 0 0">この時刻から、きょう画面で夜のふりかえりが上に来ます。</p></section>
@@ -389,7 +397,7 @@ function tipsV(){return `<section class="card best"><div class="ttl2">最強の�
 /* HELP */
 function helpV(){const st=(n,t,d)=>`<div class="hs"><span class="hn">${n}</span><div><b>${t}</b><div class="sub">${d}</div></div></div>`;
  return `<div class="row" style="margin-bottom:12px"><button class="btn sm" data-act="back">‹ 戻る</button></div>
- <section class="card"><h2>使い方</h2><p style="margin:0">合格クエストは、朝と夜に少し触るだけの受験勉強の記録アプリです。毎日の積み重ねを、レベルとグラフで見えるようにします。</p></section>
+ <section class="card"><h2>使い方</h2><p style="margin:0">合格クエストは、朝と夜に少し触るだけの勉強記録アプリです。大学受験・資格試験・大学の勉強など、目標のある勉強に使えます。毎日の積み重ねを、レベルとグラフで見えるようにします。</p></section>
  <section class="card"><h2>1日の流れ</h2>
   ${st('朝','今日の作戦(1分)','今日の目標をひとこと、目標の勉強時間、今日やることを決めます。しんどい日の最低ラインもここに出ます。')}
   ${st('夜','今日のふりかえり(2分)','勉強した時間、やった科目、3つの満足度(時間・進捗・総合)を1〜5で付け、明日の自分へひとこと。')}
@@ -401,7 +409,7 @@ function helpV(){const st=(n,t,d)=>`<div class="hs"><span class="hn">${n}</span>
   ${st('◎','累計時間のメダル','合計10・30・50・100時間…に届くとメダルがもらえます。')}
   ${st('比','前の自分と比べる','今週・今月・満足度を、先週や先月の自分と比べます。')}
   ${st('最','しんどい日の最低ライン','どんな日もこれだけはやる、という小さな目標。できるだけ低く決めるのがコツ。クリアすれば「ゼロの日」になりません。')}
-  ${st('模','模試の記録','点数・偏差値・判定を残し、偏差値の推移をグラフで見られます。')}</section>
+  ${st('模',MD().mock+'の記録','点数・偏差値・判定を残し、偏差値の推移をグラフで見られます。')}</section>
  <section class="card"><h2>よくある質問</h2>
   ${[['夜中0時を過ぎてから記録したら?','朝4時(せっていで変更できます)より前の記録は、前の日の分になります。'],['満足度はどう付ければいい?','直感でOK。低い日も正直に付けると、調子の波が見えてきます。'],['記録はほかの人に見える?','見えません。記録はあなただけのものです。'],['記録が消えないか心配','せってい画面の「バックアップをコピー」で、ときどきメモアプリなどに保存しておきましょう。']].map(([q,a])=>`<details class="faq"><summary>${q}</summary><p>${a}</p></details>`).join('')}</section>
  <button class="btn pri" style="width:100%;min-height:50px" data-act="tab" data-v="today">今日を記録する</button>`}
@@ -446,23 +454,24 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  case 'tips':tab='tips';render();scrollTo(0,0);return;
  case 'help':prevTab=tab==='help'?prevTab:tab;tab='help';render();scrollTo(0,0);return;
  case 'back':tab=prevTab||'today';render();scrollTo(0,0);return;
+ case 'mode':{const old=MD();cfg.mode=v;const nw=MD();if(JSON.stringify(cfg.subjects)===JSON.stringify(old.subj)||!cfg.subjects.length)cfg.subjects=[...nw.subj];saveCfg();render();toast(nw.label+'モードにしました');return}
  case 'ws':cfg.weekStart=+v;saveCfg();render();toast(WD[+v]+'曜日始まりにしました');return;
  case 'exAdd':cfg.exams.push({id:nid(),name:'',date:''});saveCfg();render();return;
  case 'exDel':cfg.exams.splice(I,1);saveCfg();render();return;
  case 'mClose':close();return;
  case 'mkEd':{const k=v||'mock-'+nid(),m=docs[k]||{date:today(),subj:{}},names=[...new Set([...cfg.subjects,...Object.keys(m.subj||{})])];
-  sheet(`<h3>${v?'模試を編集':'模試を記録'}</h3><form id="mkF">
+  sheet(`<h3>${MD().mock}を${v?'編集':'記録'}</h3><form id="mkF">
   <div class="lbl" style="margin-top:0">日付</div><input type="date" id="mk_date" value="${esc(m.date||'')}">
-  <div class="lbl">模試の名前</div><input id="mk_name" value="${esc(m.name||'')}" placeholder="例:第3回 全統模試">
+  <div class="lbl">名前</div><input id="mk_name" value="${esc(m.name||'')}" placeholder="${MD().mockPh}">
   <div class="lbl">科目ごと(書ける所だけでOK)</div>
   <div class="mkh"><span></span><span>点数</span><span>満点</span><span>偏差値</span></div>
   ${names.map((n,i)=>{const x=(m.subj||{})[n]||{};return `<div class="mkr"><span>${esc(n)}</span><input data-mk="${i}" data-mf="s" inputmode="decimal" value="${esc(x.s||'')}"><input data-mk="${i}" data-mf="m" inputmode="decimal" value="${esc(x.m||'')}"><input data-mk="${i}" data-mf="d" inputmode="decimal" value="${esc(x.d||'')}"></div>`}).join('')}
-  <div class="row" style="margin-top:12px;flex-wrap:nowrap"><div style="flex:1"><div class="lbl" style="margin-top:0">総合偏差値</div><input id="mk_dev" inputmode="decimal" value="${esc(m.dev||'')}"></div><div style="flex:1"><div class="lbl" style="margin-top:0">志望校の判定</div><div class="chips jd">${JD.slice(1).map(j=>`<button type="button" class="chip ${m.judge===j?'on':''}" data-act="mkJ" data-v="${j}">${j}</button>`).join('')}</div></div></div>
+  <div class="row" style="margin-top:12px;flex-wrap:nowrap"><div style="flex:1"><div class="lbl" style="margin-top:0">総合偏差値</div><input id="mk_dev" inputmode="decimal" value="${esc(m.dev||'')}"></div><div style="flex:1"><div class="lbl" style="margin-top:0">${MD().judge}</div><div class="chips jd">${JD.slice(1).map(j=>`<button type="button" class="chip ${m.judge===j?'on':''}" data-act="mkJ" data-v="${j}">${j}</button>`).join('')}</div></div></div>
   <div class="lbl">メモ(よかったこと・次への課題)</div><textarea id="mk_note">${esc(m.note||'')}</textarea>
   <div class="acts">${v?'<button type="button" class="btn warn" data-act="mkDel" data-v="'+k+'" style="margin-right:auto">削除</button>':''}<button type="button" class="btn" data-act="mClose">キャンセル</button><button class="btn pri">保存</button></div></form>`);
   let judge=m.judge||'';$('#sheet').onclick=ev=>{const jb=ev.target.closest('[data-act=mkJ]');if(!jb)return;judge=judge===jb.dataset.v?'':jb.dataset.v;document.querySelectorAll('.jd .chip').forEach(c=>c.classList.toggle('on',c.dataset.v===judge))};
   $('#mkF').onsubmit=ev=>{ev.preventDefault();const subj={};names.forEach((n,i)=>{const g=f=>($(`[data-mk="${i}"][data-mf="${f}"]`).value||'').trim();const x={s:g('s'),m:g('m'),d:g('d')};if(x.s||x.d)subj[n]=x});
-   put(k,{date:$('#mk_date').value,name:$('#mk_name').value.trim(),subj,dev:$('#mk_dev').value.trim(),judge,note:$('#mk_note').value,c:m.c||Date.now()});close();render();toast('模試を記録しました')};return}
+   put(k,{date:$('#mk_date').value,name:$('#mk_name').value.trim(),subj,dev:$('#mk_dev').value.trim(),judge,note:$('#mk_note').value,c:m.c||Date.now()});close();render();toast(MD().mock+'を記録しました')};return}
  case 'mkJ':return;
  case 'mkDel':{if(!confirmDel.on){confirmDel.on=true;b.textContent='本当に削除';setTimeout(()=>confirmDel.on=false,3000);return}delete docs[v];saveLocal();queue(v);confirmDel.on=false;close();render();return}
  case 'bkLater':cfg.bkSnooze=addDays(today(),3);saveCfg();render();return;
