@@ -145,6 +145,7 @@ main{max-width:760px;margin:0 auto;padding:14px 16px 24px}
 .tipline{display:grid;gap:2px;width:100%;text-align:left;margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--panel2);border-left:4px solid var(--acc)}
 .tipline span{font-size:12px;color:var(--acc);font-weight:700}.tipline b{font-size:15.5px}.tipline small{font-size:13px;color:var(--mute);line-height:1.5}.tipline em{font-style:normal;font-size:12.5px;color:var(--grow);font-weight:700;margin-top:2px}
 .best{background:var(--hero);color:#eaf5ee;border-color:var(--gold)}.best h2{color:#fff}.best .lbl{color:#9fe3c0}.ttl2{font-family:DotGothic16;color:var(--gold);font-size:14px;margin-bottom:2px}
+.minhint{margin:-4px 0 10px;padding:8px 12px;border-radius:10px;background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acc);font-weight:700;font-size:15px}
 .ex{display:grid;grid-template-columns:minmax(0,1fr) 9.5em 40px;gap:6px;margin-bottom:6px}
 .ex input{padding:8px 10px}
 </style>
@@ -278,7 +279,7 @@ function morning(d,plan,tgt,doneN,now){
  return `<section class="card phase ${now?'now':''}"><h2>朝 · 今日の作戦 ${now?'<span class="tag">いま</span>':''}<small>1分でOK</small></h2>
  <div class="lbl" style="margin-top:0">今日の目標(ひとこと)</div><input data-f="goal" value="${esc(d.goal||'')}" placeholder="例:英単語100個、数学の過去問1年分">
  <div class="lbl">目標の勉強時間</div>${timeBox('tmin',tgt,'目標時間')}
- ${cfg.minLine?`<div class="minl"><b>しんどい日の最低ライン</b>${esc(cfg.minLine)}</div>`:''}
+ ${cfg.minLine?`<div class="minl"><b>しんどい日の最低ライン(ハードルはできるだけ低く)</b>${esc(cfg.minLine)}</div>`:''}
  <div class="lbl">今日やること <span>${plan.length?`(${doneN}/${plan.length} 完了)`:''}</span></div>
  <form class="row" id="planF" style="flex-wrap:nowrap"><input id="planIn" placeholder="例:英語長文2題" autocomplete="off"><button class="btn pri">追加</button></form>
  <div style="margin-top:6px">${plan.map(x=>`<div class="todo ${x.done?'done':''}"><button class="ck" data-act="pt" data-id="${x.id}" aria-label="完了">${x.done?'✓':''}</button><span>${esc(x.t)}</span><button class="x" data-act="pd" data-id="${x.id}" aria-label="削除">×</button></div>`).join('')}</div>
@@ -367,7 +368,7 @@ function setV(){
  <section class="card"><h2>試験日<small>いちばん近い日をカウントダウン</small></h2>
  ${cfg.exams.map((x,i)=>`<div class="ex"><input data-ex="name" data-i="${i}" value="${esc(x.name)}" placeholder="試験の名前"><input type="date" data-ex="date" data-i="${i}" value="${esc(x.date)}"><button class="x" data-act="exDel" data-i="${i}" aria-label="削除">×</button></div>`).join('')}
  <button class="btn sm" data-act="exAdd">+ 試験を追加</button><p class="sub" style="margin:8px 0 0">${MD().exPh}</p></section>
- <section class="card"><h2>しんどい日の最低ライン</h2><input data-c="minLine" value="${esc(cfg.minLine)}" placeholder="例:単語帳を1ページだけ開く"><p class="sub" style="margin:8px 0 0">どんなに疲れた日でもこれだけはやる、という小さな目標。<b>できるだけ低く</b>するのがコツです(例:単語を1個だけ、問題集を開くだけ)。低すぎるくらいでちょうどいい。朝のカードに表示され、夜にクリアしたかを記録できます。</p></section>
+ <section class="card"><h2>しんどい日の最低ライン</h2><p class="minhint">ハードルは、できるだけ低く!</p><input data-c="minLine" value="${esc(cfg.minLine)}" placeholder="例:単語帳を1ページだけ開く"><p class="sub" style="margin:8px 0 0">どんなに疲れた日でもこれだけはやる、という小さな目標。<b>できるだけ低く</b>するのがコツです(例:単語を1個だけ、問題集を開くだけ)。低すぎるくらいでちょうどいい。朝のカードに表示され、夜にクリアしたかを記録できます。</p></section>
  <section class="card"><h2>1日の区切り</h2><div class="chips">${[0,2,3,4,5,6].map(h=>`<button class="chip ${DS()===h?'on':''}" data-act="dsSet" data-v="${h}">${h}時</button>`).join('')}</div><p class="sub" style="margin:8px 0 0">この時刻より前に付けた記録は、前の日の分になります。夜中に勉強や記録をする人は4時がおすすめ。</p>
   <div class="lbl">夜のカードに切り替える時刻</div><div class="chips">${[12,15,17,18,19,20,21].map(h=>`<button class="chip ${(+cfg.nightAt||15)===h?'on':''}" data-act="naSet" data-v="${h}">${h}時</button>`).join('')}</div><p class="sub" style="margin:8px 0 0">この時刻から、きょう画面で夜のふりかえりが上に来ます。</p></section>
  <section class="card"><h2>週の始まり</h2><div class="chips">${[...WD].map((w,i)=>`<button class="chip ${WS()===i?'on':''}" data-act="ws" data-v="${i}" aria-label="${w}曜日">${w}</button>`).join('')}</div><p class="sub" style="margin:8px 0 0">今週の勉強時間や週のふりかえりは、この曜日から数えます。週の最後の日に、きょう画面にふりかえりが出ます。</p></section>
