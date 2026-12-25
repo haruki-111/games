@@ -359,7 +359,7 @@ function setV(){
  <section class="card"><h2>試験日<small>いちばん近い日をカウントダウン</small></h2>
  ${cfg.exams.map((x,i)=>`<div class="ex"><input data-ex="name" data-i="${i}" value="${esc(x.name)}" placeholder="試験の名前"><input type="date" data-ex="date" data-i="${i}" value="${esc(x.date)}"><button class="x" data-act="exDel" data-i="${i}" aria-label="削除">×</button></div>`).join('')}
  <button class="btn sm" data-act="exAdd">+ 試験を追加</button><p class="sub" style="margin:8px 0 0">例:共通テスト、第一志望の個別試験など。日付は受験票や大学の発表で確認してください。</p></section>
- <section class="card"><h2>しんどい日の最低ライン</h2><input data-c="minLine" value="${esc(cfg.minLine)}" placeholder="例:英単語10個だけ"><p class="sub" style="margin:8px 0 0">どんなに疲れた日でもこれだけはやる、という小さな目標。朝のカードに表示され、夜にクリアしたかを記録できます。</p></section>
+ <section class="card"><h2>しんどい日の最低ライン</h2><input data-c="minLine" value="${esc(cfg.minLine)}" placeholder="例:単語帳を1ページだけ開く"><p class="sub" style="margin:8px 0 0">どんなに疲れた日でもこれだけはやる、という小さな目標。<b>できるだけ低く</b>するのがコツです(例:単語を1個だけ、問題集を開くだけ)。低すぎるくらいでちょうどいい。朝のカードに表示され、夜にクリアしたかを記録できます。</p></section>
  <section class="card"><h2>1日の区切り</h2><div class="chips">${[0,2,3,4,5,6].map(h=>`<button class="chip ${DS()===h?'on':''}" data-act="dsSet" data-v="${h}">${h}時</button>`).join('')}</div><p class="sub" style="margin:8px 0 0">この時刻より前に付けた記録は、前の日の分になります。夜中に勉強や記録をする人は4時がおすすめ。</p>
   <div class="lbl">夜のカードに切り替える時刻</div><div class="chips">${[12,15,17,18,19,20,21].map(h=>`<button class="chip ${(+cfg.nightAt||15)===h?'on':''}" data-act="naSet" data-v="${h}">${h}時</button>`).join('')}</div><p class="sub" style="margin:8px 0 0">この時刻から、きょう画面で夜のふりかえりが上に来ます。</p></section>
  <section class="card"><h2>週の始まり</h2><div class="chips">${[...WD].map((w,i)=>`<button class="chip ${WS()===i?'on':''}" data-act="ws" data-v="${i}" aria-label="${w}曜日">${w}</button>`).join('')}</div><p class="sub" style="margin:8px 0 0">今週の勉強時間や週のふりかえりは、この曜日から数えます。週の最後の日に、きょう画面にふりかえりが出ます。</p></section>
@@ -400,7 +400,7 @@ function helpV(){const st=(n,t,d)=>`<div class="hs"><span class="hn">${n}</span>
  <section class="card"><h2>モチベーションの仕組み</h2>
   ${st('◎','累計時間のメダル','合計10・30・50・100時間…に届くとメダルがもらえます。')}
   ${st('比','前の自分と比べる','今週・今月・満足度を、先週や先月の自分と比べます。')}
-  ${st('最','しんどい日の最低ライン','どんな日もこれだけはやる、という小さな目標。クリアすれば「ゼロの日」になりません。')}
+  ${st('最','しんどい日の最低ライン','どんな日もこれだけはやる、という小さな目標。できるだけ低く決めるのがコツ。クリアすれば「ゼロの日」になりません。')}
   ${st('模','模試の記録','点数・偏差値・判定を残し、偏差値の推移をグラフで見られます。')}</section>
  <section class="card"><h2>よくある質問</h2>
   ${[['夜中0時を過ぎてから記録したら?','朝4時(せっていで変更できます)より前の記録は、前の日の分になります。'],['満足度はどう付ければいい?','直感でOK。低い日も正直に付けると、調子の波が見えてきます。'],['記録はほかの人に見える?','見えません。記録はあなただけのものです。'],['記録が消えないか心配','せってい画面の「バックアップをコピー」で、ときどきメモアプリなどに保存しておきましょう。']].map(([q,a])=>`<details class="faq"><summary>${q}</summary><p>${a}</p></details>`).join('')}</section>
