@@ -38,7 +38,7 @@ R("const buildWave=n=>{const q=[];let t=1.4;","const buildWave=n=>{const R=NET&&
 R("G.score+=s;G.chain++;","G.score+=s;G.chain++;if(NET){VS.out+=e.boss?14:(e.k==='lantern'||e.k==='kurage'||e.k==='kasa'||e.k==='funa')?2:1;if(G.chain%25===0)VS.out+=3}")
 R("if(!b.g&&d<b.r+gr){b.g=1;G.grz=(G.grz||0)+1;","if(!b.g&&d<b.r+gr){b.g=1;G.grz=(G.grz||0)+1;if(NET&&G.grz%25===0)VS.out++;")
 R("G.meter=0;G.bombs=(G.bombs||0)+1;","G.meter=0;G.bombs=(G.bombs||0)+1;if(NET){VS.out+=4;VS.in=Math.max(0,VS.in-4)}")
-R("const end=win=>{clearRun();G.win=!!win;","const end=win=>{if(NET){vsEnd(win,win?'相手より先に十五夜を越えた！':'命が尽きた…',true);return}clearRun();G.win=!!win;")
+R("const end=win=>{if(G&&G.prac)return pracEnd(win);clearRun();G.win=!!win;","const end=win=>{if(NET){vsEnd(win,win?'相手より先に十五夜を越えた！':'命が尽きた…',true);return}clearRun();G.win=!!win;")
 R("const pause=re=>{","const pause=re=>{if(NET){vsPause(true,true);return}")
 R("else if(mode==='pause'){mode='play';hideOv()}","else if(mode==='pause'){if(NET)vsPause(false,true);else{mode='play';hideOv()}}",3)
 R(" else if(b.dataset.resume){mode='play';hideOv()}"," else if(b.dataset.resume){if(NET)vsPause(false,true);else{mode='play';hideOv()}}")
