@@ -142,6 +142,9 @@ main{max-width:760px;margin:0 auto;padding:14px 16px 24px}
 .hn{width:36px;height:36px;border-radius:10px;background:var(--hero);color:var(--gold);display:grid;place-items:center;font-family:DotGothic16;font-size:15px}
 .msg{font-size:14.5px;padding:10px 12px;border-radius:12px;background:var(--panel2);border-left:4px solid var(--grow);margin:10px 0 0}
 .faq{border-top:1px solid var(--line)}.faq summary{cursor:pointer;min-height:42px;display:flex;align-items:center;font-weight:700}.faq p{margin:0 0 10px;font-size:14px;color:var(--mute)}
+.tipline{display:grid;gap:2px;width:100%;text-align:left;margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--panel2);border-left:4px solid var(--acc)}
+.tipline span{font-size:12px;color:var(--acc);font-weight:700}.tipline b{font-size:15.5px}.tipline small{font-size:13px;color:var(--mute);line-height:1.5}.tipline em{font-style:normal;font-size:12.5px;color:var(--grow);font-weight:700;margin-top:2px}
+.best{background:var(--hero);color:#eaf5ee;border-color:var(--gold)}.best h2{color:#fff}.best .lbl{color:#9fe3c0}.ttl2{font-family:DotGothic16;color:var(--gold);font-size:14px;margin-bottom:2px}
 .ex{display:grid;grid-template-columns:minmax(0,1fr) 9.5em 40px;gap:6px;margin-bottom:6px}
 .ex input{padding:8px 10px}
 </style>
@@ -228,7 +231,7 @@ const TABS=[['today','きょう','M4 12l5 5L20 6'],['log','きろく','M4 20V10M
 function render(){
  $('#nav').innerHTML=TABS.map(t=>`<button data-act="tab" data-v="${t[0]}" class="${tab===t[0]?'on':''}"><svg viewBox="0 0 24 24"><path d="${t[2]}"/></svg>${t[1]}</button>`).join('');
  $('#lvChip').textContent='Lv '+lvInfo(totalXP()).lv;
- $('#main').innerHTML={today:todayV,log:logV,set:setV,help:helpV}[tab]();
+ $('#main').innerHTML={today:todayV,log:logV,set:setV,help:helpV,tips:tipsV}[tab]();
  if(tab==='today')placeMe();
 }
 
@@ -261,7 +264,7 @@ function todayV(){
   <div class="kpi"><b>${fin.best?+fin.best[0].slice(5)+'月':'–'}</b><span>いちばん頑張った月${fin.best?'('+hh(fin.best[1])+')':''}</span></div><div class="kpi"><b>${fin.md}個</b><span>メダル · 模試 ${fin.mock}回</span></div></div>
   <p style="margin:12px 0 0">${fin.first?fmtD(fin.first)+'から始めた冒険、本当によく頑張りました。':''}結果がどうであっても、ここまで積み重ねた時間はあなたの力です。次の試験日を入れれば、またカウントダウンが始まります。</p></section>`:''}
  <div class="datebar"><button class="nav" data-act="day" data-v="-1" aria-label="前の日">‹</button><input type="date" id="dpick" value="${cur}" max="${t}"><button class="nav" data-act="day" data-v="1" aria-label="次の日">›</button><button class="btn sm" data-act="goToday">今日</button></div>
- <section class="card"><div class="gain"><b>+${X.all}</b><span class="sub">XP · ${fmtD(cur)}(勉強時間 ${X.time} / 満足度 ${X.sat})</span></div><p class="sub" style="margin:6px 0 0">${esc(MSGS[parse(cur).getDate()%MSGS.length])}</p></section>
+ <section class="card"><div class="gain"><b>+${X.all}</b><span class="sub">XP · ${fmtD(cur)}(勉強時間 ${X.time} / 満足度 ${X.sat})</span></div><button class="tipline" data-act="tips"><span>今日の勉強法</span><b>${tipToday()[0]}</b><small>${tipToday()[1]}</small><em>勉強法を全部見る ›</em></button></section>
  ${cur===t&&(parse(t).getDay()+1)%7===WS()?weekCard(wkStart(t),true):''}
  ${[['m',morning(d,plan,tgt,doneN,!isNight)],['n',night(d,plan,tgt,doneN,isNight)]].sort((a,b)=>isNight?(a[0]==='n'?-1:1):0).map(x=>x[1]).join('')}`}
 function morning(d,plan,tgt,doneN,now){
@@ -368,6 +371,22 @@ function setV(){
  <div class="row"><button class="btn" data-act="exp">バックアップをコピー</button><button class="btn" data-act="imp">バックアップから復元</button></div></section>`}
 
 const confirmDel={on:false};
+/* STUDY TIPS */
+const TIPS=[
+ ['勉強時間に囚われない、質を重視','何時間やったかより、何ができるようになったか。だらだら3時間より、集中した1時間のほうが力になります。'],
+ ['教科書は後ろから読む','まず章末のまとめを読み、次に見出しや太字、最後に本文をざっくり。全体の地図を先に頭に入れると、細かい所が理解しやすくなります。'],
+ ['タスクをまとめる','科目ごとではなく、種類ごとにまとめてこなす。たとえば暗記は暗記、計算は計算でまとめると、頭の切り替えが減って効率が上がります。'],
+ ['制限時間をつける','「この問題は15分」と時間を決めてから取りかかる。締め切りがあると集中力が上がり、本番の時間配分の練習にもなります。'],
+ ['解けない問題は捨てる','試験では、解けない問題に時間をかけすぎない。取れる問題を確実に取るほうが、点数は伸びます。'],
+ ['単純作業を先にやる','単語や計算練習など、頭をあまり使わない作業から始める。手を動かすうちにエンジンがかかり、難しい勉強にも入りやすくなります。'],
+ ['わからない問題だけ復習','できた問題を何度も解き直すより、間違えた問題・あやふやな問題だけを繰り返す。復習の時間がいちばん生きる使い方です。']];
+const BEST=['アクティブリコール','自発的に思い出す','教科書やノートを閉じて、覚えたことを自分の力で思い出す勉強法。読み返すより、思い出そうとするときに記憶は強くなります。',['読んだあと、何も見ずに要点を書き出す','問題集やカードで、自分にテストをする','「今日やったこと」を誰かに説明するつもりで話してみる']];
+function tipToday(){const d=parse(cur),n=Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)%8;return n===7?[BEST[0]+'(最強)',BEST[2]]:TIPS[n]}
+function tipsV(){return `<div class="row" style="margin-bottom:12px"><button class="btn sm" data-act="back">‹ 戻る</button></div>
+ <section class="card best"><div class="ttl2">最強の勉強法</div><h2 style="font-size:26px">${BEST[0]}</h2><p style="margin:0 0 10px;font-weight:700">${BEST[1]}</p><p style="margin:0">${BEST[2]}</p>
+  <div class="lbl">やり方の例</div><ul style="margin:0;padding-left:1.2em">${BEST[3].map(x=>`<li>${x}</li>`).join('')}</ul></section>
+ <section class="card"><h2>効果のある勉強法 7つ</h2>${TIPS.map((t,i)=>`<div class="hs"><span class="hn">${i+1}</span><div><b>${t[0]}</b><div class="sub">${t[1]}</div></div></div>`).join('')}</section>
+ <button class="btn pri" style="width:100%;min-height:50px" data-act="tab" data-v="today">今日を記録する</button>`}
 /* HELP */
 function helpV(){const st=(n,t,d)=>`<div class="hs"><span class="hn">${n}</span><div><b>${t}</b><div class="sub">${d}</div></div></div>`;
  return `<div class="row" style="margin-bottom:12px"><button class="btn sm" data-act="back">‹ 戻る</button></div>
@@ -377,6 +396,7 @@ function helpV(){const st=(n,t,d)=>`<div class="hs"><span class="hn">${n}</span>
   ${st('夜','今日のふりかえり(2分)','勉強した時間、やった科目、3つの満足度(時間・進捗・総合)を1〜5で付け、明日の自分へひとこと。')}
   ${st('週','週のふりかえり','週の最後の日に、よかったことと来週変えることを書きます。きろく画面からいつでも書けます。')}
   <p class="msg">付け忘れても大丈夫。日付を切り替えれば、前の日の分もあとから付けられます。</p></section>
+ <button class="btn" style="width:100%;margin-bottom:14px" data-act="tips">効果のある勉強法を見る</button>
  <section class="card"><h2>XPとレベル</h2><p style="margin:0">勉強1時間で1XP、3つの満足度の数字がそのままXPになります(1日最大15XP)。30XPごとにレベルが上がり、称号が変わります。</p></section>
  <section class="card"><h2>モチベーションの仕組み</h2>
   ${st('◎','累計時間のメダル','合計10・30・50・100時間…に届くとメダルがもらえます。')}
@@ -424,6 +444,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  case 'minok':updDay(cur,d=>{d.minOK=!d.minOK});{const y=scrollY;render();scrollTo(0,y)}if(dayDoc(cur).minOK)toast('ゼロの日じゃない!<small>小さな一歩も前進です</small>');return;
  case 'dsSet':cfg.dayStart=+v;saveCfg();cur=today();render();return;
  case 'naSet':cfg.nightAt=+v;saveCfg();render();return;
+ case 'tips':prevTab=tab==='tips'||tab==='help'?prevTab:tab;tab='tips';render();scrollTo(0,0);return;
  case 'help':prevTab=tab==='help'?prevTab:tab;tab='help';render();scrollTo(0,0);return;
  case 'back':tab=prevTab||'today';render();scrollTo(0,0);return;
  case 'ws':cfg.weekStart=+v;saveCfg();render();toast(WD[+v]+'曜日始まりにしました');return;
