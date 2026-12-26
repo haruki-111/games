@@ -108,7 +108,14 @@ html.gm main>*{animation:rise .5s cubic-bezier(.2,.8,.2,1) both}html.gm main>*:n
 html.gm .kpi{background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:16px;padding:12px 14px}html.gm .kpi b{font:300 28px/1.1 "Inter",sans-serif;color:#f4efe6}html.gm .kpi span{font-size:11.5px;color:var(--mute)}
 html.gm .datebar .px{font-family:"Shippori Mincho",serif;font-size:20px!important;font-weight:600}html.gm .datebar .nav{border-radius:12px;background:rgba(255,255,255,.05);border:1px solid var(--line)}
 html.gm .seg{border-radius:14px;padding:4px}html.gm .seg button{border-radius:10px}html.gm .seg button.on{background:#e9e2d6;color:#141318}
-html.gm .tl{grid-template-columns:6.4em minmax(0,1fr) auto}html.gm .tl b{white-space:nowrap}html.gm .faq{border-top:1px solid rgba(168,124,46,.3);padding:10px 0}html.gm .faq summary{cursor:pointer;font-weight:700;color:#3a2a17}html.gm .hs{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid rgba(168,124,46,.25)}html.gm .hn{flex:none;min-width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(#a33a2d,#7a251c);color:#f7e7c4;font-size:13px;font-weight:700}
+html.gm .tl{grid-template-columns:6.4em minmax(0,1fr) auto}html.gm .tl b{white-space:nowrap}.gsl{flex:1;-webkit-appearance:none;appearance:none;height:28px;padding:0;margin:0;border:0;background:transparent;cursor:pointer}
+.gsl::-webkit-slider-runnable-track{height:8px;border-radius:9px;background:linear-gradient(90deg,#a87c2e,#e0b85a) 0/var(--p) 100% no-repeat,rgba(120,86,40,.18);border:1px solid rgba(168,124,46,.35)}
+.gsl::-moz-range-track{height:8px;border-radius:9px;background:rgba(120,86,40,.18);border:1px solid rgba(168,124,46,.35)}.gsl::-moz-range-progress{height:8px;border-radius:9px;background:linear-gradient(90deg,#a87c2e,#e0b85a)}
+.gsl::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-9px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff0c0,#d9b45a 55%,#8a6a2a);border:2px solid #f7eed8;box-shadow:0 0 0 1px #8a6a2a,0 2px 4px rgba(0,0,0,.35)}
+.gsl::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff0c0,#d9b45a 55%,#8a6a2a);border:2px solid #f7eed8;box-shadow:0 0 0 1px #8a6a2a}
+.gqb .gpv{width:40px!important}
+html.gm .gsl{border:0;background:transparent;box-shadow:none}
+html.gm .faq{border-top:1px solid rgba(168,124,46,.3);padding:10px 0}html.gm .faq summary{cursor:pointer;font-weight:700;color:#3a2a17}html.gm .hs{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid rgba(168,124,46,.25)}html.gm .hn{flex:none;min-width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(#a33a2d,#7a251c);color:#f7e7c4;font-size:13px;font-weight:700}
 html.gm .ent{border-color:var(--line)}html.gm .chip.mini{border-radius:10px}
 html.gm .big,html.gm .daytot .big{font-family:"Inter","Noto Sans JP",system-ui,sans-serif;font-weight:700;color:#d9c4a0!important}
 
@@ -757,7 +764,7 @@ function gameHome(){const xp=totalXP(),L=lvInfo(xp),t=today(),p=dayPts(dayDoc(t)
    <div class="tile t-yr"><div class="th"><span class="k">01</span><span>目標</span><button class="tp" data-act="gEd" data-v="" aria-label="目標を追加">+</button></div>
     ${G.length?G.map(g=>{const pr=Math.max(0,Math.min(100,+g.prog||0)),dl=g.due?dleft(g.due):null;return `<div class="gq"><button class="gqm" data-act="gEd" data-v="${g.k}"><b>${esc(g.title)}</b><span class="gqd">${g.due?`${esc(g.due.slice(0,4))}.${+g.due.slice(5,7)}.${+g.due.slice(8)} まで`:'期限なし'}</span></button>
      ${dl!==null?`<div class="cd ${dl<0?'over':dl<=7?'near':''}"><b>${dl<0?-dl:dl}</b><small>${dl<0?'日過ぎ':dl===0?'今日':'日'}</small></div>`:''}
-     <div class="gqb"><i class="pb"><i style="width:${pr}%"></i></i><span>${pr}%</span><button data-act="gProg" data-v="${g.k}">+10%</button><button data-act="gDone" data-v="${g.k}">達成</button></div></div>`}).join(''):'<button class="empty" data-act="gEd" data-v="">目標と、いつまでにやるかを決める</button>'}</div>
+     <div class="gqb"><input type="range" class="gsl" min="0" max="100" step="5" value="${pr}" data-gk="${g.k}" style="--p:${pr}%" aria-label="${esc(g.title)}の進み具合"><span class="gpv">${pr}%</span><button data-act="gDone" data-v="${g.k}">達成</button></div></div>`}).join(''):'<button class="empty" data-act="gEd" data-v="">目標と、いつまでにやるかを決める</button>'}</div>
    <div class="tile t-rl"><div class="th"><span class="k">02</span><span>制約</span><button class="tp" data-act="gmRules" aria-label="制約を編集">${rules.length?'✎':'+'}</button></div>
     ${rules.length?`<ul class="rl">${rules.map(r=>`<li>${esc(r.t)}</li>`).join('')}</ul>`:'<button class="empty" data-act="gmRules">自分ルールを決める</button>'}</div>
   </div>
@@ -1179,13 +1186,13 @@ document.addEventListener('submit',e=>{e.preventDefault();
  if(e.target.id==='todoH'){const v=$('#todoInH').value.trim();if(!v)return;updDay(today(),d=>{(d.todos=d.todos||[]).push({id:nid(),t:v,done:false})});render();const i=$('#todoInH');if(i)i.focus();return}
  if(e.target.id==='todoF'){const v=$('#todoIn').value.trim();if(!v)return;updDay(cur,d=>{(d.todos=d.todos||[]).push({id:nid(),t:v,done:false})});render();const i=$('#todoIn');if(i)i.focus()}
 });
-document.addEventListener('input',e=>{const t=e.target;if(t.dataset&&t.dataset.ag&&agD){agD[t.dataset.ag]=t.value;if(t.tagName==='TEXTAREA')autosize(t);return}
+document.addEventListener('input',e=>{const t=e.target;if(t.dataset&&t.dataset.gk){t.style.setProperty('--p',t.value+'%');const v=t.parentNode.querySelector('.gpv');if(v)v.textContent=t.value+'%';return}if(t.dataset&&t.dataset.ag&&agD){agD[t.dataset.ag]=t.value;if(t.tagName==='TEXTAREA')autosize(t);return}
  if(t.dataset.gn){const i=+t.dataset.i;setArr(t.dataset.gn,'goalN',a=>{while(a.length<=i)a.push('');a[i]=t.value})}
  if(t.dataset.ls){const i=+t.dataset.i;setArr(t.dataset.ls,t.dataset.k,a=>{while(a.length<=i)a.push('');a[i]=t.value});autosize(t);if(t.dataset.ls==='p'&&t.dataset.k==='goal')syncPG(period().key)}
  if(t.dataset.diary){updDay(cur,d=>{d.diary=d.diary||{};d.diary[t.dataset.diary]=t.value})}
  if(t.dataset.rv){const P=period();const R=clone(docs[P.key]||{});R[t.dataset.rv]=t.value;put(P.key,R)}
 });
-document.addEventListener('change',e=>{if(e.target.id==='dpick'&&e.target.value){cur=e.target.value;brainOpen=false;render()}});
+document.addEventListener('change',e=>{const gk=e.target.dataset&&e.target.dataset.gk;if(gk&&docs[gk]){const np=+e.target.value;put(gk,{...docs[gk],prog:np});if(np>=100)toast('100%!<small>「達成」を押すと +20pt</small>');return}if(e.target.id==='dpick'&&e.target.value){cur=e.target.value;brainOpen=false;render()}});
 $('#modal').addEventListener('click',e=>{if(e.target.id==='modal')close()});
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,v=b.dataset.v,id=b.dataset.id;
