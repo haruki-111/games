@@ -368,7 +368,7 @@ DEF.axes=[{id:'g',name:'成長'},{id:'e',name:'経験'},{id:'f',name:'楽しさ'
 const AXC=['#1f9e66','#2f7fe0','#ff6a3d'];
 DEF.titles=[[0,'見習い冒険者'],[5,'駆け出しの冒険者'],[15,'一人前の冒険者'],[30,'熟練の冒険者'],[50,'勇者見習い'],[75,'勇者'],[100,'伝説の勇者'],[150,'人生の覇者'],[200,'生ける伝説']].map(([lv,name],i)=>({id:'t'+i,lv,name}));
 const SC=['#ff6a3d','#2f7fe0','#e0489b','#d9a21b','#1fb5c9','#8b5cf6'];
-const CAT=[['id','なりきり','#5be08f'],['rl','ルール','#a855f7'],['bs','ボス戦','#ff6a3d'],['st','ステータス','#1f9e66'],['sq','サブクエスト','#e8582c'],['ss','サブサブクエスト','#2f7fe0'],['rt','ルーティン','#d9a21b'],['gl','今日の目標','#8b5cf6'],['pg','週・月・年の目標','#c2410c']];
+const CAT=[['id','なりきり','#5be08f'],['st','ステータス','#1f9e66'],['sq','サブクエスト','#e8582c'],['ss','サブサブクエスト','#2f7fe0'],['rt','ルーティン','#d9a21b'],['gl','今日の目標','#8b5cf6'],['pg','週・月・年の目標','#c2410c']];
 const MSGS=['完璧じゃなくていい。昨日より1ミリ前へ。','+1だって立派な経験値。','休んだ日も冒険の一部。また今日から。','楽しんだ人が、いちばん強くなる。','小さな選択を自分で決める。それがオーラになる。','記録し忘れた日は、あとから付ければいい。','今日の「やってみた」が、未来の実績になる。'];
 
 const KINDS=['興味を持ったこと','知りたいこと','挑戦したいこと'];
@@ -931,7 +931,7 @@ function graphV(){
  <section class="card"><h2>毎日の獲得ポイント<small>合計 ${sum(pts.map(p=>p.all))} XP</small></h2>
   <div class="bars">${pts.map((p,i)=>`<div class="col" title="${fmtD(days[i])} ${p.all}pt">${CAT.map(cc=>`<i style="height:${p[cc[0]]/mx*100}%;background:${cc[2]}"></i>`).join('')}</div>`).join('')}</div>
   <div class="axis"><span>${xl(0)}</span><span>最大 ${mx}pt/日</span><span>${xl(n-1)}</span></div>
-  <div class="legend">${CAT.map((cc,i)=>`<span><i class="dot" style="background:${cc[2]}"></i>${cc[1]} ${catT[i]}</span>`).join('')}</div></section>
+  <div class="legend">${CAT.map((cc,i)=>GAME()&&!['id','rt','gl'].includes(cc[0])&&!catT[i]?'':`<span><i class="dot" style="background:${cc[2]}"></i>${cc[1]} ${catT[i]}</span>`).join('')}</div></section>
  <div class="grid2">
  ${axS.length?`<section class="card"><h2>人生の軸の推移<small>累計</small></h2><div id="cax"></div><div class="legend">${axS.map(x=>`<span><i class="dot" style="background:${x.color}"></i>${esc(x.name)} ${x.vals[n-1]||0}(この期間 ${sum(days.map(d=>axDay(d)[cfg.axes[axS.indexOf(x)].id]))})</span>`).join('')}</div><p class="sub" style="margin:6px 0 0">経験値・レベルには含まれません。</p></section>`:''}
  <section class="card"><h2>累計経験値<small>Lv ${lvInfo(cum[n-1]||0).lv}</small></h2><div id="cxp"></div></section>
