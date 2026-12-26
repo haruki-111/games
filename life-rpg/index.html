@@ -435,8 +435,8 @@ const DEF={name:'プレイヤー',
   {id:'x4',name:'お金',goal:'バイト以外で月5万',action:'noteなど何か始める'},
   {id:'x5',name:'かるた',goal:'1年のうちにC級',action:'意識して練習、PDCA'},
   {id:'x6',name:'遊び',goal:'楽しむ',action:'やりたいことを考えてやる、人を誘う'}],
- am:[{id:'r1',name:'筋トレ'},{id:'r2',name:'読書'},{id:'r3',name:'自己啓発'},{id:'r4',name:'資格勉強'},{id:'r5',name:'頭',brain:true},{id:'r6',name:'今日の確認'},{id:'r7',name:'褒める'}],
- pm:[{id:'r8',name:'日記'},{id:'r9',name:'ジャーナリング'},{id:'r10',name:'褒める'}],
+ am:[],
+ pm:[],
  brain:[{id:'b1',name:'記憶力'},{id:'b2',name:'理解力'},{id:'b3',name:'思考力'},{id:'b4',name:'発想力'},{id:'b5',name:'応用力'},{id:'b6',name:'判断力'},{id:'b7',name:'学習力'}]
 };
 DEF.v=2;
@@ -572,6 +572,7 @@ function renderNav(){$('#nav').innerHTML=TABS.map(t=>`<button data-act="tab" dat
 function render(){
  if(GAME()&&cfg.am.some(r=>r.brain)){cfg.am=cfg.am.filter(r=>!r.brain);cfg.pm=cfg.pm.filter(r=>!r.brain);saveCfg()}
  document.documentElement.classList.toggle('gm',GAME());
+ {const nm=a=>(a||[]).map(r=>r.name).join(',');if(!dayKeys().length&&!(cfg.ag&&cfg.ag.done)&&(cfg.am.length||cfg.pm.length)&&/^筋トレ,読書,自己啓発,資格勉強/.test(nm(cfg.am))&&nm(cfg.pm)==='日記,ジャーナリング,褒める'){cfg.am=[];cfg.pm=[];saveCfg()}}
  if(cfg.boss&&cfg.boss.name){put('goal-'+nid(),{title:cfg.boss.name,due:cfg.boss.due||'',prog:+cfg.boss.prog||0,note:'',c:Date.now()});delete cfg.boss;saveCfg()}
  if(GAME()&&gateV()){return}
  $('#nav').style.display='';renderNav();
