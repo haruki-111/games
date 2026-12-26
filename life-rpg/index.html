@@ -500,8 +500,9 @@ const txtL=v=>asL(v).filter(x=>x.trim());
 const hasT=v=>txtL(v).length>0;
 const DF=[['goal','目標'],['event','ひとこと'],['effort','できたこと'],['ng','できなかったこと'],['fun','よかったこと'],['mem','思い出'],['reflect','改善点']];
 const mergeMY=(R,k)=>k==='mem'?[...asL(R.mem),...txtL(R.fun)]:asL(R[k]);
-function getArr(sc,k){return sc==='d'?asL((dayDoc(cur).diary||{})[k]):mergeMY(docs[period().key]||{},k)}
-function setArr(sc,k,fn){if(sc==='d'){updDay(cur,d=>{d.diary=d.diary||{};const a=asL(d.diary[k]);fn(a);d.diary[k]=a})}else{const P=period(),R=clone(docs[P.key]||{}),a=mergeMY(R,k);fn(a);R[k]=a;if(k==='mem')delete R.fun;put(P.key,R)}}
+const PKEY=sc=>sc==='pw'?'w-'+wkStart(cur):sc==='pm'?'m-'+cur.slice(0,7):sc==='py'?'y-'+cur.slice(0,4):null;
+function getArr(sc,k){if(PKEY(sc))return mergeMY(docs[PKEY(sc)]||{},k);return sc==='d'?asL((dayDoc(cur).diary||{})[k]):mergeMY(docs[period().key]||{},k)}
+function setArr(sc,k,fn){if(PKEY(sc)){const key=PKEY(sc),Rr=clone(docs[key]||{}),a=mergeMY(Rr,k);fn(a);Rr[k]=a;if(k==='mem')delete Rr.fun;put(key,Rr);return}if(sc==='d'){updDay(cur,d=>{d.diary=d.diary||{};const a=asL(d.diary[k]);fn(a);d.diary[k]=a})}else{const P=period(),R=clone(docs[P.key]||{}),a=mergeMY(R,k);fn(a);R[k]=a;if(k==='mem')delete R.fun;put(P.key,R)}}
 const GM=['0','1','2','3'];
 function goalPairs(D){const t=asL(D.goal),m=asL(D.goalM),n=asL(D.goalN);return t.map((x,i)=>({t:x,m:m[i]||'',n:n[i]||''})).filter(x=>x.t.trim())}
 function gStat(P){const mk=P.filter(x=>x.m!=='').length,ok=sum(P.map(x=>+x.m||0));return{n:P.length,mk,ok,max:P.length*3}}
@@ -778,7 +779,16 @@ function gameToday(){const h=simpleToday(),rules=cfg.rules||[],d=dayDoc(cur);
  const rh=`<div class="lbl">ゲームのルール <span>守れたらタップ(1つ1点)</span></div>${rules.length?`<div class="chips">${rules.map(r=>{const on=!!(d.rules||{})[r.id];return `<button class="chip ${on?'on':''}" data-act="ruleOk" data-id="${r.id}"><span class="box">${on?'✓':''}</span>${esc(r.t)}</button>`}).join('')}</div>`:'<button class="btn sm" data-act="gmRules">ルールを決める</button>'}`;
  const iv=+d.idt||0,ih=`<div class="lbl">なりきれた? <span>「${esc(cfg.identity||'理想の自分')}」として過ごせたか</span></div><div class="chips">${[0,1,2,3].map(n=>`<button class="chip ${iv===n&&(n>0||d.idt!=null)?'on':''}" data-act="idScore" data-v="${n}">+${n}</button>`).join('')}</div>`;
  x=x.replace('<h2>朝 · 今日やること',`<p class="idm">今日のわたし:<b>${esc(cfg.identity||'理想の自分')}</b><br><span>この人ならどうする?</span></p><h2>朝 · 今日やること`);
- let k=x.indexOf('<div class="lbl">夜のルーティン');if(k<0)k=x.indexOf('<div class="lbl">今日のひとこと');return k>=0?x.slice(0,k)+ih+x.slice(k):x}
+ let k=x.indexOf('<div class="lbl">夜のルーティン');if(k<0)k=x.indexOf('<div class="lbl">今日のひとこと');if(k>=0)x=x.slice(0,k)+ih+x.slice(k);
+ const ev=x.indexOf('夜 · ふりかえり');if(ev>=0){const e2=x.indexOf('</section>',ev)+10;x=x.slice(0,e2)+rvToday()+x.slice(e2)}return x}
+function rvToday(){const d=parse(cur),out=[];
+ const last=ymd(new Date(d.getFullYear(),d.getMonth()+1,0));
+ const rank=(sc,N)=>{const a=getArr(sc,'best');const rows=[];for(let i=0;i<N;i++)rows.push(a[i]||'');return `<div class="lbl">思い出 BEST ${N}</div><ol class="bl" style="padding:0">${rows.map((v,i)=>`<li class="rk${i<3?i+1:''}"><span class="rn">${i+1}</span><textarea rows="1" data-ls="${sc}" data-k="best" data-i="${i}" placeholder="${i===0?'いちばんの思い出':i+1+'位'}">${esc(v)}</textarea><span></span></li>`).join('')}</ol>`};
+ const card=(sc,title,sub,mem,N)=>`<section class="card rvt"><h2>${title}<small>${sub}</small></h2>${N?rank(sc,N):''}${[['effort','できたこと'],['ng','できなかったこと'],['reflect','改善点'],...(mem?[['mem','思い出']]:[])].map(([k,l])=>listField(sc,k,l,k==='mem'?'冒険の書の「思い出」に並びます':'')).join('')}</section>`;
+ if(d.getDay()===0){const a=wkStart(cur);out.push(card('pw','週の振り返り',fmtD(a)+'〜'+fmtD(cur),true,0))}
+ if(cur===last)out.push(card('pm',(d.getMonth()+1)+'月の振り返り','今月の最後の日',false,5));
+ if(cur.slice(5)==='12-31')out.push(card('py',d.getFullYear()+'年の振り返り','今年の最後の日',false,10));
+ return out.join('')}
 function simpleToday(){
  const t=today(),d=dayDoc(cur),p=dayPts(d),m=maxes(),todos=d.todos||[],hr=new Date().getHours(),night=cur!==t||hr>=15;
  const brainR=[...cfg.am,...cfg.pm].find(r=>r.brain),weekly=parse(cur).getDay()===0||Object.keys(d.wst||{}).length||Object.keys(d.wss||{}).length;
