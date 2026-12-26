@@ -867,6 +867,7 @@ function gameSettings(){const pv=(x,n=40)=>x?esc(x.length>n?x.slice(0,n)+'…':x
  return `<section class="card set"><h2>人生ゲーム</h2>
  ${row('なりたい人',pv(cfg.identity),'gmIdn')}${row('アンチビジョン',pv(cfg.anti),'gmAnti')}${row('ビジョン',pv(cfg.vision||cfg.main.name),'gmVision')}${row('制約',(cfg.rules||[]).length?(cfg.rules.length+'個'):pv(''),'gmRules')}${row('8つの質問',cfg.ag&&cfg.ag.done?'答えを見る':'まだ','agShow')}${row('プレイヤー名',esc(cfg.name),'edName')}
  <label class="sl"><span class="sll">毎日「今日のわたし」を出す</span><span class="slv"></span><input type="checkbox" class="tg" data-act="splashTg" ${cfg.noSplash?'':'checked'}></label></section>`}
+function wipeAll(){for(const k of Object.keys(docs))del(k);cfg=C();agStep=null;agD=null;inDay=null;memPick=-1;try{localStorage.removeItem('lrpg_in')}catch(e){}tab='home';cur=today();render();scrollTo(0,0);toast('すべて消しました<small>新しい冒険を始めよう</small>')}
 function questV0(){
  const li=(key)=>{const[t,s]=LISTS[key];if(key==='titles')cfg.titles=sortedT();return `<section class="card"><h2>${t}<small>${s}</small></h2>${cfg[key].map((it,i)=>`<div class="li"><div><div>${key==='titles'?`<span class="prio">Lv${+it.lv||0}〜</span>`:`<span class="prio">${i+1}</span>`}<b>${esc(it.name)}</b>${key==='titles'&&titleOf(lvInfo(totalXP()).lv)===it.name?' <span class="badge k1">現在</span>':''}${it.brain?' <span class="sub">(頭の訓練つき)</span>':''}</div>${it.desc?`<div class="sub">${esc(it.desc)}</div>`:''}${it.goal?`<div class="sub">目標:${esc(it.goal)}</div>`:''}${it.action?`<div class="sub">行動:${esc(it.action)}</div>`:''}</div><div class="ops">${key==='titles'?'':`<button data-act="mv" data-l="${key}" data-i="${i}" data-v="-1" aria-label="上へ">▲</button><button data-act="mv" data-l="${key}" data-i="${i}" data-v="1" aria-label="下へ">▼</button>`}<button data-act="ed" data-l="${key}" data-i="${i}" aria-label="編集">✎</button><button data-act="rm" data-l="${key}" data-i="${i}" aria-label="削除">✕</button></div></div>`).join('')}<button class="btn sm" style="margin-top:8px" data-act="ed" data-l="${key}" data-i="-1">+ 追加</button></section>`};
  return `
@@ -878,7 +879,7 @@ function questV0(){
  <p class="sub">▲▼で優先順位を変えられます。項目を削除しても、過去に獲得したポイントは経験値に残ります。</p>
  <section class="card"><h2>表示の設定</h2><div class="row"><span style="flex:1">ホームに今日の名言を表示する</span><button class="btn sm ${cfg.hideQ?'':'pri'}" data-act="qHide">${cfg.hideQ?'オフ':'オン'}</button></div>
   <button class="btn sm" style="margin-top:8px" data-act="quotes">名言の一覧・自分の言葉 ›</button></section>
- <section class="card"><h2>データ</h2><p class="sub" style="margin-top:0">データはこの端末(ブラウザ)の中にだけ保存され、ほかの人には見えません。機種変更やブラウザのデータ削除で消えるので、ときどきバックアップをコピーしておきましょう。</p>
+ <section class="card"><h2>データ</h2><button class="btn warn" style="width:100%;margin-bottom:10px" data-act="wipe">データをすべて消して最初から始める</button><p class="sub" style="margin-top:0">データはこの端末(ブラウザ)の中にだけ保存され、ほかの人には見えません。機種変更やブラウザのデータ削除で消えるので、ときどきバックアップをコピーしておきましょう。</p>
   <div class="row"><button class="btn" data-act="exp">バックアップをコピー</button><button class="btn" data-act="imp">バックアップから復元</button></div></section>`}
 
 /* ---- BOOK ---- */
@@ -1212,6 +1213,7 @@ document.addEventListener('click',e=>{
  case 'bestPick':{const N=rvMode==='y'?10:5,x=b.dataset.t;setArr('p','best',a=>{let i=0;while(i<N&&(a[i]||'').trim())i++;if(i<N){while(a.length<=i)a.push('');a[i]=x}});render();return}
  case 'bestUp':{const i=+v;setArr('p','best',a=>{const t=a[i-1]||'';a[i-1]=a[i];a[i]=t});render();return}
  case 'memRand':{const M=allMems();if(!M.length)return;let i;do{i=Math.floor(Math.random()*M.length)}while(M.length>1&&i===memPick);memPick=i;memSpin++;render();return}
+ case 'wipe':ask('記録・目標・思い出・設定をすべて消します。元に戻せません。先に「バックアップをコピー」しておくと安心です。',()=>setTimeout(()=>ask('本当にすべて消しますか?',wipeAll,'すべて消す'),50),'次へ');return;
  case 'agShow':$('#sheet').innerHTML=`<h3>8つの質問</h3>${AGQ.map((q,i)=>`<div class="lbl">${i+1}. ${esc(q[0])}</div><div style="white-space:pre-wrap;margin-bottom:6px">${esc((cfg.ag&&cfg.ag.a&&cfg.ag.a['q'+(i+1)])||'—')}</div>`).join('')}<div class="acts"><button class="btn" data-act="mClose">閉じる</button><button class="btn pri" data-act="agRedo">やり直す</button></div>`;$('#modal').classList.remove('hidden');return;
  case 'gProg':{const g=docs[v];if(!g)return;if((+g.prog||0)>=100){toast('100%です<small>「達成」を押そう</small>');return}const np=Math.min(100,(+g.prog||0)+10);put(v,{...g,prog:np});render();toast(np>=100?'100%!<small>「達成」を押すと +20pt</small>':esc(g.title)+' '+np+'%');return}
  case 'agRedo':close();agStart();render();scrollTo(0,0);return;
