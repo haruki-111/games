@@ -771,7 +771,7 @@ function gameToday(){const h=simpleToday(),rules=cfg.rules||[],d=dayDoc(cur);
  const rh=`<div class="lbl">ゲームのルール <span>守れたらタップ(1つ1点)</span></div>${rules.length?`<div class="chips">${rules.map(r=>{const on=!!(d.rules||{})[r.id];return `<button class="chip ${on?'on':''}" data-act="ruleOk" data-id="${r.id}"><span class="box">${on?'✓':''}</span>${esc(r.t)}</button>`}).join('')}</div>`:'<button class="btn sm" data-act="gmRules">ルールを決める</button>'}`;
  const iv=+d.idt||0,ih=`<div class="lbl">なりきれた? <span>「${esc(cfg.identity||'理想の自分')}」として過ごせたか</span></div><div class="chips">${[0,1,2,3].map(n=>`<button class="chip ${iv===n&&(n>0||d.idt!=null)?'on':''}" data-act="idScore" data-v="${n}">+${n}</button>`).join('')}</div>`;
  x=x.replace('<h2>朝 · 今日やること',`<p class="idm">今日のわたし:<b>${esc(cfg.identity||'理想の自分')}</b><br><span>この人ならどうする?</span></p><h2>朝 · 今日やること`);
- const k=x.indexOf('<div class="lbl">夜のルーティン');return k>=0?x.slice(0,k)+ih+x.slice(k):x}
+ let k=x.indexOf('<div class="lbl">夜のルーティン');if(k<0)k=x.indexOf('<div class="lbl">今日のひとこと');return k>=0?x.slice(0,k)+ih+x.slice(k):x}
 function simpleToday(){
  const t=today(),d=dayDoc(cur),p=dayPts(d),m=maxes(),todos=d.todos||[],hr=new Date().getHours(),night=cur!==t||hr>=15;
  const brainR=[...cfg.am,...cfg.pm].find(r=>r.brain),weekly=parse(cur).getDay()===0||Object.keys(d.wst||{}).length||Object.keys(d.wss||{}).length;
@@ -787,13 +787,13 @@ function simpleToday(){
   ${(dayDoc(addDays(cur,-1)).todos||[]).some(x=>!x.done&&!todos.some(y=>y.t===x.t))?'<button class="btn sm" style="margin-top:8px" data-act="carry">前日の未完了を持ってくる</button>':''}</section>`;
  const evening=`<section class="card phase ${night?'now':''}"><h2>夜 · ふりかえり ${night?'<span class="tag">いま</span>':''}</h2>
   <p class="sub" style="margin:0">伸びたところだけタップ。押すたびに +1 → +2 → +3 → なし。</p>
-  ${cfg.axes.length?`<div class="lbl">人生の軸 <span>(経験値には入りません)</span></div>${chipScore('ax',cfg.axes,cur)}`:''}
-  <div class="lbl">サブクエスト <span>${p.sq}/${m.sq}</span></div>${chipScore('sq',cfg.subs,cur)}
+  ${!GAME()&&cfg.axes.length?`<div class="lbl">人生の軸 <span>(経験値には入りません)</span></div>${chipScore('ax',cfg.axes,cur)}`:''}
+  ${GAME()?'':`<div class="lbl">サブクエスト <span>${p.sq}/${m.sq}</span></div>${chipScore('sq',cfg.subs,cur)}`}
   ${cfg.pm.length?`<div class="lbl">夜のルーティン <span>${cfg.pm.filter(r=>(d.rt||{})[r.id]).length}/${cfg.pm.length}</span></div>${rtList(cfg.pm,cur)}${cfg.pm.some(r=>r.brain)?BP:''}`:''}
-  <details class="wk" id="wkd" ${(wkOpen===null?weekly:wkOpen)?'open':''}><summary>週に1回:ステータスとサブサブクエスト${parse(cur).getDay()===0?' <span class="tag">今日</span>':''}</summary>
+  ${GAME()?'':`<details class="wk" id="wkd" ${(wkOpen===null?weekly:wkOpen)?'open':''}><summary>週に1回:ステータスとサブサブクエスト${parse(cur).getDay()===0?' <span class="tag">今日</span>':''}</summary>
    <p class="sub" style="margin:0 0 6px">日曜日に、この1週間で伸びたと思うところを付けます。1週間分なので、ポイントは3倍(+2なら6pt)。</p>
    <div class="lbl" style="margin-top:4px">ステータス</div>${chipScore('st',cfg.stats,cur)}
-   <div class="lbl">サブサブクエスト</div>${chipScore('ss',cfg.subsubs,cur)}</details>
+   <div class="lbl">サブサブクエスト</div>${chipScore('ss',cfg.subsubs,cur)}</details>`}
   ${listField('d','event','今日のひとこと','どんな1日だった?')}
   ${listField('d','effort','できたこと','小さなことでもOK')}
   ${listField('d','ng','できなかったこと','責めずに、事実だけ')}
