@@ -116,6 +116,7 @@ html.gm .tl{grid-template-columns:6.4em minmax(0,1fr) auto}html.gm .tl b{white-s
 .gqb .gpv{width:40px!important}
 html.gm .gsl{border:0;background:transparent;box-shadow:none}
 html.gm .gdn{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:10px;align-items:start;padding:12px 0;border-top:1px solid rgba(168,124,46,.3)}html.gm .gdm{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#fff0c0,#d9b45a 55%,#8a6a2a);color:#3a2408;font-size:13px}html.gm .gdn .d{font-size:12px;color:var(--mute)}html.gm .gdn .d b{color:#8c2f25}html.gm .gdn .t{font-family:"Shippori Mincho B1",serif;font-weight:800;font-size:16.5px}html.gm .gdn p{margin:4px 0 0;font-size:13.5px}html.gm .gdp{font-family:Cinzel,serif;font-weight:700;color:#a87c2e;font-size:14px}
+html.gm .sumta{min-height:64px;line-height:1.7}html.gm .sumta.long{min-height:220px;font-size:16px;line-height:1.9;background:rgba(255,250,235,.85);background-image:repeating-linear-gradient(transparent 0 calc(1.9em - 1px),rgba(168,124,46,.18) calc(1.9em - 1px) 1.9em);background-attachment:local;background-position:0 12px;padding:12px 14px}
 html.gm .faq{border-top:1px solid rgba(168,124,46,.3);padding:10px 0}html.gm .faq summary{cursor:pointer;font-weight:700;color:#3a2a17}html.gm .hs{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid rgba(168,124,46,.25)}html.gm .hn{flex:none;min-width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(#a33a2d,#7a251c);color:#f7e7c4;font-size:13px;font-weight:700}
 html.gm .ent{border-color:var(--line)}html.gm .chip.mini{border-radius:10px}
 html.gm .big,html.gm .daytot .big{font-family:"Inter","Noto Sans JP",system-ui,sans-serif;font-weight:700;color:#d9c4a0!important}
@@ -782,10 +783,12 @@ function gameToday(){const h=simpleToday(),rules=cfg.rules||[],d=dayDoc(cur);
  x=x.replace('<h2>朝 · 今日やること',`<p class="idm">今日のわたし:<b>${esc(cfg.identity||'理想の自分')}</b><br><span>この人ならどうする?</span></p><h2>朝 · 今日やること`);
  let k=x.indexOf('<div class="lbl">夜のルーティン');if(k<0)k=x.indexOf('<div class="lbl">今日のひとこと');if(k>=0)x=x.slice(0,k)+ih+x.slice(k);
  const ev=x.indexOf('夜 · ふりかえり');if(ev>=0){const e2=x.indexOf('</section>',ev)+10;x=x.slice(0,e2)+rvToday()+x.slice(e2)}return x}
+function sumField(sc,mode){const key=sc==='p'?period().key:PKEY(sc),v=(docs[key]||{}).sum||'',nm={w:'週',m:'月',y:'年'}[mode];
+ return `<div class="lbl" style="margin-top:0">どんな${nm}だった?</div><textarea class="sumta ${mode==='w'?'':'long'}" data-pf="${sc}" data-k="sum" placeholder="${mode==='w'?'この1週間をひとことで':mode==='m'?'この1か月はどんな月だった?あったこと、感じたこと、変わったこと。自由に、長くてもOK':'この1年はどんな年だった?ゆっくり振り返って、思うままに書こう'}">${esc(v)}</textarea>`}
 function rvToday(){const d=parse(cur),out=[];
  const last=ymd(new Date(d.getFullYear(),d.getMonth()+1,0));
  const rank=(sc,N)=>{const a=getArr(sc,'best');const rows=[];for(let i=0;i<N;i++)rows.push(a[i]||'');return `<div class="lbl">思い出 BEST ${N}</div><ol class="bl" style="padding:0">${rows.map((v,i)=>`<li class="rk${i<3?i+1:''}"><span class="rn">${i+1}</span><textarea rows="1" data-ls="${sc}" data-k="best" data-i="${i}" placeholder="${i===0?'いちばんの思い出':i+1+'位'}">${esc(v)}</textarea><span></span></li>`).join('')}</ol>`};
- const card=(sc,title,sub,mem,N)=>`<section class="card rvt"><h2>${title}<small>${sub}</small></h2>${N?rank(sc,N):''}${[['effort','できたこと'],['ng','できなかったこと'],['reflect','改善点'],...(mem?[['mem','思い出']]:[])].map(([k,l])=>listField(sc,k,l,k==='mem'?'冒険の書の「思い出」に並びます':'')).join('')}</section>`;
+ const card=(sc,title,sub,mem,N)=>`<section class="card rvt"><h2>${title}<small>${sub}</small></h2>${sumField(sc,sc==='pw'?'w':sc==='pm'?'m':'y')}${N?rank(sc,N):''}${[['effort','できたこと'],['ng','できなかったこと'],['reflect','改善点'],...(mem?[['mem','思い出']]:[])].map(([k,l])=>listField(sc,k,l,k==='mem'?'冒険の書の「思い出」に並びます':'')).join('')}</section>`;
  if(d.getDay()===0){const a=wkStart(cur);out.push(card('pw','週の振り返り',fmtD(a)+'〜'+fmtD(cur),true,0))}
  if(cur===last)out.push(card('pm',(d.getMonth()+1)+'月の振り返り','今月の最後の日',false,5));
  if(cur.slice(5)==='12-31')out.push(card('py',d.getFullYear()+'年の振り返り','今年の最後の日',false,10));
@@ -989,7 +992,7 @@ function reviewV(){
  <section class="card"><h2>この${nm}の冒険</h2><div class="kpis"><div class="kpi"><b>${tot}</b><span>獲得XP</span></div><div class="kpi"><b>${act}</b><span>記録した日</span></div><div class="kpi"><b>${rr}%</b><span>ルーティン達成率</span></div><div class="kpi"><b>${best?best.v:0}</b><span>ベストデー${best?' '+fmtD(best.s):''}</span></div>${(()=>{const pg=gStat(goalPairs(R)),dg=gStat(days.flatMap(s=>goalPairs(dayDoc(s).diary||{})));return `<div class="kpi"><b>${pg.ok}<small style="font-size:14px">/${pg.max}</small></b><span>この${nm}の目標 達成度</span></div><div class="kpi"><b>${dg.max?Math.round(dg.ok/dg.max*100):0}%</b><span>毎日の目標の達成度(${dg.ok}/${dg.max}pt)</span></div>`})()}</div>
   ${cfg.axes.length&&!GAME()?`<div class="lbl">人生の軸(この${nm}の合計)</div><div class="kpis">${cfg.axes.map((x,i)=>`<div class="kpi"><b style="color:${AXC[i%3]}">${sum(days.map(s=>axDay(s)[x.id]))}</b><span>${esc(x.name)}</span></div>`).join('')}</div>`:''}</section>
  ${rvMode!=='w'?bestCard(P,days):''}
- <section class="card"><h2>${nm}の振り返り</h2>
+ <section class="card"><h2>${nm}の振り返り</h2>${sumField('p',rvMode)}
   ${[['effort','できたこと'],['ng','できなかったこと'],['reflect','改善点'],...(rvMode==='w'?[['mem','思い出']]:[])].map(([k,l])=>listField('p',k,l,k==='mem'?'冒険の書の「思い出」に並びます':'')).join('')}
   ${[['goal','目標(前の記録)'],...(rvMode!=='w'?[['mem','思い出(前の記録)']]:[])].filter(([k])=>getArr('p',k).some(x=>String(x).trim())).map(([k,l])=>listField('p',k,l)).join('')}
  </section>
@@ -1201,7 +1204,7 @@ document.addEventListener('submit',e=>{e.preventDefault();
  if(e.target.id==='todoH'){const v=$('#todoInH').value.trim();if(!v)return;updDay(today(),d=>{(d.todos=d.todos||[]).push({id:nid(),t:v,done:false})});render();const i=$('#todoInH');if(i)i.focus();return}
  if(e.target.id==='todoF'){const v=$('#todoIn').value.trim();if(!v)return;updDay(cur,d=>{(d.todos=d.todos||[]).push({id:nid(),t:v,done:false})});render();const i=$('#todoIn');if(i)i.focus()}
 });
-document.addEventListener('input',e=>{const t=e.target;if(t.dataset&&t.dataset.gk){t.style.setProperty('--p',t.value+'%');const v=t.parentNode.querySelector('.gpv');if(v)v.textContent=t.value+'%';return}if(t.dataset&&t.dataset.ag&&agD){agD[t.dataset.ag]=t.value;if(t.tagName==='TEXTAREA')autosize(t);return}
+document.addEventListener('input',e=>{const t=e.target;if(t.dataset&&t.dataset.pf){const sc=t.dataset.pf,key=sc==='p'?period().key:PKEY(sc),Rr=clone(docs[key]||{});Rr[t.dataset.k]=t.value;put(key,Rr);if(!t.classList.contains('long'))autosize(t);return}if(t.dataset&&t.dataset.gk){t.style.setProperty('--p',t.value+'%');const v=t.parentNode.querySelector('.gpv');if(v)v.textContent=t.value+'%';return}if(t.dataset&&t.dataset.ag&&agD){agD[t.dataset.ag]=t.value;if(t.tagName==='TEXTAREA')autosize(t);return}
  if(t.dataset.gn){const i=+t.dataset.i;setArr(t.dataset.gn,'goalN',a=>{while(a.length<=i)a.push('');a[i]=t.value})}
  if(t.dataset.ls){const i=+t.dataset.i;setArr(t.dataset.ls,t.dataset.k,a=>{while(a.length<=i)a.push('');a[i]=t.value});autosize(t);if(t.dataset.ls==='p'&&t.dataset.k==='goal')syncPG(period().key)}
  if(t.dataset.diary){updDay(cur,d=>{d.diary=d.diary||{};d.diary[t.dataset.diary]=t.value})}
