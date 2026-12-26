@@ -815,7 +815,7 @@ function simpleToday(){
    <p class="sub" style="margin:0 0 6px">日曜日に、この1週間で伸びたと思うところを付けます。1週間分なので、ポイントは3倍(+2なら6pt)。</p>
    <div class="lbl" style="margin-top:4px">ステータス</div>${chipScore('st',cfg.stats,cur)}
    <div class="lbl">サブサブクエスト</div>${chipScore('ss',cfg.subsubs,cur)}</details>`}
-  ${listField('d','event','今日のひとこと','どんな1日だった?')}
+  <div class="lbl">今日のひとこと</div><textarea class="sumta" data-df="event" placeholder="どんな1日だった?">${esc(asL((d.diary||{}).event).filter(x=>String(x).trim()).join('\n'))}</textarea>
   ${listField('d','effort','できたこと','小さなことでもOK')}
   ${listField('d','ng','できなかったこと','責めずに、事実だけ')}
   ${listField('d','reflect','改善点','次はどうする?')}
@@ -1204,7 +1204,7 @@ document.addEventListener('submit',e=>{e.preventDefault();
  if(e.target.id==='todoH'){const v=$('#todoInH').value.trim();if(!v)return;updDay(today(),d=>{(d.todos=d.todos||[]).push({id:nid(),t:v,done:false})});render();const i=$('#todoInH');if(i)i.focus();return}
  if(e.target.id==='todoF'){const v=$('#todoIn').value.trim();if(!v)return;updDay(cur,d=>{(d.todos=d.todos||[]).push({id:nid(),t:v,done:false})});render();const i=$('#todoIn');if(i)i.focus()}
 });
-document.addEventListener('input',e=>{const t=e.target;if(t.dataset&&t.dataset.pf){const sc=t.dataset.pf,key=sc==='p'?period().key:PKEY(sc),Rr=clone(docs[key]||{});Rr[t.dataset.k]=t.value;put(key,Rr);if(!t.classList.contains('long'))autosize(t);return}if(t.dataset&&t.dataset.gk){t.style.setProperty('--p',t.value+'%');const v=t.parentNode.querySelector('.gpv');if(v)v.textContent=t.value+'%';return}if(t.dataset&&t.dataset.ag&&agD){agD[t.dataset.ag]=t.value;if(t.tagName==='TEXTAREA')autosize(t);return}
+document.addEventListener('input',e=>{const t=e.target;if(t.dataset&&t.dataset.df){const k=t.dataset.df,v=t.value;updDay(cur,d=>{d.diary=d.diary||{};d.diary[k]=v.trim()?[v]:[]});autosize(t);return}if(t.dataset&&t.dataset.pf){const sc=t.dataset.pf,key=sc==='p'?period().key:PKEY(sc),Rr=clone(docs[key]||{});Rr[t.dataset.k]=t.value;put(key,Rr);if(!t.classList.contains('long'))autosize(t);return}if(t.dataset&&t.dataset.gk){t.style.setProperty('--p',t.value+'%');const v=t.parentNode.querySelector('.gpv');if(v)v.textContent=t.value+'%';return}if(t.dataset&&t.dataset.ag&&agD){agD[t.dataset.ag]=t.value;if(t.tagName==='TEXTAREA')autosize(t);return}
  if(t.dataset.gn){const i=+t.dataset.i;setArr(t.dataset.gn,'goalN',a=>{while(a.length<=i)a.push('');a[i]=t.value})}
  if(t.dataset.ls){const i=+t.dataset.i;setArr(t.dataset.ls,t.dataset.k,a=>{while(a.length<=i)a.push('');a[i]=t.value});autosize(t);if(t.dataset.ls==='p'&&t.dataset.k==='goal')syncPG(period().key)}
  if(t.dataset.diary){updDay(cur,d=>{d.diary=d.diary||{};d.diary[t.dataset.diary]=t.value})}
