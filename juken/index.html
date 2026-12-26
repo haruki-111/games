@@ -349,8 +349,7 @@ function todayV(){
  ${overT.map(tg=>`<section class="card" style="border-color:var(--acc)"><h2>「${esc(tg.name||'目標')}」の試験日が過ぎました</h2><p style="margin:0 0 10px">おつかれさま!結果を入れて締めくくりましょう。続けて次の目標も追加できます。</p><button class="btn pri" data-act="fin" data-v="${tg.id}">締めくくる</button></section>`).join('')}
  <div class="datebar"><button class="nav" data-act="day" data-v="-1" aria-label="前の日">‹</button><input type="date" id="dpick" value="${cur}" max="${t}"><button class="nav" data-act="day" data-v="1" aria-label="次の日">›</button><button class="btn sm" data-act="goToday">今日</button></div>
  <section class="card"><div class="gain"><b>+${X.all}</b><span class="sub">XP · ${fmtD(cur)}(勉強時間 ${X.time} / 満足度 ${X.sat})</span></div><p class="sub" style="margin:6px 0 0">${esc(MSGS[parse(cur).getDate()%MSGS.length])}</p></section>
- ${cur===t&&(parse(t).getDay()+1)%7===WS()?weekCard(wkStart(t),true):''}
- ${[['m',morning(d,plan,tgt,doneN,!isNight)],['n',night(d,plan,tgt,doneN,isNight)]].sort((a,b)=>isNight?(a[0]==='n'?-1:1):0).map(x=>x[1]).join('')}`}
+ ${[['m',morning(d,plan,tgt,doneN,!isNight)],['n',night(d,plan,tgt,doneN,isNight)+(cur===t&&(parse(t).getDay()+1)%7===WS()?weekCard(wkStart(t),true):'')]].sort((a,b)=>isNight?(a[0]==='n'?-1:1):0).map(x=>x[1]).join('')}`}
 function morning(d,plan,tgt,doneN,now){
  return `<section class="card phase ${now?'now':''}"><h2>朝 · 今日の作戦 ${now?'<span class="tag">いま</span>':''}<small>1分でOK</small></h2>
  <div class="lbl" style="margin-top:0">今日の目標(ひとこと)</div><input data-f="goal" value="${esc(d.goal||'')}" placeholder="例:英単語100個、数学の過去問1年分">
