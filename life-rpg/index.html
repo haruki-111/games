@@ -108,6 +108,7 @@ html.gm main>*{animation:rise .5s cubic-bezier(.2,.8,.2,1) both}html.gm main>*:n
 html.gm .kpi{background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:16px;padding:12px 14px}html.gm .kpi b{font:300 28px/1.1 "Inter",sans-serif;color:#f4efe6}html.gm .kpi span{font-size:11.5px;color:var(--mute)}
 html.gm .datebar .px{font-family:"Shippori Mincho",serif;font-size:20px!important;font-weight:600}html.gm .datebar .nav{border-radius:12px;background:rgba(255,255,255,.05);border:1px solid var(--line)}
 html.gm .seg{border-radius:14px;padding:4px}html.gm .seg button{border-radius:10px}html.gm .seg button.on{background:#e9e2d6;color:#141318}
+html.gm .tl{grid-template-columns:6.4em minmax(0,1fr) auto}html.gm .tl b{white-space:nowrap}html.gm .faq{border-top:1px solid rgba(168,124,46,.3);padding:10px 0}html.gm .faq summary{cursor:pointer;font-weight:700;color:#3a2a17}html.gm .hs{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid rgba(168,124,46,.25)}html.gm .hn{flex:none;min-width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(#a33a2d,#7a251c);color:#f7e7c4;font-size:13px;font-weight:700}
 html.gm .ent{border-color:var(--line)}html.gm .chip.mini{border-radius:10px}
 html.gm .big,html.gm .daytot .big{font-family:"Inter","Noto Sans JP",system-ui,sans-serif;font-weight:700;color:#d9c4a0!important}
 
@@ -1125,53 +1126,43 @@ function quotesV(){const fav=cfg.favQ||[],my=cfg.myQ||[];
  <section class="card"><details><summary>収録されている名言(表示中 ${QUOTES.length-(cfg.hidQ||[]).filter(t=>QUOTES.some(q=>q[0]===t)).length}/${QUOTES.length}件)</summary><p class="sub">いらない名言は「外す」で日替わりに出なくなります。</p>${(cfg.hidQ||[]).length?'<button class="btn sm" data-act="qRestore">外した名言をすべて戻す</button>':''}${QUOTES.map((q,i)=>{const h=(cfg.hidQ||[]).includes(q[0]);return `<div class="ent" style="${h?'opacity:.45':''}"><div class="row" style="flex-wrap:nowrap;align-items:flex-start"><div style="flex:1"><div class="t" style="font-weight:500">${esc(q[0])}</div><div class="d">— ${esc(q[1])}</div></div><button class="btn sm" data-act="qHideOne" data-i="${i}">${h?'戻す':'外す'}</button></div></div>`}).join('')}</details><p class="sub" style="margin:6px 0 0">名言は出典のはっきりした古典やことわざから選び、日本語は読みやすく訳しています。</p></section>`}
 /* ---- HELP ---- */
 function helpV(){
- const M=maxes(),mx=M.st+M.sq+M.ss+M.rt;
  const step=(n,t,d)=>`<div class="hs"><span class="hn">${n}</span><div><b>${t}</b><div class="sub">${d}</div></div></div>`;
- const scr=TABS.map(t=>({home:'レベル、今の目標、今日の名言、今週の目標、ToDo、人生の軸、サブクエスト、ステータスがひと目でわかる',today:'毎日の記録はここ。ルーティン、ステータス、クエストにポイントを付け、ToDoと日記も書ける',quest:'クエスト、ステータス、ルーティン、人生の軸、称号を自由に追加・編集・並び替え。名言の表示設定やバックアップもここ',book:'自分の実績、アプリの実績(バッジ)、思い出、やりたいこと、興味リストを残す',review:'週・月・年の目標と振り返りを書く。年→月→週の順に選んで昔の記録にもすぐ行ける',graph:'毎日・月ごとのポイント、レベルの推移、ステータスやクエストの伸びをグラフで見る'})[t[0]]);
+ const tl=(a,b,c='')=>`<div class="tl"><b style="font-size:14.5px">${a}</b><span>${b}</span><span class="px">${c}</span></div>`;
+ const qa=(q,a)=>`<details class="faq"><summary>${q}</summary><p class="sub" style="margin:6px 0 4px">${a}</p></details>`;
  return `<div class="row" style="margin-bottom:12px"><button class="btn sm" data-act="helpBack">‹ 戻る</button></div>
- <section class="hero" style="min-height:200px">${sceneSVG()}<div class="in" style="min-height:200px"><div class="ttl">HOW TO PLAY</div><h2 class="px" style="font-size:clamp(30px,8vw,44px);line-height:1.15">使い方</h2>
-  <p style="margin:0;font-size:14.5px;max-width:30em">人生RPGは、あなたの人生をRPGとして遊ぶ自己成長ゲームです。「昨日よりちょっと成長できた」をポイントにして、レベルを上げていきます。大切なのは完璧さではなく、成長・経験・楽しさを実感することです。</p></div></section>
- <section class="card"><h2>冒険のしくみ</h2>
-  ${step('軸','人生の軸','成長・経験・楽しさ。毎日それぞれ+1〜+3で実感を記録できます(経験値には入りません)。')}
-  ${step('★','メインクエスト','いちばん大きな目標。「どんな人になりたいか」。ホームの山の頂上にある旗です。')}
-  ${step('目','今の目標','TOEIC 700点のような、はっきりした目標。期限と進み具合を付けられ、達成すると自分の実績に記録されます。')}
-  ${step('1','サブクエスト','毎日意識したい心がけ。意識して行動できたらポイントを付けます。')}
-  ${step('2','サブサブクエスト','具体的に取り組むこと(勉強、運動、お金など)。目標と行動を決めておけます。')}
-  ${step('3','ステータス','外見・健康、知識・知性など、自分で決めた伸ばしたい能力。その日伸びたと思う能力にポイントを付けます。')}
-  ${step('4','ルーティン','朝と夜の習慣。できたらチェックするだけで1つ1点。「頭」を押すと7つの能力から今日の訓練を選べます(どれか1つで1点)。')}</section>
+ <section class="gh" style="text-align:center"><div class="gh-top"><span class="ght">HOW TO PLAY</span></div>
+  <div class="gh-id" style="margin-top:12px"><b>人生ゲームの遊び方</b></div>
+  <p style="margin:10px 0 0;font-size:14.5px;line-height:1.8;color:#e6d4aa">なりたい自分を決めて、その人に<b style="color:#f0d68c">なりきって</b>毎日を過ごすゲームです。<br>小さな行動を積み重ねて、レベルを上げていきます。</p></section>
+ <section class="card"><h2>人生ゲームのしくみ</h2>
+  ${tl('なりたい人','「わたしは〇〇な人」。毎日この人のフリをして過ごす')}
+  ${tl('アンチビジョン','こうはなりたくない自分。ゲームオーバーの条件')}
+  ${tl('ビジョン','3年後の理想の1日。勝利の条件')}
+  ${tl('目標','自分で期限を決める目標。ホームで残り日数がわかる')}
+  ${tl('制約','自分で決めたルール。ホームにいつも表示される')}
+  <p class="sub" style="margin-bottom:0">最初の8つの質問の答えから、アンチビジョン(⑤)とビジョン(⑦)が自動で入ります。どれも「クエスト」からいつでも変えられます。</p></section>
  <section class="card"><h2>1日の遊び方</h2>
-  ${step('朝','ルーティンをこなす','「きょう」かホームで、できた習慣をタップしてチェック。')}
-  ${step('昼','サブクエストを意識する','ホームのサブクエストを見て、今日意識することを思い出す。ToDoも書いておける。')}
-  ${step('夜','ポイントを付けて日記を書く','「きょう」で成長できた項目に+1〜+3を付け、頑張ったこと・楽しかったこと・反省点を書く。')}
-  <p class="msg" style="margin-top:10px">付け忘れても大丈夫。日付を切り替えれば、過去の日もいつでも記録・修正できます。</p></section>
+  ${step('朝','「今日のわたし」を見る','開いたとき、なりたい人とアンチビジョンが出ます。「なりきって始める」で1日スタート。')}
+  ${step('朝','ルーティンと今日の目標','「きょう」で朝のルーティンをチェックし、今日いちばんやりたいことを書く。ToDoもここに。')}
+  ${step('昼','なりきって過ごす','迷ったら「この人ならどうする?」。目標が進んだらホームの「+10%」で記録。')}
+  ${step('夜','ふりかえる','夜のルーティン、「なりきれた?」を+0〜+3で付けて、今日のひとこと・できたこと・できなかったこと・改善点を書く。')}
+  <p class="msg" style="margin-top:10px">付け忘れても大丈夫。「きょう」の日付を切り替えれば、前の日もあとから記録できます。</p></section>
  <section class="card"><h2>ポイントの付け方</h2>
-  <div class="tl"><b>+0</b><span>今日は伸びなかった(記録だけ)</span><span></span></div>
-  <div class="tl"><b>+1</b><span>昨日より少し成長した</span><span></span></div>
-  <div class="tl"><b>+2</b><span>まあまあ成長した</span><span></span></div>
-  <div class="tl"><b>+3</b><span>大きく成長できた</span><span></span></div>
-  <div class="tl"><b>✓</b><span>ルーティンができた</span><span class="px">1点</span></div>
-  <p class="sub">同じボタンをもう一度押すと取り消せます。今の設定での1日の最大は<b>${mx}pt</b>(ステータス${M.st}・サブクエスト${M.sq}・サブサブクエスト${M.ss}・ルーティン${M.rt})。人生の軸のポイントはここに含まれません。全部取る必要はありません。+1を積み重ねるだけで十分レベルは上がります。</p></section>
+  ${tl('ルーティン','できたら1つにつき','+1')}${tl('今日の目標','どれだけできたか','+0〜+3')}${tl('なりきり','なりたい人として過ごせたか','+0〜+3')}${tl('ToDo','終えたら1つにつき','+1')}${tl('目標を達成','ホームで「達成」を押したとき','+20')}
+  <p class="sub" style="margin-bottom:0">+0は「記録だけ」、+1は少し、+2はまあまあ、+3はしっかりできた日。直感でOK。同じボタンをもう一度押すと取り消せます。振り返りや思い出はポイントになりません。</p></section>
  <section class="card"><h2>レベルと称号</h2>
-  <p style="margin-top:0">獲得したポイントの合計が経験値(XP)です。</p>
-  <div class="tl"><b style="font-size:14px">Lv1〜50</b><span>20ptごとにレベルアップ</span><span class="sub">Lv50 = 1000pt</span></div>
-  <div class="tl"><b style="font-size:14px">Lv51〜100</b><span>30ptごと</span><span class="sub">Lv100 = 2500pt</span></div>
-  <div class="tl"><b style="font-size:14px">Lv101〜</b><span>50レベルごとに+10pt</span><span></span></div>
-  <p class="sub">レベルが上がると演出が出て、到達レベルに応じて称号が変わります。称号はクエスト画面で自由に変えられます。</p></section>
- <section class="card"><h2>画面の説明</h2>${TABS.map((t,i)=>`<button class="hs hlink" data-act="helpGo" data-v="${t[0]}"><span class="hn"><svg viewBox="0 0 24 24"><path d="${t[2]}"/></svg></span><div><b>${t[1]}</b><div class="sub">${scr[i]}</div></div></button>`).join('')}</section>
- <section class="card"><h2>冒険の書の使い分け</h2>
-  ${step('実','自分の実績','目標を達成したとき、自分の言葉で記録。')}
-  ${step('★','アプリの実績','記録を続けると自動で解除されるバッジ。')}
-  ${step('思','思い出','楽しかったこと、記憶に残った出来事。')}
-  ${step('夢','やりたいこと','いつかやりたいことリスト。達成したらチェック。')}
-  ${step('?','興味リスト','気になったこと・知りたいこと・挑戦したいこと。「クエストにする」でクエストに育てられます。')}</section>
+  ${tl('Lv1〜50','20ptごとにレベルアップ','Lv50 = 1000pt')}${tl('Lv51〜100','30ptごと','Lv100 = 2500pt')}
+  <p class="sub" style="margin-bottom:0">レベルが上がると称号も変わります。今の点の内訳は「成長」の一番下で確認できます。</p></section>
+ <section class="card"><h2>振り返りと思い出</h2>
+  ${tl('週','できたこと・できなかったこと・改善点・思い出')}${tl('月','思い出 BEST 5 と、できたこと・できなかったこと・改善点')}${tl('年','思い出 BEST 10 と、できたこと・できなかったこと・改善点')}
+  <p class="sub" style="margin-bottom:0">週に書いた思い出は「冒険の書」の思い出に集まります。月と年のランキングは、その期間の思い出から選んで並べられます。</p></section>
+ <section class="card"><h2>画面の説明</h2>
+  ${tl('ホーム','なりたい人、レベル、目標、制約、今日のToDo')}${tl('きょう','朝と夜の記録。ルーティン、今日の目標、なりきり、日記')}${tl('クエスト','人生ゲームの設定、ルーティン、データ')}${tl('冒険の書','人生の目標・実績・思い出・やりたいこと・興味')}${tl('振り返り','週・月・年の振り返りと思い出ランキング')}${tl('成長','ポイントとレベルのグラフ、ポイントの内訳')}</section>
  <section class="card"><h2>よくある質問</h2>
-  ${[['何点付ければいいかわからない','直感でOK。「昨日の自分と比べてどうか」だけ考えれば大丈夫です。'],['毎日できなかったら?','休んだ日も冒険の一部。ポイントが減ることはありません。また次の日から。'],['クエストやルーティンを変えたい','クエスト画面でいつでも追加・削除・編集できます。消しても過去のポイントは残ります。'],['目標を達成したら?','ホームの「今の目標」で「達成」を押すと、自分の実績に自動で記録されます。'],['記録はほかの人に見える?','見えません。記録はあなたのアカウントにだけ保存されます。別の端末からも同じ記録が見られます。'],['記録を消さないために','クエスト画面の「バックアップをコピー」で、ときどき記録をメモアプリなどに保存しておくと安心です。']].map(([q,a])=>`<details class="faq"><summary>${q}</summary><p>${a}</p></details>`).join('')}</section>
- <section class="card"><h2>楽しく続けるコツ</h2><ul style="margin:0;padding-left:1.2em">
-  <li>ホームの「今日の名言」で、その日のテーマを決めてみる</li><li>ルーティンは少なめから。慣れたら足していく</li><li>週のはじめに「今週の目標」をひとつ決める</li><li>楽しかったことも立派な経験値。思い出に残そう</li><li>週末に振り返りを書くと、成長が見えてくる</li></ul></section>
- <button class="btn pri" style="width:100%;min-height:50px" data-act="helpGo" data-v="today">さっそく今日を記録する</button>`}
-
-/* ---- MODAL ---- */
-let onSave=null;
+  ${qa('8つの質問をやり直したい','「クエスト」の「8つの質問」から、答えを見たりやり直したりできます。')}
+  ${qa('「今日のわたし」を出さないようにしたい','「クエスト」の「毎日『今日のわたし』を出す」をオフにしてください。')}
+  ${qa('データはどこに保存される?','Claudeで開いている場合はアカウントに保存され、ほかの端末からも同じ記録が見られます。サイトで開いている場合は、そのブラウザの中だけに保存されます。念のため「クエスト」の「バックアップをコピー」でときどき控えを取っておくと安心です。')}
+  ${qa('最初からやり直したい','「クエスト」の一番下「データをすべて消して最初から始める」で、全部消して8つの質問からやり直せます。元には戻せません。')}
+  ${qa('毎日できなかったら?','休んだ日も冒険の一部です。完璧じゃなくていいので、また今日から。')}</section>`}
 function modal(title,fields,save,extra){
  $('#sheet').innerHTML=`<h3>${esc(title)}</h3><form id="mf">${fields.map(f=>`<label for="f_${f.k}">${esc(f.l)}</label>${f.t==='ta'?`<textarea id="f_${f.k}">${esc(f.v||'')}</textarea>`:f.t==='sel'?`<select id="f_${f.k}">${f.o.map(x=>`<option${x===f.v?' selected':''}>${esc(x)}</option>`).join('')}</select>`:`<input id="f_${f.k}" type="${f.t||'text'}" value="${esc(f.v??'')}"${f.t==='number'?' min="0" step="1" inputmode="numeric"':''}>`}`).join('')}
  <div class="acts">${extra?`<button type="button" class="btn warn" data-act="mExtra" style="margin-right:auto">${esc(extra.l)}</button>`:''}<button type="button" class="btn" data-act="mClose">キャンセル</button><button class="btn pri">保存</button></div></form>`;
