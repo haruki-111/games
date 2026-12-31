@@ -512,7 +512,7 @@ const txtL=v=>asL(v).filter(x=>x.trim());
 const hasT=v=>txtL(v).length>0;
 const DF=[['goal','目標'],['event','ひとこと'],['effort','できたこと'],['ng','できなかったこと'],['fun','よかったこと'],['mem','思い出'],['reflect','改善点']];
 const mergeMY=(R,k)=>k==='mem'?[...asL(R.mem),...txtL(R.fun)]:asL(R[k]);
-const PKEY=sc=>sc==='pw'?'w-'+wkStart(cur):sc==='pm'?'m-'+cur.slice(0,7):sc==='py'?'y-'+cur.slice(0,4):null;
+const PKEY=sc=>sc==='pw'?'w-'+wkStart(cur):sc==='pm'?'m-'+cur.slice(0,7):sc==='py'?'y-'+cur.slice(0,4):sc==='pyy'?'y-'+yrSel():null;
 function getArr(sc,k){if(PKEY(sc))return mergeMY(docs[PKEY(sc)]||{},k);return sc==='d'?asL((dayDoc(cur).diary||{})[k]):mergeMY(docs[period().key]||{},k)}
 function setArr(sc,k,fn){if(PKEY(sc)){const key=PKEY(sc),Rr=clone(docs[key]||{}),a=mergeMY(Rr,k);fn(a);Rr[k]=a;if(k==='mem')delete Rr.fun;put(key,Rr);return}if(sc==='d'){updDay(cur,d=>{d.diary=d.diary||{};const a=asL(d.diary[k]);fn(a);d.diary[k]=a})}else{const P=period(),R=clone(docs[P.key]||{}),a=mergeMY(R,k);fn(a);R[k]=a;if(k==='mem')delete R.fun;put(P.key,R)}}
 const GM=['0','1','2','3'];
@@ -774,7 +774,10 @@ function yearV(){const Y=yrSel(),ty=today().slice(0,4),Ld=docs['yr-'+Y]||{},L1=L
   ${Y!==ty?`<button class="yback" data-act="yrMv" data-v="0">今年に戻る</button>`:''}</section>
  ${yrList(Y,'goals',Y+'年の目標','例:TOEIC 800点を取る','今年かならず叶えたいことを書こう。')}
  ${yrList(Y,'wish',Y+'年やりたいことリスト','例:一人旅に行く','行きたい場所、やってみたいこと、会いたい人。小さくてもOK。')}
- <p class="sub" style="text-align:center">項目をタップすると書き直せます。○を押すと「できた」になります。</p>`}
+ <section class="card yrv"><h2>${Y}年の振り返り<small>${Y===ty?'年末にゆっくり':Y<ty?'':'まだ先'}</small></h2>
+  ${sumField('pyy','y')}${rankList('pyy',10)}
+  ${[['effort','できたこと'],['ng','できなかったこと'],['reflect','改善点']].map(([k,l])=>listField('pyy',k,l)).join('')}</section>
+ <p class="sub" style="text-align:center">項目をタップすると書き直せます。○を押すと「できた」になります。<br>振り返りは「振り返り」の年と同じ内容です。</p>`}
 function yrSet(k,fn){const Y=yrSel(),key='yr-'+Y,R=clone(docs[key]||{});R[k]=R[k]||[];fn(R[k]);put(key,R)}
 /* ---- MEMO ---- */
 function memoV(){const M=Object.keys(docs).filter(k=>k.startsWith('memo-')).map(k=>({k,...docs[k]})).sort((a,b)=>(b.pin?1:0)-(a.pin?1:0)||(b.u||0)-(a.u||0));
@@ -803,7 +806,7 @@ function gameHome(){const xp=totalXP(),L=lvInfo(xp),t=today(),p=dayPts(dayDoc(t)
   </div>
   <button class="cta" data-act="tab" data-v="today">今日を進める <span>→</span></button>
  </section>
- <div class="quick"><button data-act="tab" data-v="year"><span class="qi">❧</span><b>${yrSel()}年</b><small>目標とやりたいこと</small></button><button data-act="tab" data-v="memo"><span class="qi">✎</span><b>メモ</b><small>${Object.keys(docs).filter(k=>k.startsWith('memo-')).length}件</small></button></div>
+ <div class="quick"><button data-act="tab" data-v="year"><span class="qi">❧</span><b>${yrSel()}年</b><small>目標・やりたいこと・振り返り</small></button><button data-act="tab" data-v="memo"><span class="qi">✎</span><b>メモ</b><small>${Object.keys(docs).filter(k=>k.startsWith('memo-')).length}件</small></button></div>
  <section class="gb">
   <div class="gb-h"><h2>LIFE GAME</h2><span>人生ゲーム</span></div>
   <div class="tiles">
@@ -828,9 +831,10 @@ function gameToday(){const h=simpleToday(),rules=cfg.rules||[],d=dayDoc(cur);
  const ev=x.indexOf('夜 · ふりかえり');if(ev>=0){const e2=x.indexOf('</section>',ev)+10;x=x.slice(0,e2)+rvToday()+x.slice(e2)}return x}
 function sumField(sc,mode){const key=sc==='p'?period().key:PKEY(sc),v=(docs[key]||{}).sum||'',nm={w:'週',m:'月',y:'年'}[mode];
  return `<div class="lbl" style="margin-top:0">どんな${nm}だった?</div><textarea class="sumta ${mode==='w'?'':'long'}" data-pf="${sc}" data-k="sum" placeholder="${mode==='w'?'この1週間をひとことで':mode==='m'?'この1か月はどんな月だった?あったこと、感じたこと、変わったこと。自由に、長くてもOK':'この1年はどんな年だった?ゆっくり振り返って、思うままに書こう'}">${esc(v)}</textarea>`}
+function rankList(sc,N){const a=getArr(sc,'best');const rows=[];for(let i=0;i<N;i++)rows.push(a[i]||'');return `<div class="lbl">思い出 BEST ${N}</div><ol class="bl" style="padding:0">${rows.map((v,i)=>`<li class="rk${i<3?i+1:''}"><span class="rn">${i+1}</span><textarea rows="1" data-ls="${sc}" data-k="best" data-i="${i}" placeholder="${i===0?'いちばんの思い出':i+1+'位'}">${esc(v)}</textarea><span></span></li>`).join('')}</ol>`}
 function rvToday(){const d=parse(cur),out=[];
  const last=ymd(new Date(d.getFullYear(),d.getMonth()+1,0));
- const rank=(sc,N)=>{const a=getArr(sc,'best');const rows=[];for(let i=0;i<N;i++)rows.push(a[i]||'');return `<div class="lbl">思い出 BEST ${N}</div><ol class="bl" style="padding:0">${rows.map((v,i)=>`<li class="rk${i<3?i+1:''}"><span class="rn">${i+1}</span><textarea rows="1" data-ls="${sc}" data-k="best" data-i="${i}" placeholder="${i===0?'いちばんの思い出':i+1+'位'}">${esc(v)}</textarea><span></span></li>`).join('')}</ol>`};
+ const rank=rankList;const _r=(sc,N)=>{const a=getArr(sc,'best');const rows=[];for(let i=0;i<N;i++)rows.push(a[i]||'');return `<div class="lbl">思い出 BEST ${N}</div><ol class="bl" style="padding:0">${rows.map((v,i)=>`<li class="rk${i<3?i+1:''}"><span class="rn">${i+1}</span><textarea rows="1" data-ls="${sc}" data-k="best" data-i="${i}" placeholder="${i===0?'いちばんの思い出':i+1+'位'}">${esc(v)}</textarea><span></span></li>`).join('')}</ol>`};
  const card=(sc,title,sub,mem,N)=>`<section class="card rvt"><h2>${title}<small>${sub}</small></h2>${sumField(sc,sc==='pw'?'w':sc==='pm'?'m':'y')}${N?rank(sc,N):''}${[['effort','できたこと'],['ng','できなかったこと'],['reflect','改善点'],...(mem?[['mem','思い出']]:[])].map(([k,l])=>listField(sc,k,l,k==='mem'?'冒険の書の「思い出」に並びます':'')).join('')}</section>`;
  if(d.getDay()===0){const a=wkStart(cur);out.push(card('pw','週の振り返り',fmtD(a)+'〜'+fmtD(cur),true,0))}
  if(cur===last)out.push(card('pm',(d.getMonth()+1)+'月の振り返り','今月の最後の日',false,5));
@@ -1224,7 +1228,7 @@ function helpV(){
   ${tl('週','できたこと・できなかったこと・改善点・思い出')}${tl('月','思い出 BEST 5 と、できたこと・できなかったこと・改善点')}${tl('年','思い出 BEST 10 と、できたこと・できなかったこと・改善点')}
   <p class="sub" style="margin-bottom:0">週に書いた思い出は「冒険の書」の思い出に集まります。月と年のランキングは、その期間の思い出から選んで並べられます。</p></section>
  <section class="card"><h2>画面の説明</h2>
-  ${tl('ホーム','なりたい人、レベル、目標、制約、今日のToDo')}${tl('今年','ホームから。今年の目標とやりたいことリスト。‹ › で来年の分も書ける')}${tl('メモ','ホームから。思いついたことを何でも。1行目がタイトル、📌で上に固定')}${tl('きょう','朝と夜の記録。ルーティン、今日の目標、なりきり、日記')}${tl('クエスト','人生ゲームの設定、ルーティン、データ')}${tl('冒険の書','人生の目標・実績・思い出・やりたいこと・興味')}${tl('振り返り','週・月・年の振り返りと思い出ランキング')}${tl('成長','ポイントとレベルのグラフ、ポイントの内訳')}</section>
+  ${tl('ホーム','なりたい人、レベル、目標、制約、今日のToDo')}${tl('今年','ホームから。今年の目標、やりたいことリスト、年の振り返り。‹ › で前の年や来年も見られる')}${tl('メモ','ホームから。思いついたことを何でも。1行目がタイトル、📌で上に固定')}${tl('きょう','朝と夜の記録。ルーティン、今日の目標、なりきり、日記')}${tl('クエスト','人生ゲームの設定、ルーティン、データ')}${tl('冒険の書','人生の目標・実績・思い出・やりたいこと・興味')}${tl('振り返り','週・月・年の振り返りと思い出ランキング')}${tl('成長','ポイントとレベルのグラフ、ポイントの内訳')}</section>
  <section class="card"><h2>よくある質問</h2>
   ${qa('8つの質問をやり直したい','「クエスト」の「8つの質問」から、答えを見たりやり直したりできます。')}
   ${qa('「今日のわたし」を出さないようにしたい','「クエスト」の「毎日『今日のわたし』を出す」をオフにしてください。')}
