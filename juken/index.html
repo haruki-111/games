@@ -233,6 +233,9 @@ input::placeholder,textarea::placeholder{color:#a99273}
 #toast{background:linear-gradient(#2a2015,#1a140d);color:#f0d68c;border:2px solid #a87c2e;font-family:"Shippori Mincho B1",serif}#toast small{color:#e6d4aa;font-family:"Shippori Mincho",serif}
 main>*{animation:rise .5s cubic-bezier(.2,.8,.2,1) both}main>*:nth-child(2){animation-delay:.04s}main>*:nth-child(3){animation-delay:.08s}main>*:nth-child(n+4){animation-delay:.12s}
 @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.idl{margin:10px 0 6px;padding:10px 12px;border-top:1px solid rgba(233,201,119,.3);border-bottom:1px solid rgba(233,201,119,.3);text-align:center;font-family:"Shippori Mincho",serif;color:#e6d4aa;font-size:14px;line-height:1.6}
+.idl b{display:block;font-family:"Shippori Mincho B1","Shippori Mincho",serif;font-weight:800;font-size:clamp(20px,6vw,26px);color:#f6e3b0;letter-spacing:.06em;text-shadow:0 2px 0 rgba(0,0,0,.4),0 0 20px rgba(233,201,119,.25)}
+.idl span{font-size:13px}
 </style>
 
 <nav id="nav"></nav>
@@ -338,6 +341,7 @@ function todayV(){
  return `${bkDue?`<section class="card" style="border-color:#d9a21b"><h2>そろそろバックアップを</h2><p style="margin:0 0 10px">記録はこのスマホの中だけにあります。${cfg.lastBk?`前回のバックアップから${diffDays(cfg.lastBk,t)}日たちました。`:'まだ一度もバックアップしていません。'}コピーしてメモアプリなどに貼っておくと、機種変更でも安心です。</p><div class="row"><button class="btn pri" data-act="exp">バックアップをコピー</button><button class="btn sm" data-act="bkLater">3日後に</button></div></section>`:''}${cfg.targets.length?'':`<section class="card" style="border-color:var(--grow)"><h2>はじめに</h2><p style="margin:0 0 8px">何の勉強に使いますか?</p><div class="chips" style="margin-bottom:10px">${Object.entries(MODES).map(([k,m])=>`<button class="chip ${(cfg.mode||'')===k?'on':''}" data-act="mode" data-v="${k}">${m.label}</button>`).join('')}</div><p style="margin:0 0 10px">${MD().goalL}と試験日を入れると、試験までのカウントダウンが出ます。目標はいくつでも追加できます。</p><div class="row"><button class="btn pri" data-act="tab" data-v="set">設定する</button><button class="btn" data-act="imp">前の記録を復元</button></div></section>`}
  <section class="hero">${scene()}<div class="in">
   <div class="ttl">${esc(cfg.targets.map(x=>x.name).filter(Boolean).join('・')||'合格への道')}</div>
+  <div class="idl"><span>あなたは</span><b>${esc((cfg.idn||'').trim()||'勉強を頑張る人')}</b><span>である</span></div>
   ${e&&diffDays(t,e.date)===0?`<div class="cdname">${esc(e.name||'試験')}</div><div class="cd"><b style="font-size:clamp(44px,12vw,64px)">今日が本番!</b></div><div class="cdname">ここまで積み重ねた${hh(sum(dayKeys().map(s=>dayDoc(s).min)))}が味方です。いってらっしゃい。</div>`:e?`<div class="cdname">${esc(e.tname&&e.name&&e.tname!==e.name?e.tname+' · '+e.name:(e.name||e.tname||'試験'))}まで</div><div class="cd"><span>あと</span><b>${diffDays(t,e.date)}</b><span>日</span></div><div class="cdname">${esc(e.date.replace(/-/g,'/'))}</div>`:done?`<div class="cdname">すべての試験が終わりました</div><div class="cd"><b style="font-size:clamp(40px,11vw,60px)">${MD().done}</b></div><div class="cdname">合計 ${hh(fin.tot)} · ${fin.days}日間の積み重ね</div>`:`<div class="cd"><b style="font-size:40px">一歩ずつ</b></div><div class="cdname">試験日を設定するとカウントダウンが出ます</div>`}
   ${(()=>{const o=cfg.targets.filter(tg=>!e||tg.id!==e.tid).map(tg=>{const n=tgNext(tg);return n?`<span class="oth">${esc(tg.name||n.name||'試験')} あと${diffDays(t,n.date)}日</span>`:''}).filter(Boolean);return o.length?`<div class="oths">${o.join('')}</div>`:''})()}
   <div class="lvrow"><div class="t"><span>${esc(cfg.name||'あなた')} · <b>Lv ${L.lv}</b> ${esc(titleOf(L.lv))}</span><span>次のLvまで ${L.need}XP</span></div><div class="xpbar"><i style="width:${L.rem/L.cost*100}%"></i></div></div>
@@ -461,7 +465,7 @@ function logV(){
 function setV(){
  return `<section class="card"><h2>何の勉強に使う?</h2><div class="chips">${Object.entries(MODES).map(([k,m])=>`<button class="chip ${(cfg.mode||'juken')===k?'on':''}" data-act="mode" data-v="${k}">${m.label}</button>`).join('')}</div><p class="sub" style="margin:8px 0 0">選んだ用途に合わせて、言葉や称号、おすすめの科目が変わります。記録はそのまま残ります。</p></section>
  <section class="card"><h2>あなたのこと</h2>
- <div class="lbl" style="margin-top:0">名前(ニックネーム)</div><input data-c="name" value="${esc(cfg.name)}" placeholder="例:はる"></section>
+ <div class="lbl" style="margin-top:0">名前(ニックネーム)</div><input data-c="name" value="${esc(cfg.name)}" placeholder="例:はる"><div class="lbl">あなたは〇〇である(きょうの一番上に出ます)</div><input data-c="idn" value="${esc(cfg.idn||'')}" placeholder="勉強を頑張る人"></section>
  <section class="card"><h2>${MD().goalL}と試験日<small>いくつでも</small></h2>
  ${cfg.targets.map((tg,ti)=>`<div class="tg"><div class="row" style="flex-wrap:nowrap"><input data-tg="name" data-ti="${ti}" value="${esc(tg.name)}" placeholder="${MD().goalPh}"><button class="btn sm" data-act="fin" data-v="${tg.id}">締めくくる</button></div>
   ${(tg.exams||[]).map((x,i)=>`<div class="ex"><input data-tx="name" data-ti="${ti}" data-i="${i}" value="${esc(x.name)}" placeholder="試験の名前"><input type="date" data-tx="date" data-ti="${ti}" data-i="${i}" value="${esc(x.date)}"><button class="x" data-act="txDel" data-ti="${ti}" data-i="${i}" aria-label="削除">×</button></div>`).join('')}
