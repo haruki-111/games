@@ -127,14 +127,6 @@ html.gm .yck{width:28px;height:28px;min-height:28px;border-radius:50%;border:2px
 html.gm .yt{text-align:left;padding:10px 4px;min-height:48px}html.gm .yt span{font-size:15.5px;font-weight:600}html.gm .yt small{display:block;font-size:11.5px;color:#a87c2e}html.gm .yi.done .yt span{color:var(--mute);text-decoration:line-through;text-decoration-color:rgba(140,47,37,.6)}
 html.gm .msearch{margin:0 0 12px}html.gm .memos{display:grid;gap:10px}html.gm .memo{position:relative;display:grid;gap:3px;text-align:left;padding:14px 16px;border-radius:4px;background:#fbf5e4;border:1px solid #d8c294;box-shadow:0 6px 14px -10px rgba(60,40,10,.6)}html.gm .memo b{font-family:"Shippori Mincho B1",serif;font-weight:800;font-size:16px;padding-right:22px}html.gm .memo span{font-size:13.5px;color:#5b4a35;line-height:1.5}html.gm .memo small{font-size:11px;color:var(--mute)}html.gm .mpin{position:absolute;top:10px;right:12px;font-size:14px}
 html.gm .memota{min-height:45vh;font-size:16px;line-height:1.8;resize:vertical}
-html.gm .quick{grid-template-columns:repeat(3,minmax(0,1fr))}html.gm .quick button{grid-template-columns:1fr;grid-template-rows:auto auto auto;justify-items:center;text-align:center;padding:12px 6px;row-gap:3px}html.gm .quick .qi{grid-row:auto}html.gm .quick b{font-size:15px}html.gm .quick small{font-size:10.5px;line-height:1.3}
-html.gm .anc{background:linear-gradient(180deg,#fbf3dd,#f1e2bd)}html.gm .anh{display:flex;align-items:center;justify-content:space-between;gap:8px}html.gm .anh span{font-size:13px;color:#a87c2e;font-weight:700}
-html.gm .ant{font-family:"Shippori Mincho B1",serif;font-weight:800;font-size:21px;line-height:1.55;margin:12px 0 10px;color:#2e2216}html.gm .anb{white-space:pre-wrap;font-size:14.5px;line-height:1.95;color:#3a2a17}html.gm .anu{margin-top:10px;font-size:11.5px;color:var(--mute)}html.gm .lnk{color:#8c2f25;text-decoration:underline;min-height:0;padding:0;font-size:11.5px}
-html.gm .yrnav2{display:flex;align-items:center;justify-content:center;gap:16px;margin:0 0 12px}html.gm .yrnav2 b{font-family:Cinzel,"Shippori Mincho B1",serif;font-size:22px;color:#3a2a17}html.gm .yrnav2 button{width:40px;height:40px;border-radius:50%;border:1px solid #b8975a;background:#f6ecd3;color:#3a2a17;font-size:18px}html.gm .yrnav2 button:disabled{opacity:.3}
-html.gm .rd{position:relative;padding-left:4px}html.gm .rd::before{content:"";position:absolute;left:25px;top:8px;bottom:8px;width:2px;background:linear-gradient(#a87c2e,rgba(168,124,46,.2))}
-html.gm .rdi{position:relative;display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;text-align:left;width:100%;padding:10px 0;align-items:start}html.gm .rdm{position:relative;z-index:1;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(#3a2a17,#241b12);color:#f0d68c;border:1px solid #a87c2e;font-family:"Shippori Mincho B1",serif;font-weight:800;font-size:13px}
-html.gm .rdi b{display:block;font-family:"Shippori Mincho B1",serif;font-weight:800;font-size:15.5px;line-height:1.45;margin-top:4px}html.gm .rdi p{margin:3px 0 0;font-size:13px;line-height:1.7;color:#5b4a35}html.gm .rdi.emp .rdm{background:#f6ecd3;color:#a8916c;border-color:#c3a46b}html.gm .rdi.emp p{color:#a8916c;margin-top:12px}
-html.gm .yrow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;text-align:left;padding:12px 0;border-top:1px solid rgba(168,124,46,.3)}html.gm .yrow:first-of-type{border-top:0}html.gm .yrow b{font-family:Cinzel,serif;font-size:18px}html.gm .yrow span{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}html.gm .yrow i{color:#a87c2e;font-style:normal}
 html.gm .faq{border-top:1px solid rgba(168,124,46,.3);padding:10px 0}html.gm .faq summary{cursor:pointer;font-weight:700;color:#3a2a17}html.gm .hs{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid rgba(168,124,46,.25)}html.gm .hn{flex:none;min-width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(#a33a2d,#7a251c);color:#f7e7c4;font-size:13px;font-weight:700}
 html.gm .ent{border-color:var(--line)}html.gm .chip.mini{border-radius:10px}
 html.gm .big,html.gm .daytot .big{font-family:"Inter","Noto Sans JP",system-ui,sans-serif;font-weight:700;color:#d9c4a0!important}
@@ -606,7 +598,7 @@ function render(){
  if(GAME()&&gateV()){return}
  $('#nav').style.display='';renderNav();
  const xp=totalXP(),L=lvInfo(xp);$('#lvChip').textContent='Lv '+L.lv;
- const f={home:()=>GAME()?gameHome():SIMPLE()?simpleHome():home(),today:()=>GAME()?gameToday():SIMPLE()?simpleToday():todayV(),quest:questV,book:bookV,review:reviewV,graph:()=>GAME()?gameGraph():graphV(),quotes:quotesV,help:helpV,year:yearV,memo:memoV,self:selfV}[tab];
+ const f={home:()=>GAME()?gameHome():SIMPLE()?simpleHome():home(),today:()=>GAME()?gameToday():SIMPLE()?simpleToday():todayV(),quest:questV,book:bookV,review:reviewV,graph:()=>GAME()?gameGraph():graphV(),quotes:quotesV,help:helpV,year:yearV,memo:memoV}[tab];
  $('#main').innerHTML=(SIMPLE()&&tab==='graph'?`<section class="card"><h2>ステータス<small>累計</small></h2>${radar(statTotals())}</section>`:'')+f();document.querySelectorAll('.lfi textarea,.sumta').forEach(autosize);
  if(tab==='home')placeHero();
  if(tab==='graph')drawCharts();
@@ -787,62 +779,6 @@ function yearV(){const Y=yrSel(),ty=today().slice(0,4),Ld=docs['yr-'+Y]||{},L1=L
   ${[['effort','できたこと'],['ng','できなかったこと'],['reflect','改善点']].map(([k,l])=>listField('pyy',k,l)).join('')}</section>
  <p class="sub" style="text-align:center">項目をタップすると書き直せます。○を押すと「できた」になります。<br>振り返りは「振り返り」の年と同じ内容です。</p>`}
 function yrSet(k,fn){const Y=yrSel(),key='yr-'+Y,R=clone(docs[key]||{});R[k]=R[k]||[];fn(R[k]);put(key,R)}
-/* ---- SELF ANALYSIS ---- */
-let selfY=null,selfMode='y';
-const sY=()=>selfY||today().slice(0,4);
-function anCard(key,label,empty){const A=docs[key];
- return `<section class="card anc"><div class="anh"><span>✦ ${label}</span><button class="btn sm" data-act="anOpen" data-v="${key}">${A?'分析し直す':'Claudeで分析'}</button></div>
- ${A?`<h3 class="ant">${esc(A.title||'')}</h3><div class="anb">${esc(A.body||'')}</div><div class="anu">${A.u?new Date(A.u).toLocaleDateString('ja-JP')+'に分析':''} · <button class="lnk" data-act="anEdit" data-v="${key}">書き直す</button></div>`:`<p class="sub" style="margin:6px 0 0">${empty}</p>`}</section>`}
-function selfV(){const Y=sY(),ty=today().slice(0,4);
- const head=`<div class="row" style="margin-bottom:12px"><button class="btn sm" data-act="tab" data-v="home">‹ ホーム</button></div>
- <section class="gh yh" style="padding-bottom:16px"><div class="yrnav" style="justify-content:center"><div><small>SELF ANALYSIS</small><b style="font-size:34px">自己分析</b></div></div>
- <p style="margin:6px 0 12px;font-size:13px;color:#b49a6a">振り返りの記録から見えてきた自分</p>
- <div class="seg" style="background:rgba(0,0,0,.3);border-color:rgba(233,201,119,.3)"><button class="${selfMode==='y'?'on':''}" data-act="selfMode" data-v="y">年</button><button class="${selfMode==='a'?'on':''}" data-act="selfMode" data-v="a">全体</button></div></section>`;
- if(selfMode==='a'){const ys=[...new Set(Object.keys(docs).filter(k=>/^[dwmy]-\d{4}/.test(k)).map(k=>k.slice(2,6)))].sort().reverse();
-  return head+anCard('an-all','これまでの自分','これまでの振り返り全部をClaudeに読んでもらって、自分の価値観や変わってきたことをまとめてもらおう。')+
-  `<section class="card"><h2>年ごとの自分</h2>${ys.length?ys.map(y=>{const A=docs['an-y-'+y],sm=((docs['y-'+y]||{}).sum||'').trim();return `<button class="yrow" data-act="selfY" data-v="${y}"><b>${y}</b><span>${esc(A?A.title:sm?sm.split('\n')[0]:'まだまとめていません')}</span><i>›</i></button>`}).join(''):'<p class="sub">まだ記録がありません。</p>'}</section>`}
- const nowM=Y===ty?+today().slice(5,7):Y<ty?12:0;
- const months=[];for(let m=1;m<=nowM;m++){const k='m-'+Y+'-'+String(m).padStart(2,'0'),R=docs[k]||{},sm=(R.sum||'').trim(),b1=txtL(R.best)[0]||'',wm=Object.keys(docs).filter(x=>x.startsWith('w-')&&x.slice(2,9)===Y+'-'+String(m).padStart(2,'0')).flatMap(x=>txtL(docs[x].mem)).slice(0,3);months.push({m,k,sm,b1,wm})}
- return head+`<div class="yrnav2"><button data-act="selfMv" data-v="-1" aria-label="前の年">‹</button><b>${Y}年</b><button data-act="selfMv" data-v="1" aria-label="次の年" ${Y>=ty?'disabled':''}>›</button></div>`+
- anCard('an-y-'+Y,'どんな一年?','この1年の振り返りや日記をClaudeに読んでもらって、どんな一年だったかを一言とまとめにしてもらおう。')+
- `${((docs['y-'+Y]||{}).sum||'').trim()?`<section class="card"><h2>自分で書いた「どんな年だった?」</h2><div class="anb">${esc(docs['y-'+Y].sum)}</div></section>`:''}
- <section class="card road"><h2>一年の道のり</h2>${months.length?`<div class="rd">${months.map(o=>`<button class="rdi ${o.sm||o.b1||o.wm.length?'':'emp'}" data-act="goRv" data-v="${o.k}"><span class="rdm">${o.m}月</span><div>${o.b1?`<b>${esc(o.b1)}</b>`:o.sm?`<b>${esc(o.sm.split('\n')[0].slice(0,30))}</b>`:''}${o.sm?`<p>${esc(o.sm.length>120?o.sm.slice(0,120)+'…':o.sm)}</p>`:''}${!o.sm&&o.wm.length?`<p>${o.wm.map(esc).join(' / ')}</p>`:''}${!o.sm&&!o.b1&&!o.wm.length?'<p>まだ書いていません · 書く ›</p>':''}</div></button>`).join('')}</div>`:'<p class="sub">この年はまだ始まっていません。</p>'}
- <p class="sub" style="margin-bottom:0">月の「どんな月だった?」と思い出の1位が並びます。タップするとその月の振り返りへ。</p></section>`}
-function anData(key){const all=key==='an-all',Y=all?null:key.slice(5),inY=k=>all||k.slice(2,6)===Y;
- const L=[],T=x=>txtL(x).join(' / '),D=docs;
- L.push('【なりたい人】わたしは'+(cfg.identity||'')+'\n【アンチビジョン】'+(cfg.anti||'')+'\n【ビジョン】'+(cfg.vision||''));
- if(cfg.ag&&cfg.ag.a)L.push('【8つの質問の答え】\n'+AGQ.map((q,i)=>(i+1)+'. '+q[0]+' → '+(cfg.ag.a['q'+(i+1)]||'')).join('\n'));
- const yrs=Object.keys(D).filter(k=>k.startsWith('yr-')&&inY('x-'+k.slice(3))).sort();for(const k of yrs){const r=D[k];L.push(`【${k.slice(3)}年の目標】`+(r.goals||[]).map(x=>x.t+(x.done?'(達成)':'')).join(' / ')+`\n【${k.slice(3)}年やりたいこと】`+(r.wish||[]).map(x=>x.t+(x.done?'(達成)':'')).join(' / '))}
- const rv=(k,lab)=>{const r=D[k];if(!r)return;const parts=[];if((r.sum||'').trim())parts.push('どんな'+lab+':'+r.sum.trim());for(const[f,l]of[['best','思い出ランキング'],['mem','思い出'],['effort','できたこと'],['ng','できなかったこと'],['reflect','改善点']]){const t=T(r[f]);if(t)parts.push(l+':'+t)}if(parts.length)L.push(`【${k.slice(2)}の${lab}の振り返り】\n`+parts.join('\n'))};
- Object.keys(D).filter(k=>k.startsWith('y-')&&inY(k)).sort().forEach(k=>rv(k,'年'));
- Object.keys(D).filter(k=>k.startsWith('m-')&&inY(k)).sort().forEach(k=>rv(k,'月'));
- Object.keys(D).filter(k=>k.startsWith('w-')&&inY(k)).sort().forEach(k=>rv(k,'週'));
- const days=Object.keys(D).filter(k=>k.startsWith('d-')&&inY(k)).sort().map(k=>{const d=D[k].diary||{},p=[];for(const[f,l]of[['event','ひとこと'],['effort','できた'],['ng','できなかった'],['reflect','改善点'],['fun','よかった'],['mem','思い出']]){const t=T(d[f]);if(t)p.push(l+':'+t)}return p.length?k.slice(2)+' '+p.join(' | '):''}).filter(Boolean);
- if(days.length)L.push('【毎日の日記】\n'+days.join('\n'));
- const g=Object.keys(D).filter(k=>k.startsWith('goal-')&&D[k].done&&(all||(D[k].doneDate||'').startsWith(Y))).map(k=>D[k].title+'('+(D[k].doneDate||'')+'達成)');if(g.length)L.push('【達成した目標】'+g.join(' / '));
- return L.join('\n\n')}
-function anPrompt(key){const all=key==='an-all',lab=all?'これまで':key.slice(5)+'年';
- return `以下は、自己成長アプリ「人生RPG」に私が書いてきた${lab}の記録です。じっくり読んで、私の自己分析をしてください。
-
-【答え方】
-・1行目:${all?'これまでの自分':'この一年'}を表す、印象に残る一文のタイトル(例:「直すと決めた一年が、認める一年になった」)。記号や「タイトル:」は付けない
-・2行目から:本文。次の内容を、やさしく正直な文章で
- - ${all?'これまでの流れと、いちばん大きな変化':'どんな一年だったか(季節ごとの流れ)'}
- - 記録から見える、私が大事にしている価値観(3つほど)
- - 変わってきたこと、成長したこと
- - これからの自分への一言
-・根拠になった記録には、(3/14)のように日付を添える
-・全体で800字くらい。見出しや箇条書きの記号は使わず、段落で書く
-
------ 記録 -----
-${anData(key)}`}
-function anOpen(key){const lab=key==='an-all'?'これまで':key.slice(5)+'年',txt=anPrompt(key);
- $('#sheet').innerHTML=`<h3>Claudeで分析(${lab})</h3>
- <div class="hs" style="border:0"><span class="hn">1</span><div><b>記録をコピー</b><div class="sub">分析の頼み方と${lab}の記録を、まとめてコピーします(約${txt.length.toLocaleString()}字)。</div><button class="btn pri sm" data-act="anCopy" data-v="${key}" style="margin-top:8px">コピーする</button><textarea id="anSrc" readonly style="display:none;min-height:120px;margin-top:8px;font-size:12px">${esc(txt)}</textarea></div></div>
- <div class="hs"><span class="hn">2</span><div><b>Claudeに貼って送る</b><div class="sub">Claudeで新しいチャットを開いて貼り付け、そのまま送ってください。</div></div></div>
- <div class="hs"><span class="hn">3</span><div><b>返ってきた文章をここに貼る</b><div class="sub">1行目がタイトル、2行目からが本文になります。</div><textarea id="anRes" style="min-height:160px;margin-top:8px" placeholder="Claudeの答えを貼り付け"></textarea></div></div>
- <div class="acts"><button class="btn" data-act="mClose">閉じる</button><button class="btn pri" data-act="anSave" data-v="${key}">保存</button></div>`;
- $('#modal').classList.remove('hidden')}
 /* ---- MEMO ---- */
 function memoV(){const M=Object.keys(docs).filter(k=>k.startsWith('memo-')).map(k=>({k,...docs[k]})).sort((a,b)=>(b.pin?1:0)-(a.pin?1:0)||(b.u||0)-(a.u||0));
  const q=memoQ.trim(),F=q?M.filter(m=>(m.body||'').includes(q)):M;
@@ -870,7 +806,7 @@ function gameHome(){const xp=totalXP(),L=lvInfo(xp),t=today(),p=dayPts(dayDoc(t)
   </div>
   <button class="cta" data-act="tab" data-v="today">今日を進める <span>→</span></button>
  </section>
- <div class="quick"><button data-act="tab" data-v="year"><span class="qi">❧</span><b>${yrSel()}年</b><small>目標・やりたいこと・振り返り</small></button><button data-act="tab" data-v="self"><span class="qi">◈</span><b>自己分析</b><small>一年の道のり</small></button><button data-act="tab" data-v="memo"><span class="qi">✎</span><b>メモ</b><small>${Object.keys(docs).filter(k=>k.startsWith('memo-')).length}件</small></button></div>
+ <div class="quick"><button data-act="tab" data-v="year"><span class="qi">❧</span><b>${yrSel()}年</b><small>目標・やりたいこと・振り返り</small></button><button data-act="tab" data-v="memo"><span class="qi">✎</span><b>メモ</b><small>${Object.keys(docs).filter(k=>k.startsWith('memo-')).length}件</small></button></div>
  <section class="gb">
   <div class="gb-h"><h2>LIFE GAME</h2><span>人生ゲーム</span></div>
   <div class="tiles">
@@ -1292,7 +1228,7 @@ function helpV(){
   ${tl('週','できたこと・できなかったこと・改善点・思い出')}${tl('月','思い出 BEST 5 と、できたこと・できなかったこと・改善点')}${tl('年','思い出 BEST 10 と、できたこと・できなかったこと・改善点')}
   <p class="sub" style="margin-bottom:0">週に書いた思い出は「冒険の書」の思い出に集まります。月と年のランキングは、その期間の思い出から選んで並べられます。</p></section>
  <section class="card"><h2>画面の説明</h2>
-  ${tl('ホーム','なりたい人、レベル、目標、制約、今日のToDo')}${tl('今年','ホームから。今年の目標、やりたいことリスト、年の振り返り。‹ › で前の年や来年も見られる')}${tl('自己分析','ホームから。月ごとの一年の道のりと、Claudeに記録を読んでもらう分析')}${tl('メモ','ホームから。思いついたことを何でも。1行目がタイトル、📌で上に固定')}${tl('きょう','朝と夜の記録。ルーティン、今日の目標、なりきり、日記')}${tl('クエスト','人生ゲームの設定、ルーティン、データ')}${tl('冒険の書','人生の目標・実績・思い出・やりたいこと・興味')}${tl('振り返り','週・月・年の振り返りと思い出ランキング')}${tl('成長','ポイントとレベルのグラフ、ポイントの内訳')}</section>
+  ${tl('ホーム','なりたい人、レベル、目標、制約、今日のToDo')}${tl('今年','ホームから。今年の目標、やりたいことリスト、年の振り返り。‹ › で前の年や来年も見られる')}${tl('メモ','ホームから。思いついたことを何でも。1行目がタイトル、📌で上に固定')}${tl('きょう','朝と夜の記録。ルーティン、今日の目標、なりきり、日記')}${tl('クエスト','人生ゲームの設定、ルーティン、データ')}${tl('冒険の書','人生の目標・実績・思い出・やりたいこと・興味')}${tl('振り返り','週・月・年の振り返りと思い出ランキング')}${tl('成長','ポイントとレベルのグラフ、ポイントの内訳')}</section>
  <section class="card"><h2>よくある質問</h2>
   ${qa('8つの質問をやり直したい','「クエスト」の「8つの質問」から、答えを見たりやり直したりできます。')}
   ${qa('「今日のわたし」を出さないようにしたい','「クエスト」の「毎日『今日のわたし』を出す」をオフにしてください。')}
@@ -1346,13 +1282,6 @@ document.addEventListener('click',e=>{
  case 'yrMv':{const n=+v;yrView=n===0?null:String(+yrSel()+n);if(yrView===today().slice(0,4))yrView=null;render();scrollTo(0,0);return}
  case 'yrTg':{const k=b.dataset.k,i=+b.dataset.i;let became=false;yrSet(k,a=>{if(!a[i])return;a[i].done=!a[i].done;became=a[i].done;a[i].dd=a[i].done?today():''});{const y=scrollY;render();scrollTo(0,y)}if(became)toast((k==='goals'?'目標達成!':'やりたいこと、叶えた!'));return}
  case 'yrEd':{const k=b.dataset.k,i=+b.dataset.i,x=(((docs['yr-'+yrSel()]||{})[k])||[])[i];if(!x)return;modal(k==='goals'?'今年の目標':'今年やりたいこと',[{k:'t',l:'内容',v:x.t}],o=>{if(!o.t.trim())return false;yrSet(k,a=>{a[i].t=o.t.trim()})},{l:'削除',fn:()=>ask('「'+x.t+'」を消しますか?',()=>yrSet(k,a=>a.splice(i,1)),'消す')});return}
- case 'selfMode':selfMode=v;render();return;
- case 'selfMv':{const n=+sY()+(+v);selfY=String(n)===today().slice(0,4)?null:String(n);render();return}
- case 'selfY':selfY=v===today().slice(0,4)?null:v;selfMode='y';render();scrollTo(0,0);return;
- case 'anOpen':anOpen(v);return;
- case 'anCopy':{const t=$('#anSrc');const ok=()=>{toast('コピーしました<small>Claudeに貼り付けて送ろう</small>');b.textContent='コピーしました ✓'};try{navigator.clipboard.writeText(t.value).then(ok,()=>{t.style.display='block';t.select();toast('下の文章を全部選んでコピーしてね')})}catch(e){t.style.display='block';t.select()}return}
- case 'anSave':{const r=($('#anRes').value||'').trim();if(!r){toast('Claudeの答えを貼り付けてね');return}const L=r.split('\n'),title=L[0].replace(/^[#\s「『]*|[」』\s]*$/g,'').replace(/^タイトル[::]\s*/,''),body=L.slice(1).join('\n').trim();put(v,{title,body,u:Date.now()});close();render();toast('分析を保存しました');return}
- case 'anEdit':{const A=docs[v]||{};modal('分析を書き直す',[{k:'t',l:'タイトル',v:A.title||''},{k:'b',l:'本文',t:'ta',v:A.body||''}],o=>{put(v,{...A,title:o.t,body:o.b,u:A.u||Date.now()})},{l:'消す',fn:()=>ask('この分析を消しますか?',()=>del(v),'消す')});return}
  case 'memoEd':memoOpen(v);return;
  case 'memoSave':{const body=$('#memoTa').value,pin=$('#memoPin').checked;if(!body.trim()&&!v){close();return}const k=v||'memo-'+nid(),old=docs[k]||{};put(k,{...old,body,pin,u:Date.now(),c:old.c||Date.now()});close();render();toast('メモを保存しました');return}
  case 'memoDel':ask('このメモを消しますか?',()=>del(v),'消す');return;
