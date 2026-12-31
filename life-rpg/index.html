@@ -203,7 +203,7 @@ html.gm .pd b{font-family:"Cinzel",serif;font-weight:700;color:#3a2a17}html.gm .
 html.gm .best{padding:0!important}html.gm .bh{background:radial-gradient(120% 90% at 50% 0,#3a2b1a,#1a130c 70%);text-align:center;color:#f1e2bd}html.gm .bh span{font-family:"Cinzel",serif;color:#e9c977}html.gm .bh h2{color:#f6e3b0!important;border:0;justify-content:center}html.gm .bh h2::before{content:none}html.gm .bh p{color:#b49a6a}
 html.gm .b1{background:linear-gradient(#f6e3b0,#d9b45a);border:1px solid #8a6a2a;border-radius:6px;box-shadow:inset 0 0 0 3px rgba(255,248,220,.5)}html.gm .b1 .crown{font-family:"Cinzel",serif;color:#6e5020}html.gm .b1 .crown::before{content:"♛ "}
 html.gm .bl li{border-color:rgba(168,124,46,.3)}html.gm .bl .rn{font-family:"Cinzel",serif;border-color:#c3a46b;color:#7a6446}html.gm .bl .rk1 .rn{background:linear-gradient(#f0d68c,#b8913f);color:#2a1d0e}html.gm .bl .rk2 .rn{background:linear-gradient(#e6e6e6,#a9adb3);color:#2a2a2a}html.gm .bl .rk3 .rn{background:linear-gradient(#d9a273,#94603a);color:#fff}
-html.gm .bl textarea{background:transparent;border-color:transparent}html.gm .bl textarea:focus{background:rgba(255,250,235,.7);border-color:#c3a46b}
+html.gm .bl textarea{background:transparent;border-color:transparent;line-height:1.6;white-space:pre-wrap;word-break:break-all}html.gm .bl li{align-items:start}html.gm .bl .rn{margin-top:6px}html.gm .bl .up{margin-top:4px}html.gm .bl textarea:focus{background:rgba(255,250,235,.7);border-color:#c3a46b}
 /* settings */
 html.gm .set .sl{border-color:rgba(168,124,46,.3)}html.gm .sll{font-weight:700;color:#3a2a17}html.gm .sla{color:#a87c2e}
 html.gm .tg{background:#d8c294}html.gm .tg:checked{background:#8c2f25}
@@ -599,7 +599,7 @@ function render(){
  $('#nav').style.display='';renderNav();
  const xp=totalXP(),L=lvInfo(xp);$('#lvChip').textContent='Lv '+L.lv;
  const f={home:()=>GAME()?gameHome():SIMPLE()?simpleHome():home(),today:()=>GAME()?gameToday():SIMPLE()?simpleToday():todayV(),quest:questV,book:bookV,review:reviewV,graph:()=>GAME()?gameGraph():graphV(),quotes:quotesV,help:helpV,year:yearV,memo:memoV}[tab];
- $('#main').innerHTML=(SIMPLE()&&tab==='graph'?`<section class="card"><h2>ステータス<small>累計</small></h2>${radar(statTotals())}</section>`:'')+f();document.querySelectorAll('.lfi textarea,.sumta').forEach(autosize);
+ $('#main').innerHTML=(SIMPLE()&&tab==='graph'?`<section class="card"><h2>ステータス<small>累計</small></h2>${radar(statTotals())}</section>`:'')+f();document.querySelectorAll('.lfi textarea,.sumta,.bl textarea').forEach(autosize);
  if(tab==='home')placeHero();
  if(tab==='graph')drawCharts();
 }
