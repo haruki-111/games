@@ -465,7 +465,7 @@ function logV(){
 function setV(){
  return `<section class="card"><h2>何の勉強に使う?</h2><div class="chips">${Object.entries(MODES).map(([k,m])=>`<button class="chip ${(cfg.mode||'juken')===k?'on':''}" data-act="mode" data-v="${k}">${m.label}</button>`).join('')}</div><p class="sub" style="margin:8px 0 0">選んだ用途に合わせて、言葉や称号、おすすめの科目が変わります。記録はそのまま残ります。</p></section>
  <section class="card"><h2>あなたのこと</h2>
- <div class="lbl" style="margin-top:0">名前(ニックネーム)</div><input data-c="name" value="${esc(cfg.name)}" placeholder="例:はる"><div class="lbl">あなたは〇〇である(きょうの一番上に出ます)</div><input data-c="idn" value="${esc(cfg.idn||'')}" placeholder="勉強を頑張る人"></section>
+ <div class="lbl" style="margin-top:0">名前(ニックネーム)</div><input data-c="name" value="${esc(cfg.name)}" placeholder="ニックネームを入力"><div class="lbl">あなたは〇〇である(きょうの一番上に出ます)</div><input data-c="idn" value="${esc(cfg.idn||'')}" placeholder="勉強を頑張る人"></section>
  <section class="card"><h2>${MD().goalL}と試験日<small>いくつでも</small></h2>
  ${cfg.targets.map((tg,ti)=>`<div class="tg"><div class="row" style="flex-wrap:nowrap"><input data-tg="name" data-ti="${ti}" value="${esc(tg.name)}" placeholder="${MD().goalPh}"><button class="btn sm" data-act="fin" data-v="${tg.id}">締めくくる</button></div>
   ${(tg.exams||[]).map((x,i)=>`<div class="ex"><input data-tx="name" data-ti="${ti}" data-i="${i}" value="${esc(x.name)}" placeholder="試験の名前"><input type="date" data-tx="date" data-ti="${ti}" data-i="${i}" value="${esc(x.date)}"><button class="x" data-act="txDel" data-ti="${ti}" data-i="${i}" aria-label="削除">×</button></div>`).join('')}
