@@ -103,7 +103,7 @@ html.gm .pb i{background:linear-gradient(90deg,#a99a83,#e9dcc4)}
 .sll{font-size:14.5px;font-weight:500;flex:none}.slv{flex:1;text-align:right;font-size:13px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sla{color:var(--mute);font-size:18px}
 .tg{appearance:none;-webkit-appearance:none;width:46px;height:28px;padding:0;border-radius:999px;background:rgba(255,255,255,.12);border:0;position:relative;flex:none;cursor:pointer;transition:background .2s}.tg::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .2s}.tg:checked{background:#d9c4a0}.tg:checked::after{transform:translateX(18px)}
 /* global polish */
-html.gm main>*{animation:rise .5s cubic-bezier(.2,.8,.2,1) both}html.gm main>*:nth-child(2){animation-delay:.04s}html.gm main>*:nth-child(3){animation-delay:.08s}html.gm main>*:nth-child(4){animation-delay:.12s}html.gm main>*:nth-child(n+5){animation-delay:.16s}
+html.gm main>*{animation:rise .5s cubic-bezier(.2,.8,.2,1) both}html.gm main.still>*{animation:none}html.gm main>*:nth-child(2){animation-delay:.04s}html.gm main>*:nth-child(3){animation-delay:.08s}html.gm main>*:nth-child(4){animation-delay:.12s}html.gm main>*:nth-child(n+5){animation-delay:.16s}
 @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 html.gm .kpi{background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:16px;padding:12px 14px}html.gm .kpi b{font:300 28px/1.1 "Inter",sans-serif;color:#f4efe6}html.gm .kpi span{font-size:11.5px;color:var(--mute)}
 html.gm .datebar .px{font-family:"Shippori Mincho",serif;font-size:20px!important;font-weight:600}html.gm .datebar .nav{border-radius:12px;background:rgba(255,255,255,.05);border:1px solid var(--line)}
@@ -592,6 +592,7 @@ let prevTab='home',achSub='mine',tab='home',cur=today(),brainOpen=false,bookTab=
 const TABS=[['home','ホーム','M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z'],['today','きょう','M4 12l5 5L20 6'],['quest','クエスト','M5 21V4M5 4h11l-2 4 2 4H5'],['book','冒険の書','M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 5v16'],['review','振り返り','M4 20h4L19 9l-4-4L4 16zM13 7l4 4'],['graph','成長','M4 20V10M10 20V4M16 20v-7M22 20H2']];
 function renderNav(){$('#nav').innerHTML=TABS.map(t=>`<button data-act="tab" data-v="${t[0]}" class="${tab===t[0]?'on':''}"><svg viewBox="0 0 24 24"><path d="${t[2]}"/></svg>${t[1]}</button>`).join('')}
 
+let _lastTab=null;
 function render(){
  if(GAME()&&cfg.am.some(r=>r.brain)){cfg.am=cfg.am.filter(r=>!r.brain);cfg.pm=cfg.pm.filter(r=>!r.brain);saveCfg()}
  document.documentElement.classList.toggle('gm',GAME());
@@ -601,7 +602,9 @@ function render(){
  $('#nav').style.display='';renderNav();
  const xp=totalXP(),L=lvInfo(xp);$('#lvChip').textContent='Lv '+L.lv;
  const f={home:()=>GAME()?gameHome():SIMPLE()?simpleHome():home(),today:()=>GAME()?gameToday():SIMPLE()?simpleToday():todayV(),quest:questV,book:bookV,review:reviewV,graph:()=>GAME()?gameGraph():graphV(),quotes:quotesV,help:helpV,year:yearV,memo:memoV}[tab];
+ const _same=_lastTab===tab,_y=scrollY;$('#main').classList.toggle('still',_same);
  $('#main').innerHTML=(SIMPLE()&&tab==='graph'?`<section class="card"><h2>ステータス<small>累計</small></h2>${radar(statTotals())}</section>`:'')+f();document.querySelectorAll('.lfi textarea,.sumta,.bl textarea').forEach(autosize);
+ if(_same)scrollTo(0,_y);_lastTab=tab;
  if(tab==='home')placeHero();
  if(tab==='graph')drawCharts();
 }
@@ -1258,7 +1261,7 @@ document.addEventListener('submit',e=>{e.preventDefault();
  if(e.target.id==='todoH'){const v=$('#todoInH').value.trim();if(!v)return;updDay(today(),d=>{(d.todos=d.todos||[]).push({id:nid(),t:v,done:false})});render();const i=$('#todoInH');if(i)i.focus();return}
  if(e.target.id==='todoF'){const v=$('#todoIn').value.trim();if(!v)return;updDay(cur,d=>{(d.todos=d.todos||[]).push({id:nid(),t:v,done:false})});render();const i=$('#todoIn');if(i)i.focus()}
 });
-document.addEventListener('submit',e=>{const f=e.target;if(f.classList&&f.classList.contains('yadd')){e.preventDefault();const t=f.querySelector('input').value.trim();if(!t)return;yrSet(f.dataset.yk,a=>a.push({id:nid(),t,done:false}));render();const n=document.querySelector(`form.yadd[data-yk="${f.dataset.yk}"] input`);if(n)n.focus()}},true);
+document.addEventListener('submit',e=>{const f=e.target;if(f.classList&&f.classList.contains('yadd')){e.preventDefault();const t=f.querySelector('input').value.trim();if(!t)return;yrSet(f.dataset.yk,a=>a.push({id:nid(),t,done:false}));render();const n=document.querySelector(`form.yadd[data-yk="${f.dataset.yk}"] input`);if(n)n.focus({preventScroll:true})}},true);
 document.addEventListener('input',e=>{const t=e.target;if(t.id==='memoQ'){memoQ=t.value;const p=t.selectionStart;render();const n=$('#memoQ');if(n){n.focus();n.setSelectionRange(p,p)}return}if(t.dataset&&t.dataset.df){const k=t.dataset.df,v=t.value;updDay(cur,d=>{d.diary=d.diary||{};d.diary[k]=v.trim()?[v]:[]});autosize(t);return}if(t.dataset&&t.dataset.pf){const sc=t.dataset.pf,key=sc==='p'?period().key:PKEY(sc),Rr=clone(docs[key]||{});Rr[t.dataset.k]=t.value;put(key,Rr);autosize(t);return}if(t.dataset&&t.dataset.gk){t.style.setProperty('--p',t.value+'%');const v=t.parentNode.querySelector('.gpv');if(v)v.textContent=t.value+'%';return}if(t.dataset&&t.dataset.ag&&agD){agD[t.dataset.ag]=t.value;if(t.tagName==='TEXTAREA')autosize(t);return}
  if(t.dataset.gn){const i=+t.dataset.i;setArr(t.dataset.gn,'goalN',a=>{while(a.length<=i)a.push('');a[i]=t.value})}
  if(t.dataset.ls){const i=+t.dataset.i;setArr(t.dataset.ls,t.dataset.k,a=>{while(a.length<=i)a.push('');a[i]=t.value});autosize(t);if(t.dataset.ls==='p'&&t.dataset.k==='goal')syncPG(period().key)}
@@ -1338,7 +1341,7 @@ document.addEventListener('click',e=>{
  case 'pickY':{const d=parse(rvAt);let n=ymd(new Date(+v,d.getMonth(),1));if(n>today())n=today();rvAt=n;render();return}
  case 'pickM':{let n=v+'-01';if(n>today())n=today();rvAt=n;render();return}
  case 'pickW':rvAt=v;render();return;
- case 'lsAdd':{const sc=b.dataset.ls,k=b.dataset.k;setArr(sc,k,a=>{if(!a.length)a.push('');a.push('')});render();const L=document.querySelectorAll(`textarea[data-ls="${sc}"][data-k="${k}"]`);if(L.length)L[L.length-1].focus();return}
+ case 'lsAdd':{const sc=b.dataset.ls,k=b.dataset.k;setArr(sc,k,a=>{if(!a.length)a.push('');a.push('')});render();const L=document.querySelectorAll(`textarea[data-ls="${sc}"][data-k="${k}"]`);if(L.length)L[L.length-1].focus({preventScroll:true});return}
  case 'lsDel':{const sc=b.dataset.ls,k=b.dataset.k;setArr(sc,k,a=>a.splice(I,1));if(k==='goal'){setArr(sc,'goalM',a=>a.splice(I,1));setArr(sc,'goalN',a=>a.splice(I,1));if(sc==='p'){setArr(sc,'goalD',a=>a.splice(I,1));syncPG(period().key)}}render();return}
  case 'gm':{const sc=b.dataset.ls;setArr(sc,'goalM',a=>{while(a.length<=I)a.push('');a[I]=a[I]===v?'':v});
   if(sc==='p'){const on=getArr('p','goalM')[I]!=='';setArr('p','goalD',a=>{while(a.length<=I)a.push('');a[I]=on?(a[I]||today()):''});syncPG(period().key)}const y=scrollY;render();scrollTo(0,y);if(v==='3'&&getArr(sc,'goalM')[I]==='3')toast('目標達成!');return}
