@@ -127,6 +127,7 @@ html.gm .yck{width:28px;height:28px;min-height:28px;border-radius:50%;border:2px
 html.gm .yt{text-align:left;padding:10px 4px;min-height:48px}html.gm .yt span{font-size:15.5px;font-weight:600}html.gm .yt small{display:block;font-size:11.5px;color:#a87c2e}html.gm .yi.done .yt span{color:var(--mute);text-decoration:line-through;text-decoration-color:rgba(140,47,37,.6)}
 html.gm .msearch{margin:0 0 12px}html.gm .memos{display:grid;gap:10px}html.gm .memo{position:relative;display:grid;gap:3px;text-align:left;padding:14px 16px;border-radius:4px;background:#fbf5e4;border:1px solid #d8c294;box-shadow:0 6px 14px -10px rgba(60,40,10,.6)}html.gm .memo b{font-family:"Shippori Mincho B1",serif;font-weight:800;font-size:16px;padding-right:22px}html.gm .memo span{font-size:13.5px;color:#5b4a35;line-height:1.5}html.gm .memo small{font-size:11px;color:var(--mute)}html.gm .mpin{position:absolute;top:10px;right:12px;font-size:14px}
 html.gm .memota{min-height:45vh;font-size:16px;line-height:1.8;resize:vertical}
+html.gm .ycg{display:grid;gap:8px;margin-top:4px}html.gm .ycm{display:grid;grid-template-columns:38px minmax(0,1fr);gap:8px;align-items:start}html.gm .ycm>span{font-family:"Shippori Mincho B1",serif;font-weight:800;font-size:13px;color:#a87c2e;padding-top:7px}html.gm .ycm .chip{white-space:normal;text-align:left;line-height:1.45;height:auto;min-height:32px;padding:6px 10px}
 html.gm .faq{border-top:1px solid rgba(168,124,46,.3);padding:10px 0}html.gm .faq summary{cursor:pointer;font-weight:700;color:#3a2a17}html.gm .hs{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid rgba(168,124,46,.25)}html.gm .hn{flex:none;min-width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(#a33a2d,#7a251c);color:#f7e7c4;font-size:13px;font-weight:700}
 html.gm .ent{border-color:var(--line)}html.gm .chip.mini{border-radius:10px}
 html.gm .big,html.gm .daytot .big{font-family:"Inter","Noto Sans JP",system-ui,sans-serif;font-weight:700;color:#d9c4a0!important}
@@ -831,7 +832,10 @@ function gameToday(){const h=simpleToday(),rules=cfg.rules||[],d=dayDoc(cur);
  const ev=x.indexOf('夜 · ふりかえり');if(ev>=0){const e2=x.indexOf('</section>',ev)+10;x=x.slice(0,e2)+rvToday()+x.slice(e2)}return x}
 function sumField(sc,mode){const key=sc==='p'?period().key:PKEY(sc),v=(docs[key]||{}).sum||'',nm={w:'週',m:'月',y:'年'}[mode];
  return `<div class="lbl" style="margin-top:0">どんな${nm}だった?</div><textarea class="sumta ${mode==='w'?'':'long'}" data-pf="${sc}" data-k="sum" placeholder="${mode==='w'?'この1週間をひとことで':mode==='m'?'この1か月はどんな月だった?あったこと、感じたこと、変わったこと。自由に、長くてもOK':'この1年はどんな年だった?ゆっくり振り返って、思うままに書こう'}">${esc(v)}</textarea>`}
-function rankList(sc,N){const a=getArr(sc,'best');const rows=[];for(let i=0;i<N;i++)rows.push(a[i]||'');return `<div class="lbl">思い出 BEST ${N}</div><ol class="bl" style="padding:0">${rows.map((v,i)=>`<li class="rk${i<3?i+1:''}"><span class="rn">${i+1}</span><textarea rows="1" data-ls="${sc}" data-k="best" data-i="${i}" placeholder="${i===0?'いちばんの思い出':i+1+'位'}">${esc(v)}</textarea><span></span></li>`).join('')}</ol>`}
+function yrCands(sc,Y){const chosen=getArr(sc,'best').map(x=>String(x).trim());const G=[];
+ for(let m=1;m<=12;m++){const k='m-'+Y+'-'+String(m).padStart(2,'0'),L=txtL((docs[k]||{}).best).filter(x=>!chosen.includes(x.trim()));if(L.length)G.push([m,L])}
+ return G.length?`<div class="lbl">月の思い出 BEST 5 から選ぶ</div><div class="ycg">${G.map(([m,L])=>`<div class="ycm"><span>${m}月</span><div class="chips">${L.map(x=>`<button class="chip mini" data-act="bestPick" data-sc="${sc}" data-t="${esc(x)}">+ ${esc(x)}</button>`).join('')}</div></div>`).join('')}</div>`:`<p class="sub" style="margin:8px 0 0">月の振り返りで「思い出 BEST 5」を書くと、ここから選べるようになります。</p>`}
+function rankList(sc,N){const a=getArr(sc,'best');const rows=[];for(let i=0;i<N;i++)rows.push(a[i]||'');return `<div class="lbl">思い出 BEST ${N}</div><ol class="bl" style="padding:0">${rows.map((v,i)=>`<li class="rk${i<3?i+1:''}"><span class="rn">${i+1}</span><textarea rows="1" data-ls="${sc}" data-k="best" data-i="${i}" placeholder="${i===0?'いちばんの思い出':i+1+'位'}">${esc(v)}</textarea><span></span></li>`).join('')}</ol>${N===10?yrCands(sc,sc==='pyy'?yrSel():cur.slice(0,4)):''}`}
 function rvToday(){const d=parse(cur),out=[];
  const last=ymd(new Date(d.getFullYear(),d.getMonth()+1,0));
  const rank=rankList;const _r=(sc,N)=>{const a=getArr(sc,'best');const rows=[];for(let i=0;i<N;i++)rows.push(a[i]||'');return `<div class="lbl">思い出 BEST ${N}</div><ol class="bl" style="padding:0">${rows.map((v,i)=>`<li class="rk${i<3?i+1:''}"><span class="rn">${i+1}</span><textarea rows="1" data-ls="${sc}" data-k="best" data-i="${i}" placeholder="${i===0?'いちばんの思い出':i+1+'位'}">${esc(v)}</textarea><span></span></li>`).join('')}</ol>`};
@@ -1024,7 +1028,7 @@ function bestCard(P,days){const N=rvMode==='y'?10:5,a=getArr('p','best'),nm=rvMo
  return `<section class="card best"><div class="bh"><span>${P.label}</span><h2>思い出 BEST ${N}</h2><p>この${nm}をいちばん彩った瞬間を、順位をつけて残そう。</p></div>
  ${rows[0]?`<div class="b1"><span class="crown">No.1</span><b>${esc(rows[0])}</b></div>`:''}
  <ol class="bl">${rows.map((v,i)=>`<li class="rk${i<3?i+1:''}"><span class="rn">${i+1}</span><textarea rows="1" data-ls="p" data-k="best" data-i="${i}" placeholder="${i===0?'いちばんの思い出':i+1+'位'}">${esc(v)}</textarea>${i>0&&v?`<button class="up" data-act="bestUp" data-v="${i}" aria-label="順位を上げる">▲</button>`:'<span></span>'}</li>`).join('')}</ol>
- ${cand.length?`<div class="lbl">この${nm}の思い出から選ぶ</div><div class="chips">${cand.slice(0,24).map(x=>`<button class="chip mini" data-act="bestPick" data-t="${esc(x)}">+ ${esc(x.length>24?x.slice(0,24)+'…':x)}</button>`).join('')}</div>`:''}</section>`}
+ ${rvMode==='y'?`<div style="padding:0 16px 16px">${yrCands('p',P.a.slice(0,4))}</div>`:cand.length?`<div class="lbl">この${nm}の思い出から選ぶ</div><div class="chips">${cand.slice(0,24).map(x=>`<button class="chip mini" data-act="bestPick" data-t="${esc(x)}">+ ${esc(x.length>24?x.slice(0,24)+'…':x)}</button>`).join('')}</div>`:''}</section>`}
 function reviewV(){
  const P=period(),R=docs[P.key]||{},days=rangeDays(P.a,P.b);const pts=days.map(s=>dayPts(dayDoc(s)));
  const tot=sum(pts.map(p=>p.all)),act=pts.filter(p=>p.all>0).length,m=maxes();
@@ -1275,7 +1279,7 @@ document.addEventListener('click',e=>{
  case 'agPrev':agSave();agStep=Math.max(0,agStep-1);render();scrollTo(0,0);return;
  case 'agQuit':agStep=null;render();return;
  case 'agEnd':agStep=null;inDay=today();try{localStorage.setItem('lrpg_in',inDay)}catch(e){}tab='home';render();scrollTo(0,0);toast('人生ゲーム スタート!<small>今日からなりきって過ごそう</small>');return;
- case 'bestPick':{const N=rvMode==='y'?10:5,x=b.dataset.t;setArr('p','best',a=>{let i=0;while(i<N&&(a[i]||'').trim())i++;if(i<N){while(a.length<=i)a.push('');a[i]=x}});render();return}
+ case 'bestPick':{const sc=b.dataset.sc||'p',N=sc==='p'?(rvMode==='y'?10:5):sc==='pm'?5:10,x=b.dataset.t;setArr(sc,'best',a=>{let i=0;while(i<N&&(a[i]||'').trim())i++;if(i<N){while(a.length<=i)a.push('');a[i]=x}});{const y=scrollY;render();scrollTo(0,y)}return}
  case 'bestUp':{const i=+v;setArr('p','best',a=>{const t=a[i-1]||'';a[i-1]=a[i];a[i]=t});render();return}
  case 'memRand':{const M=allMems();if(!M.length)return;let i;do{i=Math.floor(Math.random()*M.length)}while(M.length>1&&i===memPick);memPick=i;memSpin++;render();return}
  case 'wipe':ask('記録・目標・思い出・設定をすべて消します。元に戻せません。先に「バックアップをコピー」しておくと安心です。',()=>setTimeout(()=>ask('本当にすべて消しますか?',wipeAll,'すべて消す'),50),'次へ');return;
