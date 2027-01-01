@@ -593,6 +593,9 @@ const TABS=[['home','ホーム','M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0
 function renderNav(){$('#nav').innerHTML=TABS.map(t=>`<button data-act="tab" data-v="${t[0]}" class="${tab===t[0]?'on':''}"><svg viewBox="0 0 24 24"><path d="${t[2]}"/></svg>${t[1]}</button>`).join('')}
 
 let _lastTab=null;
+function ensureVis(el){if(!el)return;const vv=window.visualViewport,vh=vv?vv.height:innerHeight,off=vv?vv.offsetTop:0,nav=$('#nav'),top=$('#top'),nb=nav&&nav.offsetParent!==null&&(!vv||vv.height>innerHeight*.75)?nav.offsetHeight:0,th=top?top.offsetHeight:0,r=el.getBoundingClientRect();
+ const bottom=off+vh-nb-60,topl=th+12;if(r.bottom>bottom)scrollBy({top:r.bottom-bottom,behavior:'smooth'});else if(r.top<topl)scrollBy({top:r.top-topl,behavior:'smooth'})}
+if(window.visualViewport)visualViewport.addEventListener('resize',()=>{const a=document.activeElement;if(a&&/TEXTAREA|INPUT/.test(a.tagName))setTimeout(()=>ensureVis(a),60)});
 function render(){
  if(GAME()&&cfg.am.some(r=>r.brain)){cfg.am=cfg.am.filter(r=>!r.brain);cfg.pm=cfg.pm.filter(r=>!r.brain);saveCfg()}
  document.documentElement.classList.toggle('gm',GAME());
@@ -1261,7 +1264,7 @@ document.addEventListener('submit',e=>{e.preventDefault();
  if(e.target.id==='todoH'){const v=$('#todoInH').value.trim();if(!v)return;updDay(today(),d=>{(d.todos=d.todos||[]).push({id:nid(),t:v,done:false})});render();const i=$('#todoInH');if(i)i.focus();return}
  if(e.target.id==='todoF'){const v=$('#todoIn').value.trim();if(!v)return;updDay(cur,d=>{(d.todos=d.todos||[]).push({id:nid(),t:v,done:false})});render();const i=$('#todoIn');if(i)i.focus()}
 });
-document.addEventListener('submit',e=>{const f=e.target;if(f.classList&&f.classList.contains('yadd')){e.preventDefault();const t=f.querySelector('input').value.trim();if(!t)return;yrSet(f.dataset.yk,a=>a.push({id:nid(),t,done:false}));render();const n=document.querySelector(`form.yadd[data-yk="${f.dataset.yk}"] input`);if(n)n.focus({preventScroll:true})}},true);
+document.addEventListener('submit',e=>{const f=e.target;if(f.classList&&f.classList.contains('yadd')){e.preventDefault();const t=f.querySelector('input').value.trim();if(!t)return;yrSet(f.dataset.yk,a=>a.push({id:nid(),t,done:false}));render();const n=document.querySelector(`form.yadd[data-yk="${f.dataset.yk}"] input`);if(n){n.focus({preventScroll:true});requestAnimationFrame(()=>ensureVis(n))}}},true);
 document.addEventListener('input',e=>{const t=e.target;if(t.id==='memoQ'){memoQ=t.value;const p=t.selectionStart;render();const n=$('#memoQ');if(n){n.focus();n.setSelectionRange(p,p)}return}if(t.dataset&&t.dataset.df){const k=t.dataset.df,v=t.value;updDay(cur,d=>{d.diary=d.diary||{};d.diary[k]=v.trim()?[v]:[]});autosize(t);return}if(t.dataset&&t.dataset.pf){const sc=t.dataset.pf,key=sc==='p'?period().key:PKEY(sc),Rr=clone(docs[key]||{});Rr[t.dataset.k]=t.value;put(key,Rr);autosize(t);return}if(t.dataset&&t.dataset.gk){t.style.setProperty('--p',t.value+'%');const v=t.parentNode.querySelector('.gpv');if(v)v.textContent=t.value+'%';return}if(t.dataset&&t.dataset.ag&&agD){agD[t.dataset.ag]=t.value;if(t.tagName==='TEXTAREA')autosize(t);return}
  if(t.dataset.gn){const i=+t.dataset.i;setArr(t.dataset.gn,'goalN',a=>{while(a.length<=i)a.push('');a[i]=t.value})}
  if(t.dataset.ls){const i=+t.dataset.i;setArr(t.dataset.ls,t.dataset.k,a=>{while(a.length<=i)a.push('');a[i]=t.value});autosize(t);if(t.dataset.ls==='p'&&t.dataset.k==='goal')syncPG(period().key)}
@@ -1341,7 +1344,7 @@ document.addEventListener('click',e=>{
  case 'pickY':{const d=parse(rvAt);let n=ymd(new Date(+v,d.getMonth(),1));if(n>today())n=today();rvAt=n;render();return}
  case 'pickM':{let n=v+'-01';if(n>today())n=today();rvAt=n;render();return}
  case 'pickW':rvAt=v;render();return;
- case 'lsAdd':{const sc=b.dataset.ls,k=b.dataset.k;setArr(sc,k,a=>{if(!a.length)a.push('');a.push('')});render();const L=document.querySelectorAll(`textarea[data-ls="${sc}"][data-k="${k}"]`);if(L.length)L[L.length-1].focus({preventScroll:true});return}
+ case 'lsAdd':{const sc=b.dataset.ls,k=b.dataset.k;setArr(sc,k,a=>{if(!a.length)a.push('');a.push('')});render();const L=document.querySelectorAll(`textarea[data-ls="${sc}"][data-k="${k}"]`);if(L.length){const el=L[L.length-1];el.focus({preventScroll:true});requestAnimationFrame(()=>ensureVis(el))}return}
  case 'lsDel':{const sc=b.dataset.ls,k=b.dataset.k;setArr(sc,k,a=>a.splice(I,1));if(k==='goal'){setArr(sc,'goalM',a=>a.splice(I,1));setArr(sc,'goalN',a=>a.splice(I,1));if(sc==='p'){setArr(sc,'goalD',a=>a.splice(I,1));syncPG(period().key)}}render();return}
  case 'gm':{const sc=b.dataset.ls;setArr(sc,'goalM',a=>{while(a.length<=I)a.push('');a[I]=a[I]===v?'':v});
   if(sc==='p'){const on=getArr('p','goalM')[I]!=='';setArr('p','goalD',a=>{while(a.length<=I)a.push('');a[I]=on?(a[I]||today()):''});syncPG(period().key)}const y=scrollY;render();scrollTo(0,y);if(v==='3'&&getArr(sc,'goalM')[I]==='3')toast('目標達成!');return}
