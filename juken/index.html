@@ -280,7 +280,7 @@ const TITLES=[[0,'受験見習い'],[3,'駆け出し受験生'],[10,'努力の�
 const TITLES_G=[[0,'見習いの挑戦者'],[3,'駆け出しの挑戦者'],[10,'努力の挑戦者'],[25,'鉄の挑戦者'],[45,'合格の挑戦者'],[70,'合格請負人'],[100,'学びの覇者']];
 const MODES={
  juken:{label:'大学受験',goalL:'志望校',goalPh:'例:◯◯大学 経済学部',exPh:'例:共通テスト、第一志望の個別試験など。日付は受験票や大学の発表で確認してください。',subj:['英語','数学','国語','理科','社会'],mock:'模試',mockPh:'例:第3回 全統模試',judge:'志望校の判定',done:'受験おつかれさま!',period:'受験期',titles:TITLES},
- cert:{label:'資格試験',goalL:'目指す資格',goalPh:'例:日商簿記2級、TOEIC 800点',exPh:'例:簿記2級の本試験、TOEICの受験日など。日付は試験の公式サイトで確認してください。',subj:['テキスト','問題集','過去問','暗記','模試'],mock:'模試・過去問',mockPh:'例:過去問 第165回',judge:'合格判定',done:'試験おつかれさま!',period:'試験勉強',titles:TITLES_G},
+ cert:{label:'資格試験',goalL:'目指す資格',goalPh:'例:日商簿記2級、TOEIC 700点',exPh:'例:簿記2級の本試験、TOEICの受験日など。日付は試験の公式サイトで確認してください。',subj:['テキスト','問題集','過去問','暗記','模試'],mock:'模試・過去問',mockPh:'例:過去問 第165回',judge:'合格判定',done:'試験おつかれさま!',period:'試験勉強',titles:TITLES_G},
  univ:{label:'大学の勉強',goalL:'目標',goalPh:'例:GPA3.0以上、全単位取得',exPh:'例:前期の期末試験、レポートの締め切りなど。',subj:['講義の復習','課題・レポート','試験勉強','語学','資格'],mock:'小テスト・試験',mockPh:'例:統計学 中間試験',judge:'評価',done:'試験おつかれさま!',period:'試験期間',titles:TITLES_G},
  other:{label:'その他の勉強',goalL:'目標',goalPh:'例:プログラミングを身につける',exPh:'例:検定、発表会など。',subj:['インプット','アウトプット','復習'],mock:'テスト',mockPh:'例:確認テスト',judge:'評価',done:'おつかれさま!',period:'勉強',titles:TITLES_G}};
 const MD=()=>MODES[cfg.mode]||MODES.juken;

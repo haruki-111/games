@@ -442,24 +442,12 @@ const clone=o=>JSON.parse(JSON.stringify(o));
 const sum=a=>a.reduce((x,y)=>x+(+y||0),0);
 
 const DEF={name:'プレイヤー',
- main:{name:'自信(オーラ)のある人間になる',desc:'人生の軸:成長・経験・楽しさ'},
+ main:{name:'',desc:''},
  stats:[
-  {id:'s1',name:'外見・健康',desc:'筋トレ、ヘアセット、スキンケア、服、睡眠、姿勢など'},
-  {id:'s2',name:'知識・知性',desc:'大学の勉強、資格、頭など'},
-  {id:'s3',name:'人間関係・コミュ力',desc:'話しかける、コミュ力研究、遊びに誘う、話す機会、自分の考えを伝えるなど'},
-  {id:'s4',name:'経済力・仕事',desc:'スキル、ビジネス研究、投資など'},
-  {id:'s5',name:'経験・環境',desc:'新しい場所・活動・人、やりたいことリスト、旅行やイベントなど'},
-  {id:'s6',name:'精神力・人間性',desc:'自分の行動を自分で決断、PDCA、褒める、余裕と自信など'}],
- subs:[
-  {id:'q1',name:'主体的に行動する',desc:''},{id:'q2',name:'自分の意思を持つ',desc:''},
-  {id:'q3',name:'余裕を持つ',desc:''},{id:'q4',name:'興味・好奇心を持つ',desc:'気になったことは興味リストへ'},{id:'q5',name:'本気で努力する',desc:''}],
- subsubs:[
-  {id:'x1',name:'コミュ力',goal:'話してて面白いと思わせる',action:'コミュ力を研究して実践、積極的に人と関わる'},
-  {id:'x2',name:'大学の勉強',goal:'GPAを下げない、ITなど専門に詳しくなる',action:'授業を聞く、テスト前に計画的に勉強、論文や本を読む'},
-  {id:'x3',name:'資格',goal:'TOEIC、簿記、基本情報、アクチュアリー(取れるものだけ)',action:'朝や暇な時間に集中し、目的意識を持ってアウトプット重視で勉強'},
-  {id:'x4',name:'お金',goal:'バイト以外で月5万',action:'noteなど何か始める'},
-  {id:'x5',name:'かるた',goal:'1年のうちにC級',action:'意識して練習、PDCA'},
-  {id:'x6',name:'遊び',goal:'楽しむ',action:'やりたいことを考えてやる、人を誘う'}],
+  {id:'s1',name:'健康',desc:''},{id:'s2',name:'知識',desc:''},{id:'s3',name:'人間関係',desc:''},
+  {id:'s4',name:'お金・仕事',desc:''},{id:'s5',name:'経験',desc:''},{id:'s6',name:'心',desc:''}],
+ subs:[],
+ subsubs:[],
  am:[],
  pm:[],
  brain:[{id:'b1',name:'記憶力'},{id:'b2',name:'理解力'},{id:'b3',name:'思考力'},{id:'b4',name:'発想力'},{id:'b5',name:'応用力'},{id:'b6',name:'判断力'},{id:'b7',name:'学習力'}]
@@ -470,7 +458,7 @@ const AXC=['#1f9e66','#2f7fe0','#ff6a3d'];
 DEF.titles=[[0,'見習い冒険者'],[5,'駆け出しの冒険者'],[15,'一人前の冒険者'],[30,'熟練の冒険者'],[50,'勇者見習い'],[75,'勇者'],[100,'伝説の勇者'],[150,'人生の覇者'],[200,'生ける伝説']].map(([lv,name],i)=>({id:'t'+i,lv,name}));
 const SC=['#ff6a3d','#2f7fe0','#e0489b','#d9a21b','#1fb5c9','#8b5cf6'];
 const CAT=[['gp','目標','#a87c2e'],['td','ToDo','#3c5a7a'],['id','なりきり','#5be08f'],['st','ステータス','#1f9e66'],['sq','サブクエスト','#e8582c'],['ss','サブサブクエスト','#2f7fe0'],['rt','ルーティン','#d9a21b'],['gl','今日の目標','#8b5cf6'],['pg','週・月・年の目標','#c2410c']];
-const MSGS=['完璧じゃなくていい。昨日より1ミリ前へ。','+1だって立派な経験値。','休んだ日も冒険の一部。また今日から。','楽しんだ人が、いちばん強くなる。','小さな選択を自分で決める。それがオーラになる。','記録し忘れた日は、あとから付ければいい。','今日の「やってみた」が、未来の実績になる。'];
+const MSGS=['完璧じゃなくていい。昨日より1ミリ前へ。','+1だって立派な経験値。','休んだ日も冒険の一部。また今日から。','楽しんだ人が、いちばん強くなる。','小さな選択を自分で決める。それが自分らしさになる。','記録し忘れた日は、あとから付ければいい。','今日の「やってみた」が、未来の実績になる。'];
 
 const KINDS=['興味を持ったこと','知りたいこと','挑戦したいこと'];
 const LCAT=['仕事・お金','人間関係','健康・からだ','経験・挑戦','学び・成長','生き方','その他'];
@@ -701,7 +689,7 @@ function gameBoard(){const G=Object.keys(docs).filter(k=>k.startsWith('goal-')&&
  return `<section class="card board"><h2 class="px">人生ゲーム</h2>
   <div class="gr idr"><div class="gl"><span>なりきる人</span><b style="color:#5be08f">▶ プレイヤー</b></div><div class="gv">わたしは <b>${esc(cfg.identity||'(まだ決めていない)')}</b></div><button class="gedit" data-act="gmIdn" aria-label="なりきる人を編集">✎</button></div>
   ${row('#ff5d5d','アンチビジョン','ゲームオーバー(敗北条件)',cfg.anti?`<div class="gv" style="white-space:pre-wrap">${esc(cfg.anti)}</div>`:'<div class="gv sub">こうはなりたくない自分を書こう</div>','gmAnti')}
-  ${row('#f2c14e','ビジョン','勝利条件',`<div class="gv" style="white-space:pre-wrap">${esc(cfg.vision||cfg.main.name||'')}</div>`,'gmVision')}
+  ${row('#f2c14e','ビジョン','勝利条件',`<div class="gv" style="white-space:pre-wrap">${esc(cfg.vision||'')}</div>`,'gmVision')}
   ${row('#5aaaff','1年目標','メインミッション',G.length?`<div class="gv">${G.map(g=>`・${esc(g.title)}${g.prog?` <span class="sub">${g.prog}%</span>`:''}`).join('<br>')}</div>`:'<div class="gv sub">下の「メインミッション」から追加</div>','')}
   ${row('#ff9a3d','1ヶ月プロジェクト','ボス戦',bossBar(),'')}
   ${row('#5be08f','毎日の行動','デイリークエスト',`<div class="gv">ルーティン ${rtd}/${rt.length}${(d.todos||[]).length?` · ToDo ${(d.todos||[]).filter(x=>x.done).length}/${(d.todos||[]).length}`:''}</div><button class="btn sm" data-act="tab" data-v="today">今日を進める</button>`,'')}
@@ -739,11 +727,11 @@ function agView(){const n=AGQ.length,st=agStep,tot=n+1,bar=`<div class="hp ag"><
  if(st===n)return `<section class="card board gate">${bar}<div class="sub">なりきる人を決める</div><h2 class="q">あなたは、どんな人になりきりますか?</h2>
   <p class="sub">⑧の答えを、一言の「わたしは〇〇な人」にしよう。今日からこの人のフリをして生きます。</p>
   ${agD.q8?`<div class="gr"><div class="gl"><span>⑧の答え</span></div><div class="gv" style="white-space:pre-wrap">${esc(agD.q8)}</div></div>`:''}
-  <div class="row" style="flex-wrap:nowrap;align-items:center;margin-top:10px;gap:6px"><span>わたしは</span><input class="agin" data-ag="idn" value="${esc(agD.idn)}" placeholder="自信を持って挑戦し続ける人"></div>${nav('完成')}</section>`;
+  <div class="row" style="flex-wrap:nowrap;align-items:center;margin-top:10px;gap:6px"><span>わたしは</span><input class="agin" data-ag="idn" value="${esc(agD.idn)}" placeholder="毎日少しずつ挑戦し続ける人"></div>${nav('完成')}</section>`;
  if(false)return `<section class="card board gate">${bar}<div class="sub">目標を立てる</div><h2 class="q">その人として、目標を立てよう</h2>
   <label class="glab">明日の目標(デイリー)</label><input class="agin" data-ag="tm" value="${esc(agD.tm)}" placeholder="例:朝7時に起きて30分勉強する">
   <label class="glab">今月の目標(ボス戦)</label><input class="agin" data-ag="mo" value="${esc(agD.mo)}" placeholder="例:簿記3級の過去問を全部解く">
-  <label class="glab">1年の目標(メインミッション)</label><input class="agin" data-ag="yr" value="${esc(agD.yr)}" placeholder="例:TOEIC 800点">
+  <label class="glab">1年の目標(メインミッション)</label><input class="agin" data-ag="yr" value="${esc(agD.yr)}" placeholder="例:TOEIC 700点">
   <p class="sub">書かなくても先に進めます。あとでホームから変えられます。</p>${nav('完成')}</section>`;
  return `<section class="card board gate"><h2 class="px">冒険の準備ができた</h2><p class="idn">わたしは<br><b>${esc(cfg.identity||'')}</b></p>
   <p class="gate-s">⑤の答えをゲームオーバーに、⑦の答えを勝利条件にセットしました。<br>ここからは、この人のフリをして過ごそう。</p>
@@ -777,7 +765,7 @@ function yrList(Y,k,title,ph,empty){const L=((docs['yr-'+Y]||{})[k])||[],dn=L.fi
  ${L.length>1?`<div class="pb" style="margin:0 0 10px"><i style="width:${Math.round(dn/L.length*100)}%"></i></div>`:''}
  <div class="yl">${L.map((x,i)=>`<div class="yi ${x.done?'done':''}"><button class="yck" data-act="yrTg" data-k="${k}" data-i="${i}" aria-label="${x.done?'未完了に戻す':'できた'}">${x.done?'✓':''}</button><button class="yt" data-act="yrEd" data-k="${k}" data-i="${i}"><span>${esc(x.t)}</span>${x.done&&x.dd?`<small>${esc(x.dd.replace(/-/g,'.'))} 達成</small>`:''}</button></div>`).join('')||`<p class="sub" style="margin:0 0 8px">${empty}</p>`}</div>
  <form class="row yadd" data-yk="${k}" style="flex-wrap:nowrap;margin-top:10px"><input name="t" placeholder="${ph}" autocomplete="off"><button class="btn pri">追加</button></form></section>`}
-const WC=[['g','成長系','できるようになりたいこと・身につけたいこと','例:TOEIC 800点'],['e','経験系','行きたい場所・体験したいこと・会いたい人','例:一人旅に行く']];
+const WC=[['g','成長系','できるようになりたいこと・身につけたいこと','例:TOEIC 700点'],['e','経験系','行きたい場所・体験したいこと・会いたい人','例:一人旅に行く']];
 function wishCard(Y){const L=((docs['yr-'+Y]||{}).wish)||[],dn=L.filter(x=>x.done).length;
  const item=(x,i)=>`<div class="yi ${x.done?'done':''}"><button class="yck" data-act="yrTg" data-k="wish" data-i="${i}" aria-label="${x.done?'未完了に戻す':'できた'}">${x.done?'✓':''}</button><button class="yt" data-act="yrEd" data-k="wish" data-i="${i}"><span>${esc(x.t)}</span>${x.done&&x.dd?`<small>${esc(x.dd.replace(/-/g,'.'))} 達成</small>`:''}</button></div>`;
  const grp=(c,lab,desc,ph)=>{const I=L.map((x,i)=>[x,i]).filter(([x])=>(x.c||'')===c);return `<div class="wg wg-${c}"><p class="sub" style="margin:0 0 6px;font-size:12px">${desc}</p>
@@ -794,7 +782,7 @@ function yearV(){const Y=yrSel(),ty=today().slice(0,4),Ld=docs['yr-'+Y]||{},L1=L
  <section class="gh yh"><div class="yrnav"><button data-act="yrMv" data-v="-1" aria-label="前の年">‹</button><div><small>THE YEAR OF</small><b>${Y}</b></div><button data-act="yrMv" data-v="1" aria-label="次の年">›</button></div>
   <div class="yst"><div><b>${dn}</b><small>叶えた</small></div><div><b>${all.length}</b><small>書いた</small></div><div><b>${left!==null?left:'—'}</b><small>${left!==null?'今年の残り日数':Y>ty?'まだ始まっていない':'終わった年'}</small></div></div>
   ${Y!==ty?`<button class="yback" data-act="yrMv" data-v="0">今年に戻る</button>`:''}</section>
- ${yrList(Y,'goals',Y+'年の目標','例:TOEIC 800点を取る','今年かならず叶えたいことを書こう。')}
+ ${yrList(Y,'goals',Y+'年の目標','例:TOEIC 700点を取る','今年かならず叶えたいことを書こう。')}
  ${wishCard(Y)}
  <section class="card yrv"><h2>${Y}年の振り返り<small>${Y===ty?'年末にゆっくり':Y<ty?'':'まだ先'}</small></h2>
   ${sumField('pyy','y')}${rankList('pyy',10)}
@@ -955,7 +943,7 @@ function goalsCard(){
   ${act.length?act.map(g=>{const pr=Math.max(0,Math.min(100,+g.prog||0));return `<div class="gl"><div class="gt"><b>${esc(g.title)}</b><div class="sub">${g.due?`期限 ${esc(g.due.replace(/-/g,'/'))} · <span style="color:${g.due<t?'#e5484d':'var(--acc)'}">${left(g.due)}</span>`:'期限なし'}${g.note?' · '+esc(g.note):''}</div>
    ${pr?`<div class="row" style="flex-wrap:nowrap;gap:8px;margin-top:6px"><div class="meter" style="flex:1"><i style="width:${pr}%;background:var(--acc)"></i></div><span class="px" style="font-size:14px">${pr}%</span></div>`:''}</div>
    <div class="ops" style="display:flex;gap:4px"><button class="btn sm" data-act="gEd" data-v="${g.k}">編集</button><button class="btn sm pri" data-act="gDone" data-v="${g.k}">達成</button></div></div>`}).join(''):
-   `<p class="sub" style="margin-top:0">今いちばん叶えたい、はっきりした目標を書こう。</p><div class="chips">${['TOEIC 800点','かるたC級'].map(x=>`<button class="chip mini" data-act="gEd" data-v="" data-t="${x}">+ ${x}</button>`).join('')}</div>`}
+   `<p class="sub" style="margin-top:0">今いちばん叶えたい、はっきりした目標を書こう。</p><div class="chips">${['TOEIC 700点','筋トレを続ける'].map(x=>`<button class="chip mini" data-act="gEd" data-v="" data-t="${x}">+ ${x}</button>`).join('')}</div>`}
   <button class="btn sm" style="margin-top:10px" data-act="gEd" data-v="">+ 目標を追加</button></section>`}
 /* ---- QUEST mgmt ---- */
 const LISTS={subs:['サブクエスト','意識すること',[['name','名前'],['desc','メモ','ta']]],subsubs:['サブサブクエスト','具体的な取り組み',[['name','名前'],['goal','目標','ta'],['action','行動','ta']]],stats:['ステータス','6つの能力',[['name','名前'],['desc','内容','ta']]],am:['朝ルーティン','1つ1点',[['name','名前']]],pm:['夜ルーティン','1つ1点',[['name','名前']]],brain:['頭の訓練','「頭」ルーティンの中身',[['name','名前']]],titles:['称号','到達レベルで変わる',[['lv','到達レベル','number'],['name','称号']]],axes:['人生の軸','毎日+1〜+3(経験値には入らない)',[['name','名前']]]};
@@ -963,7 +951,7 @@ function questV(){let h=questV0();for(const t of ['表示モード','人生ゲ�
 function gameSettings(){const pv=(x,n=40)=>x?esc(x.length>n?x.slice(0,n)+'…':x):'<span class="sub">未設定</span>';
  const row=(l,v,act)=>`<button class="sl" data-act="${act}"><span class="sll">${l}</span><span class="slv">${v}</span><span class="sla">›</span></button>`;
  return `<section class="card set"><h2>人生ゲーム</h2>
- ${row('なりたい人',pv(cfg.identity),'gmIdn')}${row('アンチビジョン',pv(cfg.anti),'gmAnti')}${row('ビジョン',pv(cfg.vision||cfg.main.name),'gmVision')}${row('制約',(cfg.rules||[]).length?(cfg.rules.length+'個'):pv(''),'gmRules')}${row('8つの質問',cfg.ag&&cfg.ag.done?'答えを見る':'まだ','agShow')}${row('プレイヤー名',esc(cfg.name),'edName')}
+ ${row('なりたい人',pv(cfg.identity),'gmIdn')}${row('アンチビジョン',pv(cfg.anti),'gmAnti')}${row('ビジョン',pv(cfg.vision),'gmVision')}${row('制約',(cfg.rules||[]).length?(cfg.rules.length+'個'):pv(''),'gmRules')}${row('8つの質問',cfg.ag&&cfg.ag.done?'答えを見る':'まだ','agShow')}${row('プレイヤー名',esc(cfg.name),'edName')}
  <label class="sl"><span class="sll">毎日「今日のわたし」を出す</span><span class="slv"></span><input type="checkbox" class="tg" data-act="splashTg" ${cfg.noSplash?'':'checked'}></label></section>`}
 function wipeAll(){for(const k of Object.keys(docs))del(k);cfg=C();agStep=null;agD=null;inDay=null;memPick=-1;try{localStorage.removeItem('lrpg_in')}catch(e){}tab='home';cur=today();render();scrollTo(0,0);toast('すべて消しました<small>新しい冒険を始めよう</small>')}
 function questV0(){
@@ -1329,8 +1317,8 @@ document.addEventListener('click',e=>{
  case 'gProg':{const g=docs[v];if(!g)return;if((+g.prog||0)>=100){toast('100%です<small>「達成」を押そう</small>');return}const np=Math.min(100,(+g.prog||0)+10);put(v,{...g,prog:np});render();toast(np>=100?'100%!<small>「達成」を押すと +20pt</small>':esc(g.title)+' '+np+'%');return}
  case 'agRedo':close();agStart();render();scrollTo(0,0);return;
  case 'splashTg':cfg.noSplash=!b.checked;saveCfg();return;
- case 'gmIdn':modal('なりきる人',[{k:'i',l:'わたしは〇〇な人(例:自信を持って挑戦し続ける人)',v:cfg.identity||''}],o=>{cfg.identity=o.i;saveCfg()});return;
- case 'gmVision':modal('ビジョン(勝利条件)',[{k:'v',l:'3年後の理想の1日・叶えたい人生',t:'ta',v:cfg.vision||cfg.main.name||''}],o=>{cfg.vision=o.v;saveCfg()});return;
+ case 'gmIdn':modal('なりきる人',[{k:'i',l:'わたしは〇〇な人(例:毎日少しずつ挑戦し続ける人)',v:cfg.identity||''}],o=>{cfg.identity=o.i;saveCfg()});return;
+ case 'gmVision':modal('ビジョン(勝利条件)',[{k:'v',l:'3年後の理想の1日・叶えたい人生',t:'ta',v:cfg.vision||''}],o=>{cfg.vision=o.v;saveCfg()});return;
  case 'idScore':updDay(cur,d=>{const n=+v;if(d.idt!=null&&+d.idt===n)delete d.idt;else d.idt=n});{const y=scrollY;render();scrollTo(0,y)}return;
  case 'gmAnti':modal('アンチビジョン(ゲームオーバー)',[{k:'a',l:'こうはなりたくない自分。具体的に書くほど効きます(例:言い訳ばかりで何も挑戦しない人)',t:'ta',v:cfg.anti||''}],o=>{cfg.anti=o.a;saveCfg()});return;
  case 'gmRules':modal('制約(自分ルール)',[{k:'r',l:'1行に1つ(例:夜12時以降はスマホを触らない)',t:'ta',v:(cfg.rules||[]).map(x=>x.t).join('\n')}],o=>{const old=cfg.rules||[];cfg.rules=o.r.split('\n').map(x=>x.trim()).filter(Boolean).map(t=>old.find(x=>x.t===t)||{id:'u'+nid(),t});saveCfg()});return;
@@ -1382,7 +1370,7 @@ document.addEventListener('click',e=>{
  case 'gr':grRange=+v;render();return;
  case 'mClose':close();return;
  case 'gEd':{const k=v||'goal-'+nid(),g=docs[k]||{title:b.dataset.t||''};
-  modal(v?'目標を編集':'目標を追加',[{k:'title',l:'目標(例:TOEIC 800点)',v:g.title},{k:'due',l:'いつまでに(自分で決める)',t:'date',v:g.due||''},{k:'prog',l:'進み具合 %(0〜100、なくてもOK)',t:'number',v:g.prog||''},{k:'note',l:'メモ(今のスコア、次の一歩など)',v:g.note||''}],
+  modal(v?'目標を編集':'目標を追加',[{k:'title',l:'目標(例:TOEIC 700点)',v:g.title},{k:'due',l:'いつまでに(自分で決める)',t:'date',v:g.due||''},{k:'prog',l:'進み具合 %(0〜100、なくてもOK)',t:'number',v:g.prog||''},{k:'note',l:'メモ(今のスコア、次の一歩など)',v:g.note||''}],
    o=>{if(!o.title)return false;put(k,{...g,title:o.title,due:o.due,prog:Math.max(0,Math.min(100,Math.round(+o.prog)||0)),note:o.note,c:g.c||Date.now()})},
    v?{l:'削除',fn:()=>ask('この目標を削除しますか?',()=>del(k))}:null);return}
  case 'gDone':{const g=docs[v];if(!g)return;ask(`「${g.title}」を達成しましたか?自分の実績に記録されます。`,()=>{put(v,{...g,done:true,doneDate:today(),prog:100});if(v.startsWith('goal-'))updDay(today(),d=>{d.gp=d.gp||{};d.gp[v+':done']=20});put('ach-'+nid(),{date:today(),title:g.title+' 達成!',note:g.note||'',c:Date.now()});setTimeout(()=>toast('目標達成! +20pt<small>'+esc(g.title)+'</small>'),80)},'達成した!');return}
