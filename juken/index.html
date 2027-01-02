@@ -247,6 +247,7 @@ main>*{animation:rise .5s cubic-bezier(.2,.8,.2,1) both}main>*:nth-child(2){anim
 @keyframes idin{from{opacity:0}to{opacity:1}}@keyframes idout{to{opacity:0;visibility:hidden}}
 @keyframes idglow{from{text-shadow:0 2px 0 rgba(0,0,0,.5),0 0 20px rgba(233,201,119,.2)}to{text-shadow:0 2px 0 rgba(0,0,0,.5),0 0 40px rgba(233,201,119,.45)}}
 @keyframes idblink{50%{opacity:.35}}
+.sjg{display:grid;gap:6px;margin-bottom:10px}.sjg>span{font-size:12.5px;font-weight:700;color:#a87c2e;font-family:'Shippori Mincho B1',serif}
 </style>
 
 <nav id="nav"></nav>
@@ -301,6 +302,8 @@ async function flush(k){if(!base){if(db===false)pending.delete(k);return}
  try{setSync('保存中…');const r=db.doc(base+'/'+k);if(docs[k]===undefined)await r.delete();else await r.set(docs[k]);setSync('クラウドに保存済み')}
  catch(e){setSync('保存エラー(端末には保存済み)')}finally{pending.delete(k)}}
 const saveCfg=()=>put('cfg',cfg);
+const tgSubj=tg=>Array.isArray(tg.subj)?tg.subj:cfg.subjects;
+const allSubj=()=>cfg.targets&&cfg.targets.length?[...new Set(cfg.targets.flatMap(tgSubj))]:cfg.subjects;
 const dayDoc=s=>docs['d-'+s]||{};
 function updDay(s,fn){const d=clone(dayDoc(s));fn(d);put('d-'+s,d)}
 const dayKeys=()=>Object.keys(docs).filter(k=>k.startsWith('d-')).map(k=>k.slice(2)).sort();
@@ -380,7 +383,7 @@ function night(d,plan,tgt,doneN,now){
  return `<section class="card phase ${now?'now':''}"><h2>夜 · 今日のふりかえり ${now?'<span class="tag">いま</span>':''}<small>2分でOK</small></h2>
  <button class="minbtn ${d.minOK?'on':''}" data-act="minok"><span class="box">${d.minOK?'✓':''}</span><span>最低ラインはクリアした<small>${cfg.minLine?esc(cfg.minLine):'せっていで最低ラインを決められます'}</small></span></button>
  <div class="lbl">勉強した時間 <span>(目標 ${hm(tgt)}${d.min?` · ${Math.round((d.min||0)/Math.max(1,tgt)*100)}%`:''})</span></div>${timeBox('min',d.min||0,'勉強時間')}
- <div class="lbl">やった科目</div><div class="chips">${cfg.subjects.map(s=>`<button class="chip ${(d.subj||{})[s]?'on':''}" data-act="sj" data-v="${esc(s)}">${esc(s)}</button>`).join('')}</div>
+ <div class="lbl">やった科目</div>${(()=>{const chip=s=>`<button class="chip ${(d.subj||{})[s]?'on':''}" data-act="sj" data-v="${esc(s)}">${esc(s)}</button>`;const T=cfg.targets||[];if(T.length<=1){const L=T.length?tgSubj(T[0]):cfg.subjects;return L.length?`<div class="chips">${L.map(chip).join('')}</div>`:'<p class="sub" style="margin:0">「せってい」の目標のところで、やった科目を書けます。</p>'}return T.map(tg=>{const L=tgSubj(tg);return `<div class="sjg"><span>${esc(tg.name||'目標')}</span>${L.length?`<div class="chips">${L.map(chip).join('')}</div>`:'<p class="sub" style="margin:0;font-size:12.5px">「せってい」で科目を書けます</p>'}</div>`}).join('')})()}
  ${plan.length?`<div class="lbl">やること ${doneN}/${plan.length} 完了 <span>(朝のリストでチェック)</span></div>`:''}
  ${SAT.map(([k,l,h])=>`<div class="lbl">${l} <span>— ${h}</span></div><div class="sat">${[1,2,3,4,5].map(v=>`<button class="v${v} ${d[k]===v?'on':''}" data-act="sat" data-k="${k}" data-v="${v}" aria-label="${l} ${v}">${v}<small>${SL[v]}</small></button>`).join('')}</div>`).join('')}
  <div class="lbl">ひとこと(明日の自分へ)</div><textarea data-f="note" placeholder="うまくいったこと、明日直したいこと">${esc(d.note||'')}</textarea></section>`}
@@ -482,14 +485,15 @@ function setV(){
  <section class="card"><h2>${MD().goalL}と試験日<small>いくつでも</small></h2>
  ${cfg.targets.map((tg,ti)=>`<div class="tg"><div class="row" style="flex-wrap:nowrap"><input data-tg="name" data-ti="${ti}" value="${esc(tg.name)}" placeholder="${MD().goalPh}"><button class="btn sm" data-act="fin" data-v="${tg.id}">締めくくる</button></div>
   ${(tg.exams||[]).map((x,i)=>`<div class="ex"><input data-tx="name" data-ti="${ti}" data-i="${i}" value="${esc(x.name)}" placeholder="試験の名前"><input type="date" data-tx="date" data-ti="${ti}" data-i="${i}" value="${esc(x.date)}"><button class="x" data-act="txDel" data-ti="${ti}" data-i="${i}" aria-label="削除">×</button></div>`).join('')}
-  <button class="btn sm" data-act="txAdd" data-ti="${ti}">+ 試験日を追加</button></div>`).join('')}
+  <button class="btn sm" data-act="txAdd" data-ti="${ti}">+ 試験日を追加</button>
+  <div class="lbl" style="margin-top:10px">この${MD().goalL}でやること(「、」で区切る)</div><input data-tsj="${ti}" value="${esc(tgSubj(tg).join('、'))}" placeholder="例:単語、リスニング、過去問"></div>`).join('')}
  <button class="btn pri" data-act="tgAdd">+ ${MD().goalL}を追加</button><p class="sub" style="margin:8px 0 0">${MD().exPh} いちばん近い試験がホームで大きくカウントダウンされ、ほかの目標も小さく出ます。終わった目標は「締めくくる」で、これまでの挑戦に残せます。</p></section>
  <section class="card"><h2>しんどい日の最低ライン</h2><p class="minhint">ハードルは、できるだけ低く!</p><input data-c="minLine" value="${esc(cfg.minLine)}" placeholder="例:単語帳を1ページだけ開く"><p class="sub" style="margin:8px 0 0">どんなに疲れた日でもこれだけはやる、という小さな目標。<b>できるだけ低く</b>するのがコツです(例:単語を1個だけ、問題集を開くだけ)。低すぎるくらいでちょうどいい。朝のカードに表示され、夜にクリアしたかを記録できます。</p></section>
  <section class="card"><h2>1日の区切り</h2><div class="chips">${[0,2,3,4,5,6].map(h=>`<button class="chip ${DS()===h?'on':''}" data-act="dsSet" data-v="${h}">${h}時</button>`).join('')}</div><p class="sub" style="margin:8px 0 0">この時刻より前に付けた記録は、前の日の分になります。夜中に勉強や記録をする人は4時がおすすめ。</p>
   <div class="lbl">夜のカードに切り替える時刻</div><div class="chips">${[12,15,17,18,19,20,21].map(h=>`<button class="chip ${(+cfg.nightAt||15)===h?'on':''}" data-act="naSet" data-v="${h}">${h}時</button>`).join('')}</div><p class="sub" style="margin:8px 0 0">この時刻から、きょう画面で夜のふりかえりが上に来ます。</p></section>
  <section class="card"><h2>週の始まり</h2><div class="chips">${[...WD].map((w,i)=>`<button class="chip ${WS()===i?'on':''}" data-act="ws" data-v="${i}" aria-label="${w}曜日">${w}</button>`).join('')}</div><p class="sub" style="margin:8px 0 0">今週の勉強時間や週のふりかえりは、この曜日から数えます。週の最後の日に、きょう画面にふりかえりが出ます。</p></section>
  <section class="card"><h2>1日の目標勉強時間</h2>${timeBox('target',cfg.target,'1日の目標')}<p class="sub" style="margin:8px 0 0">毎朝の目標時間の初期値になります。</p></section>
- <section class="card"><h2>科目</h2><input data-c="subjects" value="${esc(cfg.subjects.join('、'))}" placeholder="英語、数学、国語"><p class="sub" style="margin:8px 0 0">「、」で区切って入力。夜の「やった科目」に並びます。</p></section>
+ ${(cfg.targets||[]).length?'':`<section class="card"><h2>科目</h2><input data-c="subjects" value="${esc(cfg.subjects.join('、'))}" placeholder="英語、数学、国語"><p class="sub" style="margin:8px 0 0">「、」で区切って入力。夜の「やった科目」に並びます。</p></section>`}
  <button class="btn" style="width:100%;margin-bottom:14px" data-act="help">使い方を見る</button>
  <section class="card"><h2>XPのしくみ</h2><p style="margin:0">勉強1時間で1XP(1時間未満は切り捨て)、3つの満足度の数字がそのままXP(1日最大15XP)。30XPごとにレベルが上がります(Lv50からは40XPごと)。</p></section>
  <section class="card"><h2>データ</h2><p class="sub" style="margin-top:0">記録はこのスマホ(ブラウザ)の中にだけ保存され、ほかの人には見えません。機種変更やブラウザのデータ削除で消えてしまうので、ときどき「バックアップをコピー」してメモアプリなどに保存しておきましょう。別のスマホに移すときも、このバックアップを使います。</p>
@@ -540,6 +544,7 @@ document.addEventListener('submit',e=>{e.preventDefault();
  if(e.target.id==='planF'){const v=$('#planIn').value.trim();if(!v)return;updDay(cur,d=>{(d.plan=d.plan||[]).push({id:nid(),t:v,done:false})});render();const i=$('#planIn');if(i)i.focus()}});
 document.addEventListener('input',e=>{const t=e.target;
  if(t.dataset.f)updDay(cur,d=>{d[t.dataset.f]=t.value});
+ if(t.dataset.tsj!==undefined){const tg=cfg.targets[+t.dataset.tsj];if(tg){tg.subj=t.value.split(/[、,，\s]+/).map(x=>x.trim()).filter(Boolean);saveCfg()}return}
  if(t.dataset.c){if(t.dataset.c==='subjects')cfg.subjects=t.value.split(/[、,，\s]+/).map(x=>x.trim()).filter(Boolean);else cfg[t.dataset.c]=t.value;saveCfg()}
  if(t.dataset.w){const k='w-'+t.dataset.mon,W=clone(docs[k]||{});W[t.dataset.w]=t.value;put(k,W)}
  if(t.dataset.tg){cfg.targets[+t.dataset.ti].name=t.value;saveCfg()}
@@ -586,7 +591,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  case 'exAdd':cfg.exams.push({id:nid(),name:'',date:''});saveCfg();render();return;
  case 'exDel':cfg.exams.splice(I,1);saveCfg();render();return;
  case 'mClose':close();return;
- case 'mkEd':{const k=v||'mock-'+nid(),m=docs[k]||{date:today(),subj:{}},names=[...new Set([...cfg.subjects,...Object.keys(m.subj||{})])];
+ case 'mkEd':{const k=v||'mock-'+nid(),m=docs[k]||{date:today(),subj:{}},names=[...new Set([...allSubj(),...Object.keys(m.subj||{})])];
   sheet(`<h3>${MD().mock}を${v?'編集':'記録'}</h3><form id="mkF">
   <div class="lbl" style="margin-top:0">日付</div><input type="date" id="mk_date" value="${esc(m.date||'')}">
   ${cfg.targets.length>1?`<div class="lbl">どの${MD().goalL}の分?</div><div class="chips tgc">${cfg.targets.map(x=>`<button type="button" class="chip ${(m.tid||(mockF!=='all'?mockF:(nextExam()||{}).tid||cfg.targets[0].id))===x.id?'on':''}" data-t="${x.id}">${esc(x.name||'目標')}</button>`).join('')}</div>`:''}
