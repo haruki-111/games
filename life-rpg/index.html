@@ -129,6 +129,7 @@ html.gm .msearch{margin:0 0 12px}html.gm .memos{display:grid;gap:10px}html.gm .m
 html.gm .memota{min-height:45vh;font-size:16px;line-height:1.8;resize:vertical}
 html.gm .ycd{margin-top:10px;border:1px solid #c3a46b;border-radius:6px;background:rgba(255,250,235,.55)}html.gm .ycd summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;padding:11px 14px;font-weight:700;font-size:14px;color:#3a2a17;min-height:44px}html.gm .ycd summary::-webkit-details-marker{display:none}html.gm .ycd summary::before{content:'▸';color:#a87c2e;transition:transform .2s}html.gm .ycd[open] summary::before{transform:rotate(90deg)}html.gm .ycd summary span{margin-left:auto;font-size:12px;color:var(--mute);font-weight:500}html.gm .ycd .ycg{padding:0 12px 12px}
 html.gm .ycg{display:grid;gap:8px;margin-top:4px}html.gm .ycm{display:grid;grid-template-columns:38px minmax(0,1fr);gap:8px;align-items:start}html.gm .ycm>span{font-family:"Shippori Mincho B1",serif;font-weight:800;font-size:13px;color:#a87c2e;padding-top:7px}html.gm .ycm .chip{white-space:normal;text-align:left;line-height:1.45;height:auto;min-height:32px;padding:6px 10px}
+html.gm .wg{margin-top:14px;padding-top:12px;border-top:1px dashed rgba(168,124,46,.45)}html.gm .card h2+.wg,html.gm .pb+.wg{border-top:0;margin-top:4px;padding-top:0}html.gm .wgh{display:flex;align-items:center;gap:8px}html.gm .wgh b{font-family:"Shippori Mincho B1",serif;font-weight:800;font-size:16px;color:#3a2a17}html.gm .wgh b::before{content:'';display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;vertical-align:1px;background:#a87c2e}html.gm .wg-g .wgh b::before{background:#5f7a3a}html.gm .wg-e .wgh b::before{background:#8c2f25}html.gm .wgh span{margin-left:auto;font-family:Cinzel,serif;font-size:13px;color:var(--mute)}
 html.gm .faq{border-top:1px solid rgba(168,124,46,.3);padding:10px 0}html.gm .faq summary{cursor:pointer;font-weight:700;color:#3a2a17}html.gm .hs{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid rgba(168,124,46,.25)}html.gm .hn{flex:none;min-width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(#a33a2d,#7a251c);color:#f7e7c4;font-size:13px;font-weight:700}
 html.gm .ent{border-color:var(--line)}html.gm .chip.mini{border-radius:10px}
 html.gm .big,html.gm .daytot .big{font-family:"Inter","Noto Sans JP",system-ui,sans-serif;font-weight:700;color:#d9c4a0!important}
@@ -774,6 +775,17 @@ function yrList(Y,k,title,ph,empty){const L=((docs['yr-'+Y]||{})[k])||[],dn=L.fi
  ${L.length>1?`<div class="pb" style="margin:0 0 10px"><i style="width:${Math.round(dn/L.length*100)}%"></i></div>`:''}
  <div class="yl">${L.map((x,i)=>`<div class="yi ${x.done?'done':''}"><button class="yck" data-act="yrTg" data-k="${k}" data-i="${i}" aria-label="${x.done?'未完了に戻す':'できた'}">${x.done?'✓':''}</button><button class="yt" data-act="yrEd" data-k="${k}" data-i="${i}"><span>${esc(x.t)}</span>${x.done&&x.dd?`<small>${esc(x.dd.replace(/-/g,'.'))} 達成</small>`:''}</button></div>`).join('')||`<p class="sub" style="margin:0 0 8px">${empty}</p>`}</div>
  <form class="row yadd" data-yk="${k}" style="flex-wrap:nowrap;margin-top:10px"><input name="t" placeholder="${ph}" autocomplete="off"><button class="btn pri">追加</button></form></section>`}
+const WC=[['g','成長系','できるようになりたいこと・身につけたいこと','例:TOEIC 800点'],['e','経験系','行きたい場所・体験したいこと・会いたい人','例:一人旅に行く']];
+function wishCard(Y){const L=((docs['yr-'+Y]||{}).wish)||[],dn=L.filter(x=>x.done).length;
+ const item=(x,i)=>`<div class="yi ${x.done?'done':''}"><button class="yck" data-act="yrTg" data-k="wish" data-i="${i}" aria-label="${x.done?'未完了に戻す':'できた'}">${x.done?'✓':''}</button><button class="yt" data-act="yrEd" data-k="wish" data-i="${i}"><span>${esc(x.t)}</span>${x.done&&x.dd?`<small>${esc(x.dd.replace(/-/g,'.'))} 達成</small>`:''}</button></div>`;
+ const grp=(c,lab,desc,ph)=>{const I=L.map((x,i)=>[x,i]).filter(([x])=>(x.c||'')===c),d=I.filter(([x])=>x.done).length;return `<div class="wg wg-${c}"><div class="wgh"><b>${lab}</b><span>${I.length?d+'/'+I.length:''}</span></div><p class="sub" style="margin:2px 0 6px;font-size:12px">${desc}</p>
+  <div class="yl">${I.map(([x,i])=>item(x,i)).join('')}</div>
+  <form class="row yadd" data-yk="wish" data-yc="${c}" style="flex-wrap:nowrap;margin-top:8px"><input name="t" placeholder="${ph}" autocomplete="off"><button class="btn pri">追加</button></form></div>`};
+ const un=L.map((x,i)=>[x,i]).filter(([x])=>!x.c);
+ return `<section class="card"><h2>${Y}年やりたいことリスト<small>${L.length?dn+'/'+L.length:''}</small></h2>
+ ${L.length>1?`<div class="pb" style="margin:0 0 10px"><i style="width:${Math.round(dn/L.length*100)}%"></i></div>`:''}
+ ${un.length?`<div class="wg"><div class="wgh"><b>まだ分けていない</b></div><p class="sub" style="margin:2px 0 6px;font-size:12px">タップして「成長系」か「経験系」を選べます。</p><div class="yl">${un.map(([x,i])=>item(x,i)).join('')}</div></div>`:''}
+ ${WC.map(w=>grp(w[0],w[1],w[2],w[3])).join('')}</section>`}
 function yearV(){const Y=yrSel(),ty=today().slice(0,4),Ld=docs['yr-'+Y]||{},L1=Ld.goals||[],L2=Ld.wish||[],all=[...L1,...L2],dn=all.filter(x=>x.done).length;
  const left=Y===ty?Math.round((new Date(+Y+1,0,1)-parse(today()))/864e5):null;
  return `<div class="row" style="margin-bottom:12px"><button class="btn sm" data-act="tab" data-v="home">‹ ホーム</button></div>
@@ -781,7 +793,7 @@ function yearV(){const Y=yrSel(),ty=today().slice(0,4),Ld=docs['yr-'+Y]||{},L1=L
   <div class="yst"><div><b>${dn}</b><small>叶えた</small></div><div><b>${all.length}</b><small>書いた</small></div><div><b>${left!==null?left:'—'}</b><small>${left!==null?'今年の残り日数':Y>ty?'まだ始まっていない':'終わった年'}</small></div></div>
   ${Y!==ty?`<button class="yback" data-act="yrMv" data-v="0">今年に戻る</button>`:''}</section>
  ${yrList(Y,'goals',Y+'年の目標','例:TOEIC 800点を取る','今年かならず叶えたいことを書こう。')}
- ${yrList(Y,'wish',Y+'年やりたいことリスト','例:一人旅に行く','行きたい場所、やってみたいこと、会いたい人。小さくてもOK。')}
+ ${wishCard(Y)}
  <section class="card yrv"><h2>${Y}年の振り返り<small>${Y===ty?'年末にゆっくり':Y<ty?'':'まだ先'}</small></h2>
   ${sumField('pyy','y')}${rankList('pyy',10)}
   ${[['effort','できたこと'],['ng','できなかったこと'],['reflect','改善点']].map(([k,l])=>listField('pyy',k,l)).join('')}</section>
@@ -1264,7 +1276,7 @@ document.addEventListener('submit',e=>{e.preventDefault();
  if(e.target.id==='todoH'){const v=$('#todoInH').value.trim();if(!v)return;updDay(today(),d=>{(d.todos=d.todos||[]).push({id:nid(),t:v,done:false})});render();const i=$('#todoInH');if(i)i.focus();return}
  if(e.target.id==='todoF'){const v=$('#todoIn').value.trim();if(!v)return;updDay(cur,d=>{(d.todos=d.todos||[]).push({id:nid(),t:v,done:false})});render();const i=$('#todoIn');if(i)i.focus()}
 });
-document.addEventListener('submit',e=>{const f=e.target;if(f.classList&&f.classList.contains('yadd')){e.preventDefault();const t=f.querySelector('input').value.trim();if(!t)return;yrSet(f.dataset.yk,a=>a.push({id:nid(),t,done:false}));render();const n=document.querySelector(`form.yadd[data-yk="${f.dataset.yk}"] input`);if(n){n.focus({preventScroll:true});requestAnimationFrame(()=>ensureVis(n))}}},true);
+document.addEventListener('submit',e=>{const f=e.target;if(f.classList&&f.classList.contains('yadd')){e.preventDefault();const t=f.querySelector('input').value.trim();if(!t)return;yrSet(f.dataset.yk,a=>a.push(f.dataset.yc?{id:nid(),t,done:false,c:f.dataset.yc}:{id:nid(),t,done:false}));render();const n=document.querySelector(f.dataset.yc?`form.yadd[data-yk="${f.dataset.yk}"][data-yc="${f.dataset.yc}"] input`:`form.yadd[data-yk="${f.dataset.yk}"] input`);if(n){n.focus({preventScroll:true});requestAnimationFrame(()=>ensureVis(n))}}},true);
 document.addEventListener('input',e=>{const t=e.target;if(t.id==='memoQ'){memoQ=t.value;const p=t.selectionStart;render();const n=$('#memoQ');if(n){n.focus();n.setSelectionRange(p,p)}return}if(t.dataset&&t.dataset.df){const k=t.dataset.df,v=t.value;updDay(cur,d=>{d.diary=d.diary||{};d.diary[k]=v.trim()?[v]:[]});autosize(t);return}if(t.dataset&&t.dataset.pf){const sc=t.dataset.pf,key=sc==='p'?period().key:PKEY(sc),Rr=clone(docs[key]||{});Rr[t.dataset.k]=t.value;put(key,Rr);autosize(t);return}if(t.dataset&&t.dataset.gk){t.style.setProperty('--p',t.value+'%');const v=t.parentNode.querySelector('.gpv');if(v)v.textContent=t.value+'%';return}if(t.dataset&&t.dataset.ag&&agD){agD[t.dataset.ag]=t.value;if(t.tagName==='TEXTAREA')autosize(t);return}
  if(t.dataset.gn){const i=+t.dataset.i;setArr(t.dataset.gn,'goalN',a=>{while(a.length<=i)a.push('');a[i]=t.value})}
  if(t.dataset.ls){const i=+t.dataset.i;setArr(t.dataset.ls,t.dataset.k,a=>{while(a.length<=i)a.push('');a[i]=t.value});autosize(t);if(t.dataset.ls==='p'&&t.dataset.k==='goal')syncPG(period().key)}
@@ -1294,7 +1306,7 @@ document.addEventListener('click',e=>{
  case 'wipe':ask('記録・目標・思い出・設定をすべて消します。元に戻せません。先に「バックアップをコピー」しておくと安心です。',()=>setTimeout(()=>ask('本当にすべて消しますか?',wipeAll,'すべて消す'),50),'次へ');return;
  case 'yrMv':{const n=+v;yrView=n===0?null:String(+yrSel()+n);if(yrView===today().slice(0,4))yrView=null;render();scrollTo(0,0);return}
  case 'yrTg':{const k=b.dataset.k,i=+b.dataset.i;let became=false;yrSet(k,a=>{if(!a[i])return;a[i].done=!a[i].done;became=a[i].done;a[i].dd=a[i].done?today():''});{const y=scrollY;render();scrollTo(0,y)}if(became)toast((k==='goals'?'目標達成!':'やりたいこと、叶えた!'));return}
- case 'yrEd':{const k=b.dataset.k,i=+b.dataset.i,x=(((docs['yr-'+yrSel()]||{})[k])||[])[i];if(!x)return;modal(k==='goals'?'今年の目標':'今年やりたいこと',[{k:'t',l:'内容',v:x.t}],o=>{if(!o.t.trim())return false;yrSet(k,a=>{a[i].t=o.t.trim()})},{l:'削除',fn:()=>ask('「'+x.t+'」を消しますか?',()=>yrSet(k,a=>a.splice(i,1)),'消す')});return}
+ case 'yrEd':{const k=b.dataset.k,i=+b.dataset.i,x=(((docs['yr-'+yrSel()]||{})[k])||[])[i];if(!x)return;modal(k==='goals'?'今年の目標':'今年やりたいこと',[{k:'t',l:'内容',v:x.t},...(k==='wish'?[{k:'c',l:'種類',t:'sel',o:['成長系','経験系'],v:x.c==='g'?'成長系':x.c==='e'?'経験系':'成長系'}]:[])],o=>{if(!o.t.trim())return false;yrSet(k,a=>{a[i].t=o.t.trim();if(k==='wish')a[i].c=o.c==='経験系'?'e':'g'})},{l:'削除',fn:()=>ask('「'+x.t+'」を消しますか?',()=>yrSet(k,a=>a.splice(i,1)),'消す')});return}
  case 'memoEd':memoOpen(v);return;
  case 'memoSave':{const body=$('#memoTa').value,pin=$('#memoPin').checked;if(!body.trim()&&!v){close();return}const k=v||'memo-'+nid(),old=docs[k]||{};put(k,{...old,body,pin,u:Date.now(),c:old.c||Date.now()});close();render();toast('メモを保存しました');return}
  case 'memoDel':ask('このメモを消しますか?',()=>del(v),'消す');return;
