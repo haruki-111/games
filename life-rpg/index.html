@@ -131,6 +131,7 @@ html.gm .ycd{margin-top:10px;border:1px solid #c3a46b;border-radius:6px;backgrou
 html.gm .ycg{display:grid;gap:8px;margin-top:4px}html.gm .ycm{display:grid;grid-template-columns:38px minmax(0,1fr);gap:8px;align-items:start}html.gm .ycm>span{font-family:"Shippori Mincho B1",serif;font-weight:800;font-size:13px;color:#a87c2e;padding-top:7px}html.gm .ycm .chip{white-space:normal;text-align:left;line-height:1.45;height:auto;min-height:32px;padding:6px 10px}
 html.gm .wg{margin-top:14px;padding-top:12px;border-top:1px dashed rgba(168,124,46,.45)}html.gm .card h2+.wg,html.gm .pb+.wg{border-top:0;margin-top:4px;padding-top:0}html.gm .wgh{display:flex;align-items:center;gap:8px}html.gm .wgh b{font-family:"Shippori Mincho B1",serif;font-weight:800;font-size:16px;color:#3a2a17}html.gm .wgh b::before{content:'';display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;vertical-align:1px;background:#a87c2e}html.gm .wg-g .wgh b::before{background:#5f7a3a}html.gm .wg-e .wgh b::before{background:#8c2f25}html.gm .wgh span{margin-left:auto;font-family:Cinzel,serif;font-size:13px;color:var(--mute)}
 html.gm .wst{display:flex;gap:6px;margin:4px 0 12px;padding:4px;background:#e3cfa3;border:1px solid #b8975a;border-radius:8px}html.gm .wst button{flex:1;min-height:44px;border-radius:5px;display:flex;align-items:center;justify-content:center;gap:6px;color:#6e5a3e}html.gm .wst b{font-family:"Shippori Mincho B1",serif;font-weight:800;font-size:15px}html.gm .wst span{font-family:Cinzel,serif;font-size:12px;opacity:.8}html.gm .wst button.on{background:#3a2a17;color:#f0d68c}html.gm .wst button::before{content:'';width:8px;height:8px;border-radius:50%;background:#a87c2e}html.gm .wst-g::before{background:#7d9a4e!important}html.gm .wst-e::before{background:#c0483a!important}html.gm .wg{border-top:0!important;margin-top:0!important;padding-top:0!important}
+html.gm .gmv{display:flex;gap:4px}html.gm .gqb .gmv button{min-height:30px;width:30px;padding:0;font-size:11px;color:#7a6446;background:#f6ecd3;border:1px solid #c3a46b}html.gm .gqb .gmv button:disabled{opacity:.3}
 html.gm .faq{border-top:1px solid rgba(168,124,46,.3);padding:10px 0}html.gm .faq summary{cursor:pointer;font-weight:700;color:#3a2a17}html.gm .hs{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid rgba(168,124,46,.25)}html.gm .hn{flex:none;min-width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(#a33a2d,#7a251c);color:#f7e7c4;font-size:13px;font-weight:700}
 html.gm .ent{border-color:var(--line)}html.gm .chip.mini{border-radius:10px}
 html.gm .big,html.gm .daytot .big{font-family:"Inter","Noto Sans JP",system-ui,sans-serif;font-weight:700;color:#d9c4a0!important}
@@ -182,7 +183,7 @@ html.gm .th{color:#3a2a17;font-family:"Shippori Mincho B1",serif;font-size:15px}
 html.gm .tp{background:#f6ecd3;border:1px solid #b8975a;border-radius:4px;color:#3a2a17}
 html.gm .gq{background:rgba(255,250,235,.6);border:1px solid rgba(168,124,46,.35);border-radius:4px}html.gm .gqm b{color:#2e2216;font-family:"Shippori Mincho B1",serif}html.gm .gqd{font-family:"Shippori Mincho",serif;color:var(--mute)}
 html.gm .cd b{font-family:"Cinzel",serif;font-weight:700;color:#3a2a17}html.gm .cd small{color:var(--mute)}html.gm .cd.near b{color:#a87c2e}html.gm .cd.over b{color:#8c2f25}
-html.gm .gqb span{font-family:"Cinzel",serif;color:var(--mute)}html.gm .gqb button{background:#f6ecd3;border:1px solid #c3a46b;border-radius:4px;color:#3a2a17;font-family:"Shippori Mincho",serif;font-weight:700}html.gm .gqb button:last-child{background:linear-gradient(#a33a2d,#7a251c);color:#f7e7c4;border-color:#5e1a13}
+html.gm .gqb span{font-family:"Cinzel",serif;color:var(--mute)}html.gm .gqb button{background:#f6ecd3;border:1px solid #c3a46b;border-radius:4px;color:#3a2a17;font-family:"Shippori Mincho",serif;font-weight:700}html.gm .gqb button[data-act=gDone]{background:linear-gradient(#a33a2d,#7a251c);color:#f7e7c4;border-color:#5e1a13}
 html.gm .rl li{background:rgba(255,250,235,.6);border:1px solid #c3a46b;border-radius:4px;color:#3a2a17;font-weight:600}html.gm .rl li::before{content:"⚔ ";color:#a87c2e}
 html.gm .empty{border:1px dashed #b8975a;color:var(--mute);border-radius:4px}
 /* gate / splash */
@@ -814,8 +815,9 @@ function memoOpen(k){const m=k?docs[k]||{}:{};
  <label class="row" style="gap:8px;margin-top:10px;font-size:14px"><input type="checkbox" id="memoPin" ${m.pin?'checked':''} style="width:auto"> 上に固定する</label>
  <div class="acts">${k?`<button class="btn warn" data-act="memoDel" data-v="${k}" style="margin-right:auto">削除</button>`:''}<button class="btn" data-act="mClose">閉じる</button><button class="btn pri" data-act="memoSave" data-v="${k||''}">保存</button></div>`;
  $('#modal').classList.remove('hidden');setTimeout(()=>{const t=$('#memoTa');if(t&&!k)t.focus()},50)}
+const homeGoals=()=>Object.keys(docs).filter(k=>k.startsWith('goal-')&&!docs[k].done).map(k=>({k,...docs[k]})).sort((a,b)=>(a.ord??1e9)-(b.ord??1e9)||(a.due||'9999').localeCompare(b.due||'9999'));
 function gameHome(){const xp=totalXP(),L=lvInfo(xp),t=today(),p=dayPts(dayDoc(t)),pct=L.rem/L.cost,C=2*Math.PI*52;
- const G=Object.keys(docs).filter(k=>k.startsWith('goal-')&&!docs[k].done).map(k=>({k,...docs[k]})).sort((a,b)=>(a.due||'9999').localeCompare(b.due||'9999'));
+ const G=homeGoals();
  const B=cfg.boss,rules=cfg.rules||[],dleft=d=>Math.round((parse(d)-parse(t))/864e5);
  const hp=B&&B.name?100-Math.max(0,Math.min(100,+B.prog||0)):0;
  return `<section class="gh">
@@ -832,9 +834,9 @@ function gameHome(){const xp=totalXP(),L=lvInfo(xp),t=today(),p=dayPts(dayDoc(t)
   <div class="gb-h"><h2>LIFE GAME</h2><span>人生ゲーム</span></div>
   <div class="tiles">
    <div class="tile t-yr"><div class="th"><span class="k">01</span><span>目標</span><button class="tp" data-act="gEd" data-v="" aria-label="目標を追加">+</button></div>
-    ${G.length?G.map(g=>{const pr=Math.max(0,Math.min(100,+g.prog||0)),dl=g.due?dleft(g.due):null;return `<div class="gq"><button class="gqm" data-act="gEd" data-v="${g.k}"><b>${esc(g.title)}</b><span class="gqd">${g.due?`${esc(g.due.slice(0,4))}.${+g.due.slice(5,7)}.${+g.due.slice(8)} まで`:'期限なし'}</span></button>
+    ${G.length?G.map((g,gi)=>{const pr=Math.max(0,Math.min(100,+g.prog||0)),dl=g.due?dleft(g.due):null;return `<div class="gq"><button class="gqm" data-act="gEd" data-v="${g.k}"><b>${esc(g.title)}</b><span class="gqd">${g.due?`${esc(g.due.slice(0,4))}.${+g.due.slice(5,7)}.${+g.due.slice(8)} まで`:'期限なし'}</span></button>
      ${dl!==null?`<div class="cd ${dl<0?'over':dl<=7?'near':''}"><b>${dl<0?-dl:dl}</b><small>${dl<0?'日過ぎ':dl===0?'今日':'日'}</small></div>`:''}
-     <div class="gqb"><input type="range" class="gsl" min="0" max="100" step="5" value="${pr}" data-gk="${g.k}" style="--p:${pr}%" aria-label="${esc(g.title)}の進み具合"><span class="gpv">${pr}%</span><button data-act="gDone" data-v="${g.k}">達成</button></div></div>`}).join(''):'<button class="empty" data-act="gEd" data-v="">目標と、いつまでにやるかを決める</button>'}</div>
+     <div class="gqb"><input type="range" class="gsl" min="0" max="100" step="5" value="${pr}" data-gk="${g.k}" style="--p:${pr}%" aria-label="${esc(g.title)}の進み具合"><span class="gpv">${pr}%</span>${G.length>1?`<span class="gmv"><button data-act="gMove" data-v="${g.k}" data-d="-1" ${gi===0?'disabled':''} aria-label="上へ">▲</button><button data-act="gMove" data-v="${g.k}" data-d="1" ${gi===G.length-1?'disabled':''} aria-label="下へ">▼</button></span>`:''}<button data-act="gDone" data-v="${g.k}">達成</button></div></div>`}).join(''):'<button class="empty" data-act="gEd" data-v="">目標と、いつまでにやるかを決める</button>'}</div>
    <div class="tile t-rl"><div class="th"><span class="k">02</span><span>制約</span><button class="tp" data-act="gmRules" aria-label="制約を編集">${rules.length?'✎':'+'}</button></div>
     ${rules.length?`<ul class="rl">${rules.map(r=>`<li>${esc(r.t)}</li>`).join('')}</ul>`:'<button class="empty" data-act="gmRules">自分ルールを決める</button>'}</div>
   </div>
@@ -1319,6 +1321,7 @@ document.addEventListener('click',e=>{
  case 'yrTg':{const k=b.dataset.k,i=+b.dataset.i;let became=false;yrSet(k,a=>{if(!a[i])return;a[i].done=!a[i].done;became=a[i].done;a[i].dd=a[i].done?today():''});{const y=scrollY;render();scrollTo(0,y)}if(became)toast((k==='goals'?'目標達成!':'やりたいこと、叶えた!'));return}
  case 'yrEd':{const k=b.dataset.k,i=+b.dataset.i,x=(((docs['yr-'+yrSel()]||{})[k])||[])[i];if(!x)return;modal(k==='goals'?'今年の目標':'今年やりたいこと',[{k:'t',l:'内容',v:x.t},...(k==='wish'?[{k:'c',l:'種類',t:'sel',o:['成長系','経験系'],v:x.c==='g'?'成長系':x.c==='e'?'経験系':'成長系'}]:[])],o=>{if(!o.t.trim())return false;yrSet(k,a=>{a[i].t=o.t.trim();if(k==='wish')a[i].c=o.c==='経験系'?'e':'g'})},{l:'削除',fn:()=>ask('「'+x.t+'」を消しますか?',()=>yrSet(k,a=>a.splice(i,1)),'消す')});return}
  case 'wsSel':WSEL[b.dataset.k]=v;render();return;
+ case 'gMove':{const G=homeGoals(),i=G.findIndex(g=>g.k===v),j=i+(+b.dataset.d);if(i<0||j<0||j>=G.length)return;[G[i],G[j]]=[G[j],G[i]];G.forEach((g,n)=>{if(docs[g.k].ord!==n)put(g.k,{...docs[g.k],ord:n})});render();return}
  case 'memoEd':memoOpen(v);return;
  case 'memoSave':{const body=$('#memoTa').value,pin=$('#memoPin').checked;if(!body.trim()&&!v){close();return}const k=v||'memo-'+nid(),old=docs[k]||{};put(k,{...old,body,pin,u:Date.now(),c:old.c||Date.now()});close();render();toast('メモを保存しました');return}
  case 'memoDel':ask('このメモを消しますか?',()=>del(v),'消す');return;
