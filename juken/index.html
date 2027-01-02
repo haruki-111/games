@@ -327,6 +327,7 @@ const TABS=[['today','きょう','M4 12l5 5L20 6'],['log','きろく','M4 20V10M
 function idSplash(){let o=document.getElementById('idsp');if(o===null&&!window._idspDone){o=document.createElement('div');o.id='idsp';o.innerHTML='<div class="idsp-in"><div class="idsp-s">✦</div><span>あなたは</span><b></b><span>である</span><small>タップしてはじめる</small></div>';document.body.appendChild(o);o.addEventListener('click',()=>{window._idspDone=true;o.classList.add('out');setTimeout(()=>o.remove(),500)})}
  if(o)o.querySelector('b').textContent=(cfg.idn||'').trim()||'勉強を頑張る人'}
 function render(){try{idSplash()}catch(e){}
+ if(!cfg._sjFix){const names=(cfg.targets||[]).map(x=>(x.name||'').trim()).filter(Boolean),used=new Set(Object.keys(docs).filter(k=>k.startsWith('d-')).flatMap(k=>Object.keys((docs[k]||{}).subj||{}).filter(x=>docs[k].subj[x])));const ns=cfg.subjects.filter(x=>!(names.includes(x)&&!used.has(x)));cfg._sjFix=1;if(ns.length!==cfg.subjects.length)cfg.subjects=ns;saveCfg()}
  $('#nav').innerHTML=TABS.map(t=>`<button data-act="tab" data-v="${t[0]}" class="${tab===t[0]?'on':''}"><svg viewBox="0 0 24 24"><path d="${t[2]}"/></svg>${t[1]}</button>`).join('');
  $('#lvChip').textContent='Lv '+lvInfo(totalXP()).lv;
  $('#main').innerHTML={today:todayV,log:logV,set:setV,help:helpV,tips:tipsV}[tab]();
@@ -543,7 +544,7 @@ document.addEventListener('input',e=>{const t=e.target;
  if(t.dataset.w){const k='w-'+t.dataset.mon,W=clone(docs[k]||{});W[t.dataset.w]=t.value;put(k,W)}
  if(t.dataset.tg){cfg.targets[+t.dataset.ti].name=t.value;saveCfg()}
  if(t.dataset.tx){cfg.targets[+t.dataset.ti].exams[+t.dataset.i][t.dataset.tx]=t.value;saveCfg()}});
-document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.tg){const n=t.value.trim();if(n&&cfg.mode&&cfg.mode!=='juken'&&!cfg.subjects.includes(n)){cfg.subjects.push(n);saveCfg();toast('「'+esc(n)+'」を科目にも追加しました');const y=scrollY;render();scrollTo(0,y)}}});
+
 document.addEventListener('change',e=>{if(e.target.id==='dpick'&&e.target.value){cur=e.target.value;render()}});
 function setTime(k,v){v=Math.max(0,Math.min(24*60,Math.round(v)));if(k==='target'){cfg.target=v;saveCfg()}else updDay(cur,d=>{d[k]=v})}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const I0=()=>+b.dataset.ti;const a=b.dataset.act,v=b.dataset.v,id=b.dataset.id,I=+b.dataset.i;
