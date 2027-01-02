@@ -236,6 +236,17 @@ main>*{animation:rise .5s cubic-bezier(.2,.8,.2,1) both}main>*:nth-child(2){anim
 .idl{margin:10px 0 6px;padding:10px 12px;border-top:1px solid rgba(233,201,119,.3);border-bottom:1px solid rgba(233,201,119,.3);text-align:center;font-family:"Shippori Mincho",serif;color:#e6d4aa;font-size:14px;line-height:1.6}
 .idl b{display:block;font-family:"Shippori Mincho B1","Shippori Mincho",serif;font-weight:800;font-size:clamp(20px,6vw,26px);color:#f6e3b0;letter-spacing:.06em;text-shadow:0 2px 0 rgba(0,0,0,.4),0 0 20px rgba(233,201,119,.25)}
 .idl span{font-size:13px}
+#idsp{position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:radial-gradient(120% 80% at 50% 30%,#3a2b1a,#140e08 75%);cursor:pointer;animation:idin .6s ease both}
+#idsp.out{animation:idout .5s ease both}
+#idsp::before{content:"";position:absolute;inset:14px;border:2px solid #a87c2e;border-radius:10px;box-shadow:inset 0 0 0 5px #140e08,inset 0 0 0 6px rgba(233,201,119,.5);pointer-events:none}
+.idsp-in{position:relative;text-align:center;padding:0 28px;font-family:"Shippori Mincho",serif;color:#e6d4aa}
+.idsp-in span{display:block;font-size:16px;letter-spacing:.12em}
+.idsp-in b{display:block;margin:14px 0;font-family:"Shippori Mincho B1","Shippori Mincho",serif;font-weight:800;font-size:clamp(28px,9vw,40px);line-height:1.4;color:#f6e3b0;letter-spacing:.06em;text-shadow:0 2px 0 rgba(0,0,0,.5),0 0 30px rgba(233,201,119,.3);animation:idglow 2.4s ease-in-out infinite alternate}
+.idsp-s{color:#e9c977;font-size:16px;margin-bottom:18px}
+.idsp-in small{display:block;margin-top:40px;font-size:12px;color:#b49a6a;letter-spacing:.2em;animation:idblink 1.6s ease-in-out infinite}
+@keyframes idin{from{opacity:0}to{opacity:1}}@keyframes idout{to{opacity:0;visibility:hidden}}
+@keyframes idglow{from{text-shadow:0 2px 0 rgba(0,0,0,.5),0 0 20px rgba(233,201,119,.2)}to{text-shadow:0 2px 0 rgba(0,0,0,.5),0 0 40px rgba(233,201,119,.45)}}
+@keyframes idblink{50%{opacity:.35}}
 </style>
 
 <nav id="nav"></nav>
@@ -313,7 +324,9 @@ const tgOver=tg=>(tg.exams||[]).some(x=>x.date)&&!tgNext(tg);
 /* state */
 let prevTab='today',tab='today',cur=today(),range=14,wkLim=8,recLim=30;
 const TABS=[['today','きょう','M4 12l5 5L20 6'],['log','きろく','M4 20V10M10 20V4M16 20v-7M22 20H2'],['tips','勉強法','M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 5v16M9 8h6M9 12h4'],['set','せってい','M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z']];
-function render(){
+function idSplash(){let o=document.getElementById('idsp');if(o===null&&!window._idspDone){o=document.createElement('div');o.id='idsp';o.innerHTML='<div class="idsp-in"><div class="idsp-s">✦</div><span>あなたは</span><b></b><span>である</span><small>タップしてはじめる</small></div>';document.body.appendChild(o);o.addEventListener('click',()=>{window._idspDone=true;o.classList.add('out');setTimeout(()=>o.remove(),500)})}
+ if(o)o.querySelector('b').textContent=(cfg.idn||'').trim()||'勉強を頑張る人'}
+function render(){try{idSplash()}catch(e){}
  $('#nav').innerHTML=TABS.map(t=>`<button data-act="tab" data-v="${t[0]}" class="${tab===t[0]?'on':''}"><svg viewBox="0 0 24 24"><path d="${t[2]}"/></svg>${t[1]}</button>`).join('');
  $('#lvChip').textContent='Lv '+lvInfo(totalXP()).lv;
  $('#main').innerHTML={today:todayV,log:logV,set:setV,help:helpV,tips:tipsV}[tab]();
@@ -341,7 +354,6 @@ function todayV(){
  return `${bkDue?`<section class="card" style="border-color:#d9a21b"><h2>そろそろバックアップを</h2><p style="margin:0 0 10px">記録はこのスマホの中だけにあります。${cfg.lastBk?`前回のバックアップから${diffDays(cfg.lastBk,t)}日たちました。`:'まだ一度もバックアップしていません。'}コピーしてメモアプリなどに貼っておくと、機種変更でも安心です。</p><div class="row"><button class="btn pri" data-act="exp">バックアップをコピー</button><button class="btn sm" data-act="bkLater">3日後に</button></div></section>`:''}${cfg.targets.length?'':`<section class="card" style="border-color:var(--grow)"><h2>はじめに</h2><p style="margin:0 0 8px">何の勉強に使いますか?</p><div class="chips" style="margin-bottom:10px">${Object.entries(MODES).map(([k,m])=>`<button class="chip ${(cfg.mode||'')===k?'on':''}" data-act="mode" data-v="${k}">${m.label}</button>`).join('')}</div><p style="margin:0 0 10px">${MD().goalL}と試験日を入れると、試験までのカウントダウンが出ます。目標はいくつでも追加できます。</p><div class="row"><button class="btn pri" data-act="tab" data-v="set">設定する</button><button class="btn" data-act="imp">前の記録を復元</button></div></section>`}
  <section class="hero">${scene()}<div class="in">
   <div class="ttl">${esc(cfg.targets.map(x=>x.name).filter(Boolean).join('・')||'合格への道')}</div>
-  <div class="idl"><span>あなたは</span><b>${esc((cfg.idn||'').trim()||'勉強を頑張る人')}</b><span>である</span></div>
   ${e&&diffDays(t,e.date)===0?`<div class="cdname">${esc(e.name||'試験')}</div><div class="cd"><b style="font-size:clamp(44px,12vw,64px)">今日が本番!</b></div><div class="cdname">ここまで積み重ねた${hh(sum(dayKeys().map(s=>dayDoc(s).min)))}が味方です。いってらっしゃい。</div>`:e?`<div class="cdname">${esc(e.tname&&e.name&&e.tname!==e.name?e.tname+' · '+e.name:(e.name||e.tname||'試験'))}まで</div><div class="cd"><span>あと</span><b>${diffDays(t,e.date)}</b><span>日</span></div><div class="cdname">${esc(e.date.replace(/-/g,'/'))}</div>`:done?`<div class="cdname">すべての試験が終わりました</div><div class="cd"><b style="font-size:clamp(40px,11vw,60px)">${MD().done}</b></div><div class="cdname">合計 ${hh(fin.tot)} · ${fin.days}日間の積み重ね</div>`:`<div class="cd"><b style="font-size:40px">一歩ずつ</b></div><div class="cdname">試験日を設定するとカウントダウンが出ます</div>`}
   ${(()=>{const o=cfg.targets.filter(tg=>!e||tg.id!==e.tid).map(tg=>{const n=tgNext(tg);return n?`<span class="oth">${esc(tg.name||n.name||'試験')} あと${diffDays(t,n.date)}日</span>`:''}).filter(Boolean);return o.length?`<div class="oths">${o.join('')}</div>`:''})()}
   <div class="lvrow"><div class="t"><span>${esc(cfg.name||'あなた')} · <b>Lv ${L.lv}</b> ${esc(titleOf(L.lv))}</span><span>次のLvまで ${L.need}XP</span></div><div class="xpbar"><i style="width:${L.rem/L.cost*100}%"></i></div></div>
@@ -465,7 +477,7 @@ function logV(){
 function setV(){
  return `<section class="card"><h2>何の勉強に使う?</h2><div class="chips">${Object.entries(MODES).map(([k,m])=>`<button class="chip ${(cfg.mode||'juken')===k?'on':''}" data-act="mode" data-v="${k}">${m.label}</button>`).join('')}</div><p class="sub" style="margin:8px 0 0">選んだ用途に合わせて、言葉や称号、おすすめの科目が変わります。記録はそのまま残ります。</p></section>
  <section class="card"><h2>あなたのこと</h2>
- <div class="lbl" style="margin-top:0">名前(ニックネーム)</div><input data-c="name" value="${esc(cfg.name)}" placeholder="ニックネームを入力"><div class="lbl">あなたは〇〇である(きょうの一番上に出ます)</div><input data-c="idn" value="${esc(cfg.idn||'')}" placeholder="勉強を頑張る人"></section>
+ <div class="lbl" style="margin-top:0">名前(ニックネーム)</div><input data-c="name" value="${esc(cfg.name)}" placeholder="ニックネームを入力"><div class="lbl">あなたは〇〇である(アプリを開いたときに出ます)</div><input data-c="idn" value="${esc(cfg.idn||'')}" placeholder="勉強を頑張る人"></section>
  <section class="card"><h2>${MD().goalL}と試験日<small>いくつでも</small></h2>
  ${cfg.targets.map((tg,ti)=>`<div class="tg"><div class="row" style="flex-wrap:nowrap"><input data-tg="name" data-ti="${ti}" value="${esc(tg.name)}" placeholder="${MD().goalPh}"><button class="btn sm" data-act="fin" data-v="${tg.id}">締めくくる</button></div>
   ${(tg.exams||[]).map((x,i)=>`<div class="ex"><input data-tx="name" data-ti="${ti}" data-i="${i}" value="${esc(x.name)}" placeholder="試験の名前"><input type="date" data-tx="date" data-ti="${ti}" data-i="${i}" value="${esc(x.date)}"><button class="x" data-act="txDel" data-ti="${ti}" data-i="${i}" aria-label="削除">×</button></div>`).join('')}
